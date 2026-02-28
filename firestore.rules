@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * BHARAT VISION - SECURITY RULES CONFIGURATION
+     * 
+     * CORE PHILOSOPHY:
+     * This ruleset implements a "Social Ownership" model. Users have full control over their 
+     * own profiles, posts, and engagement (likes/comments), while public content is 
+     * broadly readable to facilitate social discovery.
+     * 
+     * DATA STRUCTURE:
+     * - /userProfiles/{userId}: Root user data.
+     * - /userProfiles/{userId}/posts/{postId}: User-owned content.
+     * - /userProfiles/{userId}/posts/{postId}/likes/{likeId}: Engagement on specific posts.
+     * - /userProfiles/{userId}/posts/{postId}/comments/{commentId}: Discussion on specific posts.
+     * - /follows/{followId}: Root-level collection for N:N social relationships.
+     * 
+     * KEY DECISIONS:
+     * 1. Public Reading: Profiles, Posts, Likes, and Comments are publicly readable to allow
+     *    unauthenticated or guest browsing of the platform's content.
+     * 2. Authorization Independence: We utilize denormalized fields (like 'userId' or 'followerId') 
+     *    within documents to perform fast, stateless authorization checks without using get() calls.
+     * 3. Relational Integrity: On creation of posts and comments, the rules force the data to 
+     *    match the authenticated user's ID to prevent identity spoofing.
+     * 4. Post-Owner Moderation: Owners of a post have the authority to delete any comment 
+     *    made on their post, regardless of who authored the comment.
+     */
+
+    // --- Helper Functions ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks ownership for existing documents during update or delete. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Validates that the 'userId' field in the incoming data matches the auth UID. */
+    function isValidCreator() {
+      return request.resource.data.userId == request.auth.uid;
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for user profiles. Users can manage their own profile; others can read.
+     * @path /userProfiles/{userId}
+     * @allow (get, list) if true;
+     * @allow (create) if auth.uid == userId;
+     * @deny (update) if auth.uid != userId;
+     * @principle Ownership-based writes with public visibility.
+     */
+    match /userProfiles/{userId} {
+      allow get, list: if true;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Rules for posts. Only the user specified in the path can create/manage posts.
+       * @path /userProfiles/{userId}/posts/{postId}
+       * @allow (create) if auth.uid == userId;
+       * @deny (create) if request.resource.data.userId != userId;
+       * @principle Structural segregation based on user identity.
+       */
+      match /posts/{postId} {
+        allow get, list: if true;
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Rules for likes. Users can like any post but only manage their own likes.
+         * @path /userProfiles/{userId}/posts/{postId}/likes/{likeId}
+         * @allow (create) if request.resource.data.userId == auth.uid;
+         * @deny (delete) if resource.data.userId != auth.uid;
+         * @principle Resource-specific ownership for social engagement.
+         */
+        match /likes/{likeId} {
+          allow get, list: if true;
+          allow create: if isSignedIn() && isValidCreator();
+          allow update: if false; // Likes are generally binary and not edited.
+          allow delete: if resource != null && isOwner(resource.data.userId);
+        }
+
+        /**
+         * @description Rules for comments. Commenters can edit/delete their own; post owners can moderate.
+         * @path /userProfiles/{userId}/posts/{postId}/comments/{commentId}
+         * @allow (delete) if auth.uid == userId; (Moderation)
+         * @deny (create) if request.resource.data.userId != auth.uid;
+         * @principle Dual-path authorization (author and post-owner).
+         */
+        match /comments/{commentId} {
+          allow get, list: if true;
+          allow create: if isSignedIn() && isValidCreator();
+          allow update: if resource != null && isOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+          allow delete: if resource != null && (isOwner(resource.data.userId) || isOwner(userId));
+        }
+      }
+    }
+
+    /**
+     * @description Rules for follow relationships. Users manage who they follow.
+     * @path /follows/{followId}
+     * @allow (create) if request.resource.data.followerId == auth.uid;
+     * @deny (delete) if resource.data.followerId != auth.uid;
+     * @principle Flat collection structure for N:N relationships using denormalized IDs.
+     */
+    match /follows/{followId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.followerId == request.auth.uid;
+      allow update: if false; // Follow relationships are typically not updated, only created/deleted.
+      allow delete: if resource != null && isOwner(resource.data.followerId);
+    }
+  }
+}

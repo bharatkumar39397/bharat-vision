@@ -1,0 +1,334 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile information, including their unique identity and public details on the Bharat Vision platform. This entity does not store authentication credentials like passwords.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "A unique, public username chosen by the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for login and account recovery. (Relationship: UserProfile 1:1 LoginIdentifier)",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The user's mobile phone number, used for login and account recovery. (Relationship: UserProfile 1:1 LoginIdentifier)"
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL to the user's profile picture. (Optional)",
+          "format": "uri"
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biographical description provided by the user. (Optional)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
+        },
+        "followerCount": {
+          "type": "number",
+          "description": "Denormalized count of users following this profile for quick display."
+        },
+        "followingCount": {
+          "type": "number",
+          "description": "Denormalized count of users this profile is following for quick display."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "createdAt",
+        "updatedAt",
+        "followerCount",
+        "followingCount"
+      ]
+    },
+    "Post": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Post",
+      "type": "object",
+      "description": "Represents a user-generated content post, which can include text and media.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Post entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who created the post. (Relationship: UserProfile 1:N Post)"
+        },
+        "caption": {
+          "type": "string",
+          "description": "The text content or caption of the post."
+        },
+        "mediaUrls": {
+          "type": "array",
+          "description": "An array of URLs to images or short videos included in the post.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the post was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the post was last updated.",
+          "format": "date-time"
+        },
+        "likeCount": {
+          "type": "number",
+          "description": "Denormalized count of likes on this post for quick display."
+        },
+        "commentCount": {
+          "type": "number",
+          "description": "Denormalized count of comments on this post for quick display."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "caption",
+        "mediaUrls",
+        "createdAt",
+        "updatedAt",
+        "likeCount",
+        "commentCount"
+      ]
+    },
+    "Like": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Like",
+      "type": "object",
+      "description": "Records a user's 'like' on a specific post, indicating appreciation or agreement.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Like entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who liked the post. (Relationship: UserProfile 1:N Like)"
+        },
+        "postId": {
+          "type": "string",
+          "description": "Reference to the Post that was liked. (Relationship: Post 1:N Like)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the like was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "postId",
+        "createdAt"
+      ]
+    },
+    "Comment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Comment",
+      "type": "object",
+      "description": "Represents a user's comment made on a specific post.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Comment entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who made the comment. (Relationship: UserProfile 1:N Comment)"
+        },
+        "postId": {
+          "type": "string",
+          "description": "Reference to the Post on which the comment was made. (Relationship: Post 1:N Comment)"
+        },
+        "content": {
+          "type": "string",
+          "description": "The text content of the comment."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the comment was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the comment was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "postId",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Follow": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Follow",
+      "type": "object",
+      "description": "Records one user following another user, enabling personalized content feeds.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Follow relationship entity."
+        },
+        "followerId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who is initiating the follow. (Relationship: UserProfile N:N UserProfile via Follow)"
+        },
+        "followingId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who is being followed. (Relationship: UserProfile N:N UserProfile via Follow)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the follow relationship was established.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "followerId",
+        "followingId",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/userProfiles/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profile information. The 'userId' in the path must match the 'id' field within the document and the authenticated user's UID. Includes denormalized 'followerCount' and 'followingCount'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, matching their Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{postOwnerId}/posts/{postId}",
+        "definition": {
+          "entityName": "Post",
+          "schema": {
+            "$ref": "#/backend/entities/Post"
+          },
+          "description": "Contains posts created by a specific user. 'postOwnerId' must match the 'userId' field in the Post document, ensuring Authorization Independence. Includes denormalized 'likeCount' and 'commentCount'.",
+          "params": [
+            {
+              "name": "postOwnerId",
+              "description": "The unique identifier of the user who owns this post, matching their Firebase Authentication UID."
+            },
+            {
+              "name": "postId",
+              "description": "The unique identifier for the post."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{postOwnerId}/posts/{postId}/likes/{likeId}",
+        "definition": {
+          "entityName": "Like",
+          "schema": {
+            "$ref": "#/backend/entities/Like"
+          },
+          "description": "Records a user's 'like' on a specific post. The 'userId' field in the Like document identifies the user who performed the like, enabling Authorization Independence. 'postOwnerId' and 'postId' are available as path parameters for context.",
+          "params": [
+            {
+              "name": "postOwnerId",
+              "description": "The unique identifier of the user who owns the post that was liked."
+            },
+            {
+              "name": "postId",
+              "description": "The unique identifier of the post that was liked."
+            },
+            {
+              "name": "likeId",
+              "description": "The unique identifier for the like relationship."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/userProfiles/{postOwnerId}/posts/{postId}/comments/{commentId}",
+        "definition": {
+          "entityName": "Comment",
+          "schema": {
+            "$ref": "#/backend/entities/Comment"
+          },
+          "description": "Stores comments made by users on specific posts. The 'userId' field in the Comment document identifies the commenter, enabling Authorization Independence. 'postOwnerId' and 'postId' are available as path parameters for context and post owner moderation.",
+          "params": [
+            {
+              "name": "postOwnerId",
+              "description": "The unique identifier of the user who owns the post that was commented on."
+            },
+            {
+              "name": "postId",
+              "description": "The unique identifier of the post that was commented on."
+            },
+            {
+              "name": "commentId",
+              "description": "The unique identifier for the comment."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/follows/{followId}",
+        "definition": {
+          "entityName": "Follow",
+          "schema": {
+            "$ref": "#/backend/entities/Follow"
+          },
+          "description": "Manages follower-following relationships between users. The document explicitly contains 'followerId' and 'followingId' for Authorization Independence, allowing direct checks against 'request.auth.uid' for read/write permissions.",
+          "params": [
+            {
+              "name": "followId",
+              "description": "The unique identifier for the follow relationship."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to be secure, scalable, and highly debuggable by strictly adhering to the core design principles and mandates, especially Authorization Independence via Denormalization and Structural Segregation.\n\n1.  **Authorization Independence (CRITICAL) & Denormalization:**\n    *   **UserProfile:** Stored at `/userProfiles/{userId}`, where `userId` in the path directly corresponds to the authenticated user's UID (`request.auth.uid`). The `UserProfile` document's `id` field will match this `userId`, eliminating any need for `get()` calls to verify ownership for profile-specific operations.\n    *   **Post:** Nested under the owner's profile at `/userProfiles/{postOwnerId}/posts/{postId}`. The `Post` document includes a `userId` field, which *must* match the `postOwnerId` in the path. This allows security rules to authorize post creation, modification, or deletion by checking `request.auth.uid == resource.data.userId` without needing to fetch the parent `UserProfile` or infer ownership from the path alone. The path parameter `postOwnerId` provides the necessary context for rule evaluation without a `get()` operation.\n    *   **Like & Comment:** Nested further under the specific post they relate to: `/userProfiles/{postOwnerId}/posts/{postId}/likes/{likeId}` and `/userProfiles/{postOwnerId}/posts/{postId}/comments/{commentId}`. Both `Like` and `Comment` documents include a `userId` field (the ID of the user performing the like/comment). Authorization rules can directly compare `request.auth.uid` against `resource.data.userId` for ownership of the like/comment, and `request.auth.uid` against `postOwnerId` for post owner moderation on comments. The `postOwnerId` and `postId` are available as path parameters, removing any need for `get()` calls to the parent `Post` or `UserProfile` for authorization decisions.\n    *   **Follow:** Stored in a top-level collection `/follows/{followId}`. Each `Follow` document explicitly contains `followerId` and `followingId`. Rules will directly check `request.auth.uid` against these fields (e.g., `request.auth.uid == resource.data.followerId` for unfollowing or listing who they follow). This flat structure is ideal for N:N relationships and avoids hierarchical `get()` dependencies.\n\n2.  **QAPs (Rules are not Filters):**\n    *   **Structural Segregation:** Each collection/subcollection (e.g., `userProfiles`, `posts`, `likes`, `comments`, `follows`) has a homogeneous security posture. This means all documents within a given collection generally share the same read/write rules based on their purpose (e.g., all `posts` under a `userId` are owned by that `userId`).\n    *   **Efficient Queries:** The chosen paths and explicit denormalization facilitate efficient and secure `list` operations:\n        *   **User Profiles:** `/userProfiles/{userId}` allows direct reads of specific profiles and collection group queries for general browsing if needed (though not explicitly required by the current features).\n        *   **User's Posts:** `/userProfiles/{userId}/posts/{postId}` allows listing all posts by a specific user efficiently, enabling personalized feeds by querying multiple user's post subcollections (or using collection group queries with `where('userId', 'in', [...])`).\n        *   **Post Engagement:** `/userProfiles/{postOwnerId}/posts/{postId}/likes/{likeId}` and `/userProfiles/{postOwnerId}/posts/{postId}/comments/{commentId}` allow efficient listing of all likes/comments for a specific post. Collection group queries on `likes` and `comments` can be used to list all likes/comments made by a particular user across the platform (e.g., `db.collectionGroup('likes').where('userId', '==', request.auth.uid)`).\n        *   **Follow Relationships:** The flat `/follows/{followId}` collection, with `followerId` and `followingId` fields, is perfectly suited for `list` operations to find who a user is following or who is following a user using `where` clauses (e.g., `db.collection('follows').where('followerId', '==', request.auth.uid)`).\n\nThis design ensures that authorization rules are concise, operate atomically on individual documents, and support all necessary query patterns without compromising security or scalability."
+  }
+}
