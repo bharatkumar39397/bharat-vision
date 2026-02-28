@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-avatar-1",
+      "description": "Professional profile picture",
+      "imageUrl": "https://images.unsplash.com/photo-1724435811349-32d27f4d5806?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwcm9maWxlJTIwYXZhdGFyfGVufDB8fHx8MTc3MjIzMDQwOHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "profile avatar"
+    },
+    {
+      "id": "post-image-1",
+      "description": "Breathtaking landscape",
+      "imageUrl": "https://images.unsplash.com/photo-1621795733207-228659f77d5c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsYW5kc2NhcGUlMjBuYXR1cmV8ZW58MHx8fHwxNzcyMjE1NTE5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "landscape nature"
+    },
+    {
+      "id": "post-image-2",
+      "description": "Modern architecture",
+      "imageUrl": "https://images.unsplash.com/photo-1559458049-9d62fceeb52b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bW9kZXJuJTIwYXJjaGl0ZWN0dXJlfGVufDB8fHx8MTc3MjIzODEyMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "modern architecture"
+    },
+    {
+      "id": "post-image-3",
+      "description": "Tech workspace",
+      "imageUrl": "https://images.unsplash.com/photo-1693880269247-97721478c508?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8dGVjaG5vbG9neSUyMHdvcmtzcGFjZXxlbnwwfHx8fDE3NzIyNjE1MTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "technology workspace"
+    },
+    {
+      "id": "banner-profile",
+      "description": "Abstract gradient banner",
+      "imageUrl": "https://images.unsplash.com/photo-1672009190560-12e7bade8d09?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxhYnN0cmFjdCUyMGdyYWRpZW50fGVufDB8fHx8MTc3MjE4MTA2NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract gradient"
+    }
+  ]
 }
