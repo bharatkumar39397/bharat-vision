@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
@@ -44,6 +45,7 @@ export default function ExplorePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [followedCategories, setFollowedCategories] = useState<string[]>([]);
   const { toast } = useToast();
 
   const handleVoiceCommand = () => {
@@ -58,6 +60,19 @@ export default function ExplorePage() {
 
   const handleSaveAudio = (title: string) => {
     toast({ title: "Audio Synchronized", description: `${title} added to your visionary library.` });
+  };
+
+  const toggleFollowCategory = (id: string) => {
+    setFollowedCategories(prev => {
+      const isFollowing = prev.includes(id);
+      if (isFollowing) {
+        toast({ title: "Category De-synchronized", description: `You are no longer prioritizing ${id} nodes.` });
+        return prev.filter(c => c !== id);
+      } else {
+        toast({ title: "Category Synchronized", description: `Feed algorithm now prioritizing ${id} content.` });
+        return [...prev, id];
+      }
+    });
   };
 
   return (
@@ -118,11 +133,23 @@ export default function ExplorePage() {
             </h3>
             <div className="flex gap-4 overflow-x-auto no-scrollbar pb-4 px-2">
               {EXPLORE_CHANNELS.map((channel) => (
-                <div key={channel.id} className="flex flex-col items-center gap-4 shrink-0 group cursor-pointer btn-haptic">
-                  <div className="w-24 h-24 rounded-[2.5rem] bg-white/5 border border-white/5 flex items-center justify-center shadow-xl group-hover:bg-white/10 transition-all">
+                <div 
+                  key={channel.id} 
+                  onClick={() => toggleFollowCategory(channel.id)}
+                  className="flex flex-col items-center gap-4 shrink-0 group cursor-pointer btn-haptic"
+                >
+                  <div className={cn(
+                    "w-24 h-24 rounded-[2.5rem] border flex items-center justify-center shadow-xl transition-all",
+                    followedCategories.includes(channel.id) ? "bg-primary/20 border-primary" : "bg-white/5 border-white/5 group-hover:bg-white/10"
+                  )}>
                     <channel.icon className={cn("w-10 h-10 transition-transform group-hover:scale-110", channel.color)} />
                   </div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 group-hover:text-white">{channel.name}</span>
+                  <span className={cn(
+                    "text-[10px] font-black uppercase tracking-widest transition-colors",
+                    followedCategories.includes(channel.id) ? "text-primary" : "text-zinc-500 group-hover:text-white"
+                  )}>
+                    {followedCategories.includes(channel.id) ? 'Following' : channel.name}
+                  </span>
                 </div>
               ))}
             </div>

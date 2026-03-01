@@ -1,7 +1,8 @@
+
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { 
   Settings, Grid, Star, CheckCircle2, Hexagon, Camera, X, Save, Loader2, 
   BarChart3, TrendingUp, Users, Zap, ShieldAlert, UserMinus, ShieldCheck, 
@@ -11,7 +12,8 @@ import {
   ShoppingBag, Tag, CreditCard, Box, EyeClosed, Accessibility, ScanFace, 
   History, Laptop, Smartphone as MobileIcon, MapPin, KeyRound, AlertCircle,
   Share2, MessageSquare, Headphones, Languages, UserCheck, ShieldQuestion,
-  MessageCircle, ShieldEllipsis, LifeBuoy, QrCode, Music, Gift, Trophy
+  MessageCircle, ShieldEllipsis, LifeBuoy, QrCode, Music, Gift, Trophy,
+  Clock, BarChart, Calendar
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -43,6 +45,13 @@ export default function ProfilePage() {
     posts: 1200,
     type: 'founder'
   };
+
+  const bestTimeInfo = useMemo(() => {
+    const hours = new Date().getHours();
+    if (hours < 12) return { time: '09:45 PM', status: 'Optimal Pulse' };
+    if (hours < 18) return { time: '11:15 PM', status: 'Peak Registry' };
+    return { time: '08:30 AM', status: 'Morning Sync' };
+  }, []);
 
   const handleClaimReward = () => {
     toast({ title: "Synchronization Acknowledged", description: "Referral Coins added to your vault." });
@@ -78,6 +87,7 @@ export default function ProfilePage() {
              </div>
           </div>
 
+          {/* Profile Identity */}
           <div className="flex flex-col md:flex-row items-center gap-12">
             <div className="relative group">
               <div className="absolute inset-0 bg-primary/20 rounded-[3.5rem] blur-2xl animate-pulse" />
@@ -97,8 +107,8 @@ export default function ProfilePage() {
               <div className="flex flex-col md:flex-row md:items-center gap-6">
                 <h1 className="text-3xl font-black tracking-tighter uppercase">{profile.name}</h1>
                 <div className="flex items-center justify-center gap-4">
-                  <Button variant="outline" className="h-12 rounded-2xl bg-white/5 border-white/5 uppercase font-black text-[10px] tracking-widest px-8">Edit Protocol</Button>
-                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 border border-white/5"><QrCode className="w-5 h-5" /></Button>
+                  <Button variant="outline" className="h-12 rounded-2xl bg-white/5 border-white/5 uppercase font-black text-[10px] tracking-widest px-8 hover:bg-white/10">Edit Protocol</Button>
+                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10"><QrCode className="w-5 h-5" /></Button>
                 </div>
               </div>
 
@@ -116,7 +126,7 @@ export default function ProfilePage() {
                     <p className="text-[10px] font-black uppercase text-zinc-500">Identity Theme</p>
                     <p className="text-xs font-bold text-white truncate">Eternal Pulse - Visionary Mix</p>
                  </div>
-                 <Button variant="ghost" size="icon" className="w-8 h-8"><ChevronRight className="w-4 h-4" /></Button>
+                 <Button variant="ghost" size="icon" className="w-8 h-8 hover:bg-white/5 transition-all"><ChevronRight className="w-4 h-4" /></Button>
               </div>
             </div>
           </div>
@@ -148,8 +158,8 @@ export default function ProfilePage() {
                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="glass-card p-10 rounded-[3rem] space-y-4">
                      <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Best Time to Post</p>
-                     <p className="text-3xl font-black text-primary">09:45 PM</p>
-                     <p className="text-[10px] text-emerald-500 font-bold uppercase">Max Registry Pulse</p>
+                     <p className="text-3xl font-black text-primary">{bestTimeInfo.time}</p>
+                     <p className="text-[10px] text-emerald-500 font-bold uppercase">{bestTimeInfo.status}</p>
                   </div>
                   <div className="glass-card p-10 rounded-[3rem] space-y-4">
                      <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Avg. Retention</p>
@@ -160,6 +170,42 @@ export default function ProfilePage() {
                      <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Profile Visitors</p>
                      <p className="text-3xl font-black text-amber-500">+12,450</p>
                      <p className="text-[10px] text-amber-500/50 font-bold uppercase">Weekly Growth Node</p>
+                  </div>
+               </div>
+               
+               <div className="glass-card p-10 rounded-[3rem] border-white/5 space-y-10">
+                  <div className="flex items-center justify-between">
+                     <h3 className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
+                        <BarChart className="w-6 h-6 text-primary" /> Registry Analytics
+                     </h3>
+                     <Button variant="ghost" className="text-[10px] font-black uppercase text-zinc-500 hover:text-white">Full Report <ArrowUpRight className="ml-2 w-4 h-4" /></Button>
+                  </div>
+                  <div className="h-64 w-full">
+                     <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={[
+                          { name: 'Mon', value: 400 },
+                          { name: 'Tue', value: 300 },
+                          { name: 'Wed', value: 600 },
+                          { name: 'Thu', value: 800 },
+                          { name: 'Fri', value: 500 },
+                          { name: 'Sat', value: 900 },
+                          { name: 'Sun', value: 1000 },
+                        ]}>
+                           <defs>
+                              <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                                 <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                                 <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                              </linearGradient>
+                           </defs>
+                           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                           <XAxis dataKey="name" stroke="rgba(255,255,255,0.2)" fontSize={10} axisLine={false} tickLine={false} />
+                           <Tooltip 
+                              contentStyle={{ backgroundColor: 'black', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '1rem' }}
+                              itemStyle={{ fontSize: '10px', fontWeight: 'bold', color: 'white', textTransform: 'uppercase' }}
+                           />
+                           <Area type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={3} fillOpacity={1} fill="url(#colorValue)" />
+                        </AreaChart>
+                     </ResponsiveContainer>
                   </div>
                </div>
             </TabsContent>
@@ -175,7 +221,7 @@ export default function ProfilePage() {
                <div className="bg-white/5 border border-white/10 p-8 rounded-[3rem] w-full max-w-md flex flex-col items-center gap-6">
                   <p className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-600">Your Invite Signal</p>
                   <p className="text-2xl font-black tracking-[0.2em] text-primary">BHARAT-GOLD-2024</p>
-                  <Button className="w-full btn-primary-gradient h-16 rounded-2xl uppercase font-black tracking-widest text-xs">Share Protocol Signal</Button>
+                  <Button className="w-full btn-primary-gradient h-16 rounded-2xl uppercase font-black tracking-widest text-xs shadow-xl shadow-primary/20">Share Protocol Signal</Button>
                </div>
             </TabsContent>
           </Tabs>

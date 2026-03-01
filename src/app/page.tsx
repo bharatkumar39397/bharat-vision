@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
@@ -7,9 +8,11 @@ import { PostCard } from '@/components/feed/PostCard';
 import { CreatePostModal } from '@/components/post/CreatePostModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { 
   MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap, Crown, 
-  TrendingUp, MessageCircle, Mic, Gift, Flame, Heart, HeartOff
+  TrendingUp, MessageCircle, Mic, Gift, Flame, Heart, HeartOff,
+  Music, Sparkles, Filter, Palette
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -63,6 +66,15 @@ const MOCK_POSTS = [
   }
 ];
 
+const INTERESTS = [
+  { id: 'tech', name: 'Tech', icon: Zap },
+  { id: 'design', name: 'Design', icon: Palette },
+  { id: 'devotional', name: 'Devotional', icon: Star },
+  { id: 'music', name: 'Music', icon: Music },
+  { id: 'sports', name: 'Sports', icon: TrendingUp },
+  { id: 'business', name: 'Business', icon: Crown },
+];
+
 const STORIES = [
   { id: 'me', name: 'Capture', avatar: 'https://picsum.photos/seed/founder/200/200', isMe: true },
   { id: '1', name: 'EliteNode', avatar: 'https://picsum.photos/seed/s1/200/200', isElite: true },
@@ -73,11 +85,20 @@ const STORIES = [
 export default function Home() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [activeFeed, setActiveFeed] = useState('for-you');
+  const [showInterestSelection, setShowInterestSelection] = useState(false);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const { toast } = useToast();
 
   useEffect(() => {
+    const hasSeenSplash = sessionStorage.getItem('vision_splash_seen');
+    const interestsSet = localStorage.getItem('vision_interests_set');
+    
+    if (hasSeenSplash && !interestsSet) {
+      setTimeout(() => setShowInterestSelection(true), 1500);
+    }
+
     const hasClaimed = sessionStorage.getItem('vision_daily_reward');
-    if (!hasClaimed) {
+    if (hasSeenSplash && !hasClaimed) {
       setTimeout(() => {
         toast({
           title: "Daily Login Protocol Active",
@@ -89,13 +110,23 @@ export default function Home() {
     }
   }, [toast]);
 
+  const handleInterestComplete = () => {
+    if (selectedInterests.length < 2) {
+      toast({ variant: 'destructive', title: 'Selection Required', description: 'Please synchronize at least 2 interests.' });
+      return;
+    }
+    localStorage.setItem('vision_interests_set', JSON.stringify(selectedInterests));
+    setShowInterestSelection(false);
+    toast({ title: 'Algorithm Optimized', description: 'Your feed nodes have been synchronized.' });
+  };
+
   const algorithmFeed = useMemo(() => {
     let base = [...MOCK_POSTS];
     if (activeFeed === 'trending') {
-      return base.sort((a, b) => (b.likes + b.shares) - (a.likes + a.shares));
+      return base.sort((a, b) => (b.likes + (b.shares || 0)) - (a.likes + (a.shares || 0)));
     }
     if (activeFeed === 'favorites') {
-      return base.filter(p => p.isFounder);
+      return base.filter(p => p.isFounder || p.username === 'bharat_ceo');
     }
     return base;
   }, [activeFeed]);
@@ -133,6 +164,7 @@ export default function Home() {
         </header>
 
         <div className="w-full max-w-4xl px-4 md:px-8 py-10">
+          {/* Stories Node */}
           <div className="flex gap-6 mb-16 overflow-x-auto pb-8 no-scrollbar hardware-accelerated">
             {STORIES.map((story) => (
               <div 
@@ -158,6 +190,7 @@ export default function Home() {
             ))}
           </div>
 
+          {/* Algorithm Feed */}
           <section className="space-y-4 flex flex-col items-center">
             {algorithmFeed.map(post => (
               <PostCard key={post.id} {...post} />
@@ -166,8 +199,46 @@ export default function Home() {
         </div>
       </main>
 
+      {/* Interest Selection Modal */}
+      <Dialog open={showInterestSelection} onOpenChange={setShowInterestSelection}>
+         <DialogContent className="bg-black border-white/10 rounded-[3rem] p-10 max-w-xl shadow-[0_0_100px_rgba(0,0,0,1)]">
+            <DialogHeader className="text-center space-y-6">
+               <div className="w-20 h-20 rounded-[2rem] bg-primary/20 flex items-center justify-center mx-auto vision-shield-glow">
+                  <Sparkles className="w-10 h-10 text-primary" />
+               </div>
+               <DialogTitle className="text-3xl font-black uppercase tracking-tighter">Customize Protocol</DialogTitle>
+               <DialogDescription className="text-zinc-500 font-medium uppercase tracking-widest text-[10px]">Select nodes to synchronize your personal visionary stream.</DialogDescription>
+            </DialogHeader>
+            <div className="grid grid-cols-2 gap-4 mt-10">
+               {INTERESTS.map(interest => (
+                 <Button 
+                    key={interest.id}
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedInterests(prev => 
+                        prev.includes(interest.id) ? prev.filter(i => i !== interest.id) : [...prev, interest.id]
+                      );
+                    }}
+                    className={cn(
+                      "h-16 rounded-2xl border-white/5 uppercase text-[10px] font-black tracking-widest gap-3 transition-all",
+                      selectedInterests.includes(interest.id) ? "bg-primary text-black border-primary" : "bg-white/5 hover:bg-white/10"
+                    )}
+                 >
+                    <interest.icon className="w-4 h-4" /> {interest.name}
+                 </Button>
+               ))}
+            </div>
+            <Button 
+               onClick={handleInterestComplete}
+               className="w-full btn-primary-gradient h-16 rounded-[2rem] mt-10 uppercase font-black tracking-widest text-[11px] shadow-2xl shadow-primary/20"
+            >
+               Synchronize Node Feed
+            </Button>
+         </DialogContent>
+      </Dialog>
+
       <VisionAIAssistant />
-      <CreatePostModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(true)} />
+      <CreatePostModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
     </div>
   );
 }

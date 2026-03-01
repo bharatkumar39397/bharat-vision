@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -7,11 +8,19 @@ import {
   Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, 
   Star, Play, Pause, Volume2, VolumeX, Share2, ShieldCheck, 
   ShieldOff, Flag, PinIcon, Zap, TrendingUp, Loader2, BarChart3, 
-  ArrowUpRight, AlertCircle, Download, Copy, Link as LinkIcon, Facebook, Languages, Hexagon, Repeat, BarChart
+  ArrowUpRight, AlertCircle, Download, Copy, Link as LinkIcon, Facebook, Languages, Hexagon, Repeat, BarChart,
+  EyeOff, UserMinus, UserCheck, Palette, BellOff
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { 
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -50,6 +59,8 @@ export function PostCard({
 }: PostCardProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  const [isFavorited, setIsFavorited] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
   const [showHeartOverlay, setShowHeartOverlay] = useState(false);
   const [pollVoted, setPollVoted] = useState(false);
@@ -69,8 +80,21 @@ export function PostCard({
     toast({ title: "Vote Synchronized", description: "Participated in the community consensus." });
   };
 
+  const handleNotInterested = () => {
+    setIsHidden(true);
+    toast({ title: "Signal Filtered", description: "The algorithm will suppress similar visionary nodes." });
+  };
+
+  const handleFavorite = () => {
+    setIsFavorited(!isFavorited);
+    toast({ title: isFavorited ? "Node Removed" : "Node Prioritized", description: isFavorited ? `${username} removed from favorites.` : `${username} added to your favorite creators.` });
+  };
+
+  if (isHidden) return null;
+
   return (
     <article className="glass-card rounded-[3rem] overflow-hidden mb-16 animate-fade-in group/card w-full max-w-2xl mx-auto bg-black border-white/5 shadow-2xl hardware-accelerated">
+      {/* Post Header */}
       <div className="flex items-center justify-between p-6">
         <Link href="/profile/me" className="flex items-center gap-4 group">
           <Avatar className={cn("w-14 h-14", isFounder ? "ring-2 ring-amber-500" : "ring-1 ring-white/10")}>
@@ -86,11 +110,36 @@ export function PostCard({
             <p className="text-[10px] text-zinc-500 uppercase tracking-[0.3em] font-black">{timestamp}</p>
           </div>
         </Link>
-        <Button variant="ghost" size="icon" className="hover:bg-white/5 rounded-full w-10 h-10">
-          <MoreHorizontal className="w-6 h-6 text-zinc-600" />
-        </Button>
+        <div className="flex items-center gap-2">
+           <button onClick={handleFavorite} className="p-2 btn-haptic">
+              <Star className={cn("w-5 h-5 transition-all", isFavorited ? "fill-amber-500 text-amber-500" : "text-zinc-700")} />
+           </button>
+           <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                 <Button variant="ghost" size="icon" className="hover:bg-white/5 rounded-full w-10 h-10">
+                    <MoreHorizontal className="w-6 h-6 text-zinc-600" />
+                 </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56 bg-black/95 backdrop-blur-2xl border-white/10 rounded-3xl p-3 shadow-2xl">
+                 <DropdownMenuItem onClick={handleNotInterested} className="rounded-xl flex items-center gap-3 p-3 text-red-400 hover:bg-red-500/10 focus:bg-red-500/10 cursor-pointer">
+                    <EyeOff className="w-4 h-4" />
+                    <span className="text-[10px] font-black uppercase">Not Interested</span>
+                 </DropdownMenuItem>
+                 <DropdownMenuItem className="rounded-xl flex items-center gap-3 p-3 hover:bg-white/5 focus:bg-white/5 cursor-pointer">
+                    <UserMinus className="w-4 h-4 text-zinc-500" />
+                    <span className="text-[10px] font-black uppercase">Unfollow Protocol</span>
+                 </DropdownMenuItem>
+                 <DropdownMenuSeparator className="bg-white/5 my-2" />
+                 <DropdownMenuItem className="rounded-xl flex items-center gap-3 p-3 hover:bg-white/5 focus:bg-white/5 cursor-pointer">
+                    <Flag className="w-4 h-4 text-zinc-500" />
+                    <span className="text-[10px] font-black uppercase">Report Registry</span>
+                 </DropdownMenuItem>
+              </DropdownMenuContent>
+           </DropdownMenu>
+        </div>
       </div>
 
+      {/* Post Content */}
       <div className="relative w-full overflow-hidden bg-zinc-950 aspect-[4/5] cursor-pointer" onDoubleClick={() => { handleLike(); setShowHeartOverlay(true); setTimeout(() => setShowHeartOverlay(false), 800); }}>
         {mediaType === 'video' ? (
           <video 
@@ -109,8 +158,8 @@ export function PostCard({
           <div className="absolute inset-0 flex flex-col items-center justify-center p-8 bg-black/40 backdrop-blur-sm z-30">
              <h3 className="text-xl font-black uppercase tracking-tighter mb-8">Community Consensus</h3>
              <div className="w-full space-y-4 max-w-xs">
-                <Button onClick={handlePollVote} className="w-full h-14 rounded-2xl bg-white/10 border border-white/20 uppercase font-black tracking-widest text-[10px] hover:bg-primary hover:text-black transition-all">Protocol A</Button>
-                <Button onClick={handlePollVote} className="w-full h-14 rounded-2xl bg-white/10 border border-white/20 uppercase font-black tracking-widest text-[10px] hover:bg-primary hover:text-black transition-all">Protocol B</Button>
+                <Button onClick={handlePollVote} className="w-full h-14 rounded-2xl bg-white/10 border border-white/20 uppercase font-black tracking-widest text-[10px] hover:bg-primary hover:text-black transition-all btn-haptic">Protocol A</Button>
+                <Button onClick={handlePollVote} className="w-full h-14 rounded-2xl bg-white/10 border border-white/20 uppercase font-black tracking-widest text-[10px] hover:bg-primary hover:text-black transition-all btn-haptic">Protocol B</Button>
              </div>
           </div>
         )}
@@ -121,11 +170,11 @@ export function PostCard({
              <div className="w-full space-y-6">
                 <div className="space-y-2">
                    <div className="flex justify-between text-[10px] font-black uppercase"><span className="text-zinc-400">Protocol A</span><span>65%</span></div>
-                   <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden"><div className="h-full bg-primary w-[65%]" /></div>
+                   <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden"><div className="h-full bg-primary w-[65%] transition-all duration-1000" /></div>
                 </div>
                 <div className="space-y-2">
                    <div className="flex justify-between text-[10px] font-black uppercase"><span className="text-zinc-400">Protocol B</span><span>35%</span></div>
-                   <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden"><div className="h-full bg-white/20 w-[35%]" /></div>
+                   <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden"><div className="h-full bg-white/20 w-[35%] transition-all duration-1000" /></div>
                 </div>
              </div>
           </div>
@@ -138,15 +187,16 @@ export function PostCard({
         )}
       </div>
 
+      {/* Post Actions */}
       <div className="p-8 space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-10">
-            <button onClick={handleLike} className="btn-haptic"><Heart className={cn("w-9 h-9 transition-all", isLiked ? "fill-destructive text-destructive scale-110" : "text-white")} /></button>
+            <button onClick={handleLike} className="btn-haptic transform hover:scale-110"><Heart className={cn("w-9 h-9 transition-all", isLiked ? "fill-destructive text-destructive scale-110" : "text-white")} /></button>
             <button className="text-white transform hover:scale-110"><MessageCircle className="w-9 h-9" /></button>
             <button onClick={handleRepost} className="text-white transform hover:scale-110"><Repeat className="w-9 h-9" /></button>
             <button className="text-white transform hover:scale-110"><Send className="w-9 h-9" /></button>
           </div>
-          <button onClick={() => setIsSaved(!isSaved)} className="btn-haptic"><Bookmark className={cn("w-9 h-9 transition-all", isSaved ? "fill-accent text-accent scale-110" : "text-white")} /></button>
+          <button onClick={() => setIsSaved(!isSaved)} className="btn-haptic transform hover:scale-110"><Bookmark className={cn("w-9 h-9 transition-all", isSaved ? "fill-accent text-accent scale-110" : "text-white")} /></button>
         </div>
 
         <div className="space-y-2">
