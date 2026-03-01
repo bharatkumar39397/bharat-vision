@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -27,7 +28,7 @@ const MOCK_POSTS = [
     id: '2',
     username: 'tech_node_01',
     userAvatar: 'https://picsum.photos/seed/user2/200/200',
-    mediaUrl: 'https://www.w3schools.com/html/mov_bbb.mp4', // Mock long video
+    mediaUrl: 'https://www.w3schools.com/html/mov_bbb.mp4', 
     mediaType: 'video' as const,
     caption: 'Long-form professional insight on neural architecture synchronization. #FutureTech #Visionary',
     likes: 3420,
@@ -50,7 +51,7 @@ const MOCK_POSTS = [
     id: '4',
     username: 'vision_studio',
     userAvatar: 'https://picsum.photos/seed/user4/200/200',
-    mediaUrl: 'https://www.w3schools.com/html/movie.mp4', // Mock short video
+    mediaUrl: 'https://www.w3schools.com/html/movie.mp4',
     mediaType: 'video' as const,
     caption: 'Quick pulse check on the latest visionary assets. #Pulse #VisionStudio',
     likes: 1205,
@@ -73,7 +74,7 @@ export default function Home() {
       <Navigation onCreatePost={() => setIsCreateModalOpen(true)} />
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
-        <header className="sticky top-0 w-full glass-card border-x-0 border-t-0 border-white/5 h-24 px-6 md:px-12 flex items-center justify-between z-40">
+        <header className="sticky top-0 w-full glass-card border-x-0 border-t-0 border-white/5 h-24 px-6 md:px-12 flex items-center justify-between z-40 bg-black/80 backdrop-blur-xl">
           <div className="flex items-center gap-4">
             <span className="text-3xl font-black tracking-tighter bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent md:hidden">
               VISION
@@ -139,7 +140,7 @@ export default function Home() {
         </div>
 
         <aside className="hidden 2xl:block w-[400px] ml-16 space-y-12 sticky top-28 h-fit p-8">
-          <div className="glass-card p-10 rounded-[3rem] border-white/5">
+          <div className="glass-card p-10 rounded-[3rem] border-white/5 shadow-2xl">
             <h3 className="text-xs font-black mb-10 flex items-center gap-4 text-zinc-500 uppercase tracking-[0.5em]">
               <span className="w-2 h-2 rounded-full bg-primary shadow-[0_0_10px_rgba(102,172,255,0.8)]" />
               Elite Council
@@ -163,7 +164,6 @@ export default function Home() {
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-black uppercase tracking-tight text-white group-hover:text-primary transition-colors">{user.name}</p>
                         {user.isVerified && <CheckCircle2 className="w-4 h-4 text-[#0095F6] fill-[#0095F6]" />}
-                        {user.isFounder && <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 founder-glow" />}
                       </div>
                       <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.3em] mt-1">@{user.handle}</p>
                     </div>

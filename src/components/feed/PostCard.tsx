@@ -1,8 +1,9 @@
+
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import Image from 'next/image';
-import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, Star, Play, Pause, Volume2, VolumeX } from 'lucide-react';
+import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, Star, Play, Pause, Volume2, VolumeX, Share2, Copy, Link as LinkIcon, UserPlus } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -83,10 +84,17 @@ export function PostCard({
     }
   };
 
+  const handleShare = (method: string) => {
+    toast({
+      title: "Vision Distributed",
+      description: `Post shared via ${method} protocol.`,
+    });
+  };
+
   const displayFounderBadge = isFounder || username === 'bharat_ceo';
 
   return (
-    <article className="glass-card rounded-[2.5rem] overflow-hidden mb-16 animate-fade-in group/card w-full max-w-2xl mx-auto smooth-transition bg-black border-white/5">
+    <article className="glass-card rounded-[2.5rem] overflow-hidden mb-16 animate-fade-in group/card w-full max-w-2xl mx-auto smooth-transition bg-black border-white/5 shadow-2xl">
       <div className="flex items-center justify-between p-6">
         <div className="flex items-center gap-4">
           <div className="relative">
@@ -169,7 +177,7 @@ export function PostCard({
                   <MessageCircle className="w-9 h-9" />
                 </button>
               </DialogTrigger>
-              <DialogContent className="bg-black/95 border-white/10 rounded-[3rem] max-w-lg p-0 overflow-hidden">
+              <DialogContent className="bg-black/95 border-white/10 rounded-[3rem] max-w-lg p-0 overflow-hidden shadow-2xl">
                 <DialogHeader className="p-6 border-b border-white/5 bg-secondary/20">
                   <DialogTitle className="text-sm font-black uppercase tracking-widest text-zinc-400">Protocol Discussion</DialogTitle>
                 </DialogHeader>
@@ -183,6 +191,17 @@ export function PostCard({
                       <p className="text-sm text-zinc-400">The synchronization of the elite registry is impressive. 🌐</p>
                     </div>
                   </div>
+                  {commentCount > initialComments && (
+                    <div className="flex gap-4 animate-in fade-in slide-in-from-bottom-2">
+                      <Avatar className="w-8 h-8 ring-1 ring-white/10">
+                        <AvatarImage src={`https://picsum.photos/seed/founder/100/100`} />
+                      </Avatar>
+                      <div className="space-y-1">
+                        <p className="text-xs font-black uppercase tracking-tight">You</p>
+                        <p className="text-sm text-primary font-medium">Protocol appended successfully.</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <form onSubmit={handleAddComment} className="p-6 border-t border-white/5 bg-secondary/10">
                   <div className="flex gap-4">
@@ -198,9 +217,36 @@ export function PostCard({
               </DialogContent>
             </Dialog>
 
-            <button className="text-white hover:text-primary transition-all duration-300 transform hover:scale-110 btn-haptic">
-              <Send className="w-9 h-9" />
-            </button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <button className="text-white hover:text-primary transition-all duration-300 transform hover:scale-110 btn-haptic">
+                  <Share2 className="w-9 h-9" />
+                </button>
+              </DialogTrigger>
+              <DialogContent className="bg-black/95 border-white/10 rounded-[3rem] max-w-sm p-8 shadow-2xl">
+                <DialogHeader className="mb-8">
+                  <DialogTitle className="text-xl font-black uppercase tracking-tighter text-center">Distribute Vision</DialogTitle>
+                </DialogHeader>
+                <div className="grid grid-cols-2 gap-4">
+                  <Button variant="outline" onClick={() => handleShare('Registry')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2">
+                    <UserPlus className="w-5 h-5 text-primary" />
+                    <span className="text-[9px] font-black uppercase tracking-widest">Registry</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => handleShare('Direct')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2">
+                    <Send className="w-5 h-5 text-accent" />
+                    <span className="text-[9px] font-black uppercase tracking-widest">Direct</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => handleShare('Link')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2">
+                    <LinkIcon className="w-5 h-5 text-emerald-500" />
+                    <span className="text-[9px] font-black uppercase tracking-widest">Copy Link</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => handleShare('External')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2">
+                    <Copy className="w-5 h-5 text-zinc-500" />
+                    <span className="text-[9px] font-black uppercase tracking-widest">More</span>
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
           <button className="text-white hover:text-accent transition-all duration-300 transform hover:scale-110 btn-haptic">
             <Bookmark className="w-9 h-9" />

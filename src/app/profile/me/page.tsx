@@ -1,8 +1,9 @@
+
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
 import { useState } from 'react';
-import { Settings, Grid, Bookmark, User, Star, CheckCircle2, Hexagon, LogOut, Camera, Edit3, X, Save, Loader2 } from 'lucide-react';
+import { Settings, Grid, Bookmark, User, Star, CheckCircle2, Hexagon, LogOut, Camera, Edit3, X, Save, Loader2, List, UserPlus, UserMinus } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -13,16 +14,20 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 export default function ProfilePage() {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const { toast } = useToast();
 
   const [profile, setProfile] = useState({
     name: 'Bharat Kumar Sah',
     username: 'bharat_ceo',
     bio: 'Engineering the next generation of professional identity. Building the global visionary protocol. #Founder #Visionary #Architect',
-    avatar: 'https://picsum.photos/seed/founder/400/400'
+    avatar: 'https://picsum.photos/seed/founder/400/400',
+    followers: 42500000,
+    following: 10,
+    posts: 1200
   });
 
   const handleSaveProfile = () => {
@@ -34,9 +39,27 @@ export default function ProfilePage() {
     }, 1500);
   };
 
+  const toggleFollow = () => {
+    setIsFollowing(!isFollowing);
+    setProfile(prev => ({
+      ...prev,
+      followers: isFollowing ? prev.followers - 1 : prev.followers + 1
+    }));
+    toast({
+      title: isFollowing ? "Node Desynchronized" : "Node Synchronized",
+      description: isFollowing ? "You have desynchronized from this protocol." : "You are now following this visionary node.",
+    });
+  };
+
+  const formatCount = (count: number) => {
+    if (count >= 1000000) return (count / 1000000).toFixed(1) + 'M';
+    if (count >= 1000) return (count / 1000).toFixed(1) + 'K';
+    return count;
+  };
+
   return (
     <div className="min-h-screen bg-black text-white flex">
-      <Navigation onCreatePost={() => setIsCreateModalOpen(true)} />
+      <Navigation onCreatePost={() => {}} />
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
         <header className="w-full max-w-5xl px-6 md:px-12 py-16 space-y-12">
@@ -107,20 +130,20 @@ export default function ProfilePage() {
 
               <div className="flex justify-center md:justify-start gap-12">
                 <div className="text-center md:text-left">
-                  <p className="text-2xl font-black">1.2K</p>
+                  <p className="text-2xl font-black">{formatCount(profile.posts)}</p>
                   <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.3em]">Visions</p>
                 </div>
                 <div className="text-center md:text-left">
-                  <p className="text-2xl font-black">42.5M</p>
+                  <p className="text-2xl font-black">{formatCount(profile.followers)}</p>
                   <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.3em]">Syncs</p>
                 </div>
                 <div className="text-center md:text-left">
-                  <p className="text-2xl font-black">10</p>
+                  <p className="text-2xl font-black">{formatCount(profile.following)}</p>
                   <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.3em]">Registry</p>
                 </div>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-6">
                 <div className="flex items-center justify-center md:justify-start gap-3">
                   <Hexagon className="w-5 h-5 text-amber-500 fill-amber-500 founder-glow" />
                   <p className="text-sm font-black text-amber-500 uppercase tracking-widest">Golden Founder System Architect</p>
@@ -128,22 +151,42 @@ export default function ProfilePage() {
                 <p className="text-sm text-zinc-400 font-medium leading-relaxed max-w-xl mx-auto md:mx-0">
                   {profile.bio}
                 </p>
+                <div className="flex justify-center md:justify-start gap-4 pt-4">
+                  <Button 
+                    variant={isFollowing ? "outline" : "default"} 
+                    onClick={toggleFollow}
+                    className={cn(
+                      "h-14 rounded-2xl px-12 uppercase font-black tracking-widest text-[10px] gap-3 btn-haptic",
+                      isFollowing ? "border-white/10 bg-white/5 hover:bg-red-500/20 hover:border-red-500/50 hover:text-red-500" : "btn-primary-gradient"
+                    )}
+                  >
+                    {isFollowing ? <UserMinus className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+                    {isFollowing ? "Desync" : "Sync Protocol"}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
 
           <Tabs defaultValue="grid" className="w-full">
-            <TabsList className="w-full bg-transparent border-t border-white/5 rounded-none p-0 h-16 flex justify-around md:justify-center md:gap-24">
-              <TabsTrigger value="grid" className="flex items-center gap-3 h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-[0.2em] transition-all">
-                <Grid className="w-4 h-4" /> Vision Stream
-              </TabsTrigger>
-              <TabsTrigger value="nodes" className="flex items-center gap-3 h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-[0.2em] transition-all">
-                <Hexagon className="w-4 h-4" /> Nodes
-              </TabsTrigger>
-              <TabsTrigger value="protocol" className="flex items-center gap-3 h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-[0.2em] transition-all">
-                <Bookmark className="w-4 h-4" /> Protocol
-              </TabsTrigger>
-            </TabsList>
+            <div className="flex items-center justify-between border-t border-white/5 h-16 px-4">
+              <TabsList className="bg-transparent rounded-none p-0 h-full flex gap-12">
+                <TabsTrigger value="grid" className="flex items-center gap-3 h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-[0.2em] transition-all">
+                  <Grid className="w-4 h-4" /> Stream
+                </TabsTrigger>
+                <TabsTrigger value="list" className="flex items-center gap-3 h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-[0.2em] transition-all">
+                  <List className="w-4 h-4" /> Analysis
+                </TabsTrigger>
+              </TabsList>
+              <div className="flex gap-2">
+                <Button variant="ghost" size="icon" className={cn("rounded-lg", viewMode === 'grid' && "bg-white/5")} onClick={() => setViewMode('grid')}>
+                  <Grid className="w-4 h-4" />
+                </Button>
+                <Button variant="ghost" size="icon" className={cn("rounded-lg", viewMode === 'list' && "bg-white/5")} onClick={() => setViewMode('list')}>
+                  <List className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
 
             <TabsContent value="grid" className="py-12 grid grid-cols-2 lg:grid-cols-3 gap-1 md:gap-8">
               {[...Array(9)].map((_, i) => (
@@ -168,16 +211,20 @@ export default function ProfilePage() {
                 </div>
               ))}
             </TabsContent>
-            
-            <TabsContent value="nodes" className="py-24 text-center">
-              <div className="max-w-md mx-auto space-y-8">
-                <Hexagon className="w-20 h-20 text-primary mx-auto animate-pulse" />
-                <div>
-                  <h3 className="text-2xl font-black uppercase tracking-tighter">Authorized Network Nodes</h3>
-                  <p className="text-sm text-zinc-500 font-medium mt-4">Your secondary protocol endpoints and verified satellite distributions will appear here.</p>
+
+            <TabsContent value="list" className="py-12 space-y-8 max-w-2xl mx-auto">
+              {[...Array(3)].map((_, i) => (
+                <div key={i} className="glass-card p-8 rounded-[2.5rem] space-y-4 border-white/5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-primary">Protocol Analysis v{i+1}.0</span>
+                    <span className="text-[10px] text-zinc-600 font-black uppercase">2 days ago</span>
+                  </div>
+                  <div className="aspect-video rounded-2xl overflow-hidden bg-zinc-900">
+                    <img src={`https://picsum.photos/seed/list${i}/1200/800`} className="w-full h-full object-cover grayscale opacity-50" />
+                  </div>
+                  <p className="text-sm font-medium leading-relaxed text-zinc-400">Deep structural analysis of the visionary node architecture revealed significant synchronization improvements in the latest deployment phase.</p>
                 </div>
-                <Button className="btn-primary-gradient h-14 px-10 rounded-full text-xs font-black uppercase tracking-widest">Add Node</Button>
-              </div>
+              ))}
             </TabsContent>
           </Tabs>
         </header>
