@@ -32,29 +32,26 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased selection:bg-primary/30 overflow-x-hidden;
+    @apply bg-black text-foreground font-body antialiased selection:bg-primary/30 overflow-x-hidden;
   }
 }
 
-/* Elite Glassmorphism & Effects */
 .glass-card {
   @apply bg-card/40 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)];
 }
 
 .btn-primary-gradient {
-  @apply bg-gradient-to-r from-[#66ACFF] to-[#84EDFF] text-black font-bold hover:opacity-90 transition-all active:scale-95 disabled:opacity-50;
+  @apply bg-gradient-to-r from-[#66ACFF] to-[#84EDFF] text-black font-bold hover:opacity-90 transition-all active:scale-95;
 }
 
 .founder-glow {
   @apply drop-shadow-[0_0_15px_rgba(255,215,0,0.8)];
 }
 
-/* Haptic-style interactions */
 .btn-haptic {
-  @apply transition-all active:scale-90 duration-150;
+  @apply transition-transform active:scale-90 duration-150;
 }
 
-/* 60FPS Smoothness */
 .smooth-transition {
   @apply transition-all duration-300 ease-in-out;
 }
@@ -73,7 +70,6 @@
   background-size: 40px 40px;
 }
 
-/* Scrollbar refinement */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -92,7 +88,6 @@
   scrollbar-width: none;
 }
 
-/* Pulse animation for high-fidelity feel */
 .vision-pulse {
   animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
