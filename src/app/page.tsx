@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Navigation } from '@/components/layout/Navigation';
 import { PostCard } from '@/components/feed/PostCard';
 import { CreatePostModal } from '@/components/post/CreatePostModal';
@@ -53,37 +54,38 @@ export default function Home() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-black text-white flex overflow-x-hidden">
+    <div className="min-h-screen bg-black text-white flex overflow-x-hidden smooth-transition">
       <Navigation onCreatePost={() => setIsCreateModalOpen(true)} />
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
-        {/* Elite Top Header */}
         <header className="sticky top-0 w-full glass-card border-x-0 border-t-0 border-white/5 h-24 px-6 md:px-12 flex items-center justify-between z-40">
           <div className="flex items-center gap-4">
             <span className="text-3xl font-black tracking-tighter bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent md:hidden">
               VISION
             </span>
-            <div className="hidden md:flex items-center gap-2 bg-white/5 border border-white/5 px-6 py-3 rounded-2xl w-96 group focus-within:border-primary/50 transition-all">
+            <Link href="/explore" className="hidden md:flex items-center gap-2 bg-white/5 border border-white/5 px-6 py-3 rounded-2xl w-96 group focus-within:border-primary/50 transition-all cursor-pointer">
               <Search className="w-5 h-5 text-zinc-600 group-focus-within:text-primary transition-colors" />
-              <input type="text" placeholder="Search the elite registry..." className="bg-transparent text-sm focus:outline-none w-full font-bold uppercase tracking-widest text-[10px]" />
-            </div>
+              <span className="text-sm font-bold uppercase tracking-widest text-[10px] text-zinc-500">Query the elite registry...</span>
+            </Link>
           </div>
 
           <div className="flex items-center gap-6">
-            <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 w-12 h-12 rounded-2xl">
+            <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 w-12 h-12 rounded-2xl btn-haptic">
               <Bell className="w-7 h-7" />
             </Button>
-            <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 relative group w-12 h-12 rounded-2xl">
-              <MessageSquareText className="w-7 h-7 group-hover:scale-110 transition-transform" />
-              <span className="absolute top-3 right-3 w-2.5 h-2.5 bg-primary rounded-full animate-pulse shadow-[0_0_10px_rgba(102,172,255,0.8)]" />
-            </Button>
+            <Link href="/messages">
+              <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 relative group w-12 h-12 rounded-2xl btn-haptic">
+                <MessageSquareText className="w-7 h-7 group-hover:scale-110 transition-transform" />
+                <span className="absolute top-3 right-3 w-2.5 h-2.5 bg-primary rounded-full animate-pulse shadow-[0_0_10px_rgba(102,172,255,0.8)]" />
+              </Button>
+            </Link>
           </div>
         </header>
 
         <div className="w-full max-w-2xl px-4 md:px-8 py-10">
           {/* Stories Bar */}
           <div className="flex gap-6 mb-16 overflow-x-auto pb-8 no-scrollbar scroll-smooth">
-            <div className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group">
+            <div className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group btn-haptic" onClick={() => setIsCreateModalOpen(true)}>
               <div className="w-24 h-24 rounded-[2rem] p-[4px] bg-gradient-to-tr from-primary to-accent group-hover:scale-105 transition-all duration-500 shadow-2xl shadow-primary/20">
                 <div className="w-full h-full rounded-[1.8rem] border-4 border-black overflow-hidden relative">
                   <img src="https://picsum.photos/seed/founder/200/200" className="w-full h-full object-cover" />
@@ -96,7 +98,7 @@ export default function Home() {
             </div>
             
             {[1,2,3,4,5,6].map(i => (
-              <div key={i} className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group">
+              <div key={i} className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group btn-haptic">
                 <div className="w-24 h-24 rounded-[2rem] p-[2px] bg-zinc-800 group-hover:bg-primary transition-all duration-500 transform hover:scale-105">
                   <div className="w-full h-full rounded-[1.8rem] border-4 border-black overflow-hidden">
                     <img src={`https://picsum.photos/seed/story${i}/200/200`} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
@@ -122,7 +124,7 @@ export default function Home() {
             </h3>
             <div className="space-y-8">
               {SUGGESTED_USERS.map(user => (
-                <div key={user.handle} className="flex items-center justify-between group">
+                <div key={user.handle} className="flex items-center justify-between group cursor-pointer btn-haptic">
                   <div className="flex items-center gap-5">
                     <div className="relative">
                       <Avatar className={cn("w-14 h-14 transition-all duration-500 group-hover:scale-110", user.isFounder ? "ring-2 ring-amber-500" : "ring-1 ring-white/10")}>
@@ -144,11 +146,13 @@ export default function Home() {
                       <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.3em] mt-1">@{user.handle}</p>
                     </div>
                   </div>
-                  <Button variant="ghost" size="sm" className="text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10 rounded-xl px-4 h-10">Sync</Button>
+                  <Button variant="ghost" size="sm" className="text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10 rounded-xl px-4 h-10 btn-haptic">Sync</Button>
                 </div>
               ))}
             </div>
-            <Button variant="ghost" className="w-full mt-10 text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 hover:text-white hover:bg-white/5 rounded-2xl h-14 border border-white/5">The Registry</Button>
+            <Link href="/explore">
+              <Button variant="ghost" className="w-full mt-10 text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 hover:text-white hover:bg-white/5 rounded-2xl h-14 border border-white/5 btn-haptic">The Registry</Button>
+            </Link>
           </div>
 
           <div className="px-10 text-[9px] text-zinc-700 flex flex-wrap gap-x-6 gap-y-3 font-black uppercase tracking-[0.4em]">

@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
-import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, Star } from 'lucide-react';
+import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, Star, X } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 interface PostCardProps {
   username: string;
@@ -32,16 +35,39 @@ export function PostCard({
 }: PostCardProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(likes);
+  const [showHeartOverlay, setShowHeartOverlay] = useState(false);
+  const lastTap = useRef<number>(0);
+  const { toast } = useToast();
 
   const handleLike = () => {
     setIsLiked(!isLiked);
     setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
   };
 
+  const handleDoubleTap = () => {
+    const now = Date.now();
+    const DOUBLE_TAP_DELAY = 300;
+    if (now - lastTap.current < DOUBLE_TAP_DELAY) {
+      if (!isLiked) {
+        handleLike();
+      }
+      setShowHeartOverlay(true);
+      setTimeout(() => setShowHeartOverlay(false), 1000);
+    }
+    lastTap.current = now;
+  };
+
+  const handleShare = () => {
+    toast({
+      title: "Vision Shared",
+      description: "Post link copied to professional clipboard.",
+    });
+  };
+
   const displayFounderBadge = isFounder || username === 'bharat_ceo';
 
   return (
-    <article className="glass-card rounded-[2.5rem] overflow-hidden mb-16 animate-fade-in group/card max-w-full">
+    <article className="glass-card rounded-[2.5rem] overflow-hidden mb-16 animate-fade-in group/card max-w-full smooth-transition">
       <div className="flex items-center justify-between p-6">
         <div className="flex items-center gap-4">
           <div className="relative">
@@ -66,13 +92,15 @@ export function PostCard({
             <p className="text-[10px] text-zinc-500 uppercase tracking-[0.3em] font-black">{timestamp}</p>
           </div>
         </div>
-        <Button variant="ghost" size="icon" className="hover:bg-white/5 rounded-full w-12 h-12">
+        <Button variant="ghost" size="icon" className="hover:bg-white/5 rounded-full w-12 h-12 btn-haptic">
           <MoreHorizontal className="w-6 h-6 text-zinc-600" />
         </Button>
       </div>
 
-      {/* Responsive Aspect Ratio Wrapper */}
-      <div className="relative w-full overflow-hidden bg-zinc-950 aspect-[4/5]">
+      <div 
+        className="relative w-full overflow-hidden bg-zinc-950 aspect-[4/5] cursor-pointer"
+        onClick={handleDoubleTap}
+      >
         <Image 
           src={mediaUrl} 
           alt="Visionary Content" 
@@ -81,22 +109,57 @@ export function PostCard({
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           priority={false}
         />
+        {showHeartOverlay && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none animate-in zoom-in duration-300">
+            <Heart className="w-32 h-32 text-white fill-white drop-shadow-[0_0_30px_rgba(255,255,255,0.8)]" />
+          </div>
+        )}
       </div>
 
       <div className="p-8 space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-8">
-            <button onClick={handleLike} className="group/action transition-all active:scale-150">
+            <button onClick={handleLike} className="group/action transition-all active:scale-150 btn-haptic">
               <Heart className={cn("w-9 h-9 transition-all duration-300", isLiked ? "fill-red-500 text-red-500 scale-110 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]" : "text-white hover:text-red-500")} />
             </button>
-            <button className="text-white hover:text-primary transition-all duration-300 transform hover:scale-110">
-              <MessageCircle className="w-9 h-9" />
-            </button>
-            <button className="text-white hover:text-accent transition-all duration-300 transform hover:scale-110">
+            
+            <Dialog>
+              <DialogTrigger asChild>
+                <button className="text-white hover:text-primary transition-all duration-300 transform hover:scale-110 btn-haptic">
+                  <MessageCircle className="w-9 h-9" />
+                </button>
+              </DialogTrigger>
+              <DialogContent className="bg-black/95 border-white/10 rounded-[3rem] max-w-lg p-0 overflow-hidden">
+                <DialogHeader className="p-6 border-b border-white/5">
+                  <DialogTitle className="text-sm font-black uppercase tracking-widest text-zinc-500">Protocol Discussion</DialogTitle>
+                </DialogHeader>
+                <div className="h-[400px] overflow-y-auto p-6 space-y-6 no-scrollbar">
+                  {[1, 2].map((i) => (
+                    <div key={i} className="flex gap-4">
+                      <Avatar className="w-8 h-8 ring-1 ring-white/10">
+                        <AvatarImage src={`https://picsum.photos/seed/comm${i}/100/100`} />
+                      </Avatar>
+                      <div className="space-y-1">
+                        <p className="text-xs font-black uppercase tracking-tight">Visionary_Node_{i}</p>
+                        <p className="text-sm text-zinc-400">Exceptional insight into the elite registry protocol. 🌐</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="p-6 border-t border-white/5 bg-secondary/20">
+                  <div className="flex gap-4">
+                    <Input placeholder="Append to discussion..." className="bg-white/5 border-none h-12 rounded-2xl" />
+                    <Button variant="ghost" className="text-primary font-black uppercase text-[10px] tracking-widest">Send</Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            <button onClick={handleShare} className="text-white hover:text-accent transition-all duration-300 transform hover:scale-110 btn-haptic">
               <Send className="w-9 h-9" />
             </button>
           </div>
-          <button className="text-white hover:text-amber-500 transition-all duration-300 transform hover:scale-110">
+          <button className="text-white hover:text-amber-500 transition-all duration-300 transform hover:scale-110 btn-haptic">
             <Bookmark className="w-9 h-9" />
           </button>
         </div>
@@ -120,7 +183,7 @@ export function PostCard({
             <span className="text-zinc-300 text-sm">{caption}</span>
           </div>
           
-          <button className="text-zinc-600 text-[10px] font-black uppercase tracking-[0.3em] hover:text-white transition-colors py-2 border-b border-white/5 inline-block">
+          <button className="text-zinc-600 text-[10px] font-black uppercase tracking-[0.3em] hover:text-white transition-colors py-2 border-b border-white/5 inline-block btn-haptic">
             View Protocol Discussion ({comments})
           </button>
         </div>
