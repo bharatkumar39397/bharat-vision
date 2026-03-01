@@ -95,7 +95,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex">
+    <div className="min-h-screen bg-black text-white flex hardware-accelerated">
       <Navigation onCreatePost={() => {}} />
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
@@ -247,7 +247,7 @@ export default function ProfilePage() {
                   </Avatar>
                 </div>
               </div>
-              <div className="absolute -top-4 -right-4 bg-amber-500 rounded-full p-3 founder-glow founder-star-glow shadow-2xl">
+              <div className="absolute -top-4 -right-4 bg-amber-500 rounded-full p-3 founder-glow founder-star-glow shadow-2xl z-20">
                 <Star className="w-8 h-8 text-black fill-black" />
               </div>
               {isBirthday && (
