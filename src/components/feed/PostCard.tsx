@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -7,7 +8,7 @@ import {
   Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, 
   Star, Play, Pause, Volume2, VolumeX, Share2, ShieldCheck, 
   ShieldOff, Flag, PinIcon, Zap, TrendingUp, Loader2, BarChart3, 
-  ArrowUpRight, AlertCircle, Download, Copy, Link as LinkIcon, Facebook, Languages
+  ArrowUpRight, AlertCircle, Download, Copy, Link as LinkIcon, Facebook, Languages, Hexagon
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -155,11 +156,13 @@ export function PostCard({
               <AvatarFallback>{username[0]}</AvatarFallback>
             </Avatar>
             {isFounder && <Star className="absolute -top-1 -right-1 w-3.5 h-3.5 text-amber-500 fill-amber-500 founder-glow founder-star-glow" />}
+            {isBusiness && <Hexagon className="absolute -top-1 -right-1 w-3.5 h-3.5 text-zinc-400 fill-zinc-400 business-glow" />}
           </div>
           <div>
             <div className="flex items-center gap-1.5">
               <p className="font-black text-[13px] tracking-tight text-white uppercase">{username}</p>
-              {isVerified && <CheckCircle2 className="w-4 h-4 text-primary fill-primary" />}
+              {isVerified && !isFounder && <CheckCircle2 className="w-4 h-4 text-primary fill-primary" />}
+              {isFounder && <Star className="w-4 h-4 text-amber-500 fill-amber-500 founder-star-glow" />}
               {isPinned && <PinIcon className="w-3 h-3 text-primary rotate-45" />}
             </div>
             <p className="text-[10px] text-zinc-500 uppercase tracking-[0.3em] font-black">{timestamp}</p>

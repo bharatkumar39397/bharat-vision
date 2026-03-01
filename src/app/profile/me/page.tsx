@@ -12,7 +12,7 @@ import {
   ShoppingBag, Tag, CreditCard, Box, EyeClosed, Accessibility, ScanFace, 
   History, Laptop, Smartphone as MobileIcon, MapPin, KeyRound, AlertCircle,
   Share2, MessageSquare, Headphones, Languages, UserCheck, ShieldQuestion,
-  MessageCircle
+  MessageCircle, ShieldEllipsis, LifeBuoy
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -38,18 +38,13 @@ const MARKETPLACE_PRODUCTS = [
   { id: 'p3', name: 'Golden Pulse NFT', price: '99,000', image: 'https://picsum.photos/seed/nft/400/400', tag: 'Rare' },
 ];
 
-const MOCK_ACCOUNTS = [
-  { id: '1', name: 'Bharat Kumar Sah', handle: 'bharat_ceo', avatar: 'https://picsum.photos/seed/founder/100/100', active: true, type: 'founder' },
-  { id: '2', name: 'Visionary Lab', handle: 'vision_lab', avatar: 'https://picsum.photos/seed/lab/100/100', active: false, type: 'business' },
-  { id: '3', name: 'Tech Architect', handle: 'arch_tech', avatar: 'https://picsum.photos/seed/tech/100/100', active: false, type: 'verified' },
-];
-
 export default function ProfilePage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [vaultUnlocked, setVaultUnlocked] = useState(false);
   const [vaultPIN, setVaultPIN] = useState('');
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
+  const [isSecurityAuditOpen, setIsSecurityAuditOpen] = useState(false);
   const { toast } = useToast();
 
   // Stealth & Privacy States
@@ -133,7 +128,20 @@ export default function ProfilePage() {
                   </SheetHeader>
                   
                   <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-10 pb-24">
-                    {/* Part 18: Stealth & Firewall */}
+                    {/* Part 21: Security Checkup Node */}
+                    <section className="space-y-6">
+                      <Button onClick={() => setIsSecurityAuditOpen(true)} className="w-full h-20 rounded-[2.5rem] bg-gradient-to-r from-emerald-500/20 to-emerald-500/5 border border-emerald-500/20 flex items-center justify-between px-8 group btn-haptic">
+                         <div className="flex items-center gap-4 text-left">
+                            <ShieldEllipsis className="w-8 h-8 text-emerald-500" />
+                            <div>
+                               <p className="text-xs font-black uppercase text-white">Security Audit</p>
+                               <p className="text-[9px] text-zinc-500 uppercase font-bold">Seal your visionary node</p>
+                            </div>
+                         </div>
+                         <ArrowUpRight className="w-5 h-5 text-emerald-500 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                      </Button>
+                    </section>
+
                     <section className="space-y-6">
                       <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4" /> Sovereign Firewall
@@ -187,19 +195,13 @@ export default function ProfilePage() {
                         </Button>
                         <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
                             <div className="flex items-center gap-4">
-                              <UserCheck className="w-4 h-4 text-zinc-500" /> Supervision
+                              <LifeBuoy className="w-4 h-4 text-zinc-500" /> Help & Support Hub
                             </div>
                             <ChevronRight className="w-4 h-4 text-zinc-800" />
                         </Button>
                         <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
                             <div className="flex items-center gap-4">
                               <Accessibility className="w-4 h-4 text-zinc-500" /> Accessibility
-                            </div>
-                            <ChevronRight className="w-4 h-4 text-zinc-800" />
-                        </Button>
-                        <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
-                            <div className="flex items-center gap-4">
-                              <Languages className="w-4 h-4 text-zinc-500" /> Language Registry
                             </div>
                             <ChevronRight className="w-4 h-4 text-zinc-800" />
                         </Button>
@@ -259,7 +261,7 @@ export default function ProfilePage() {
                 "absolute -top-4 -right-4 rounded-full p-3 animate-float shadow-2xl",
                 profile.type === 'founder' ? "bg-amber-500 founder-glow founder-star-glow" : "bg-zinc-400 business-glow"
               )}>
-                {profile.type === 'founder' ? <Star className="w-8 h-8 text-black fill-black" /> : <ShieldCheck className="w-8 h-8 text-black" />}
+                {profile.type === 'founder' ? <Star className="w-8 h-8 text-black fill-black" /> : <Hexagon className="w-8 h-8 text-black fill-black" />}
               </div>
               <button className="absolute bottom-2 right-2 bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 hover:bg-white/20 transition-all"><Camera className="w-6 h-6" /></button>
             </div>
@@ -283,9 +285,9 @@ export default function ProfilePage() {
 
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <Hexagon className={cn("w-5 h-5", profile.type === 'founder' ? "text-amber-500 fill-amber-500" : "text-primary fill-primary")} />
-                  <p className={cn("text-sm font-black uppercase tracking-tight", profile.type === 'founder' ? "text-amber-500" : "text-primary")}>
-                    {profile.type === 'founder' ? 'Golden Founder System Architect' : 'Verified Visionary Node'}
+                  <Hexagon className={cn("w-5 h-5", profile.type === 'founder' ? "text-amber-500 fill-amber-500" : "text-zinc-400 fill-zinc-400")} />
+                  <p className={cn("text-sm font-black uppercase tracking-tight", profile.type === 'founder' ? "text-amber-500" : "text-zinc-400")}>
+                    {profile.type === 'founder' ? 'Golden Founder System Architect' : 'Elite Business Identity'}
                   </p>
                 </div>
                 <p className="text-sm text-zinc-400 font-medium leading-relaxed max-w-xl">{profile.bio}</p>
@@ -454,6 +456,38 @@ export default function ProfilePage() {
                  <p className="text-[9px] text-zinc-600 font-black uppercase tracking-widest mt-4">Hint: Default Protocol 1234</p>
               </div>
               <Button onClick={handleVaultUnlock} className="w-full btn-primary-gradient h-16 rounded-2xl font-black uppercase tracking-widest text-xs btn-haptic">Authorize Unlock</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Part 21: Security Audit Dialog */}
+        <Dialog open={isSecurityAuditOpen} onOpenChange={setIsSecurityAuditOpen}>
+          <DialogContent className="max-w-md bg-black border-white/10 p-0 rounded-[3rem] overflow-hidden shadow-[0_0_100px_rgba(102,172,255,0.1)]">
+            <DialogHeader className="p-8 border-b border-white/5 bg-emerald-500/10 flex flex-row items-center justify-between">
+              <DialogTitle className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
+                <ShieldCheck className="w-6 h-6 text-emerald-500" /> Security Sealing
+              </DialogTitle>
+            </DialogHeader>
+            <div className="p-10 space-y-8">
+               <div className="space-y-6">
+                  {[
+                    { label: 'Two-Factor Authentication', status: 'Secured', icon: Fingerprint, color: 'text-emerald-500' },
+                    { label: 'Login Protection', status: 'Active', icon: Smartphone, color: 'text-emerald-500' },
+                    { label: 'Privacy Vault Status', status: 'Encrypted', icon: Lock, color: 'text-emerald-500' },
+                    { label: 'Data Portability Log', status: 'Pending Review', icon: Database, color: 'text-amber-500' },
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
+                       <div className="flex items-center gap-4">
+                          <item.icon className={cn("w-5 h-5", item.color)} />
+                          <span className="text-[10px] font-black uppercase text-zinc-300">{item.label}</span>
+                       </div>
+                       <span className={cn("text-[8px] font-black uppercase px-3 py-1 rounded-full", item.status === 'Secured' || item.status === 'Active' || item.status === 'Encrypted' ? 'bg-emerald-500/20 text-emerald-500' : 'bg-amber-500/20 text-amber-500')}>
+                          {item.status}
+                       </span>
+                    </div>
+                  ))}
+               </div>
+               <Button onClick={() => setIsSecurityAuditOpen(false)} className="w-full btn-primary-gradient h-16 rounded-2xl uppercase font-black text-xs tracking-widest">Confirm Synchronization</Button>
             </div>
           </DialogContent>
         </Dialog>
