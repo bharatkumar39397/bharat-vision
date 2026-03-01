@@ -1,32 +1,43 @@
+
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
 import { useState, useRef, useEffect } from 'react';
-import { Search, Edit3, Send, MoreVertical, Image as ImageIcon, Smile, ArrowLeft, Check, CheckCheck, Phone, Video, Mic, Plus, Paperclip, Loader2 } from 'lucide-react';
+import { 
+  Search, Edit3, Send, MoreVertical, Image as ImageIcon, Smile, 
+  ArrowLeft, Check, CheckCheck, Phone, Video, Mic, Plus, 
+  Paperclip, Loader2, Lock, ShieldCheck, Users, Camera, 
+  MicOff, VideoOff, PhoneOff, UserMinus, UserPlus, Heart
+} from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
 const CHATS = [
-  { id: '1', name: 'Elite Council', lastMsg: 'Protocol verification successful.', time: '2m', active: true, unread: 2 },
+  { id: '1', name: 'Elite Council', lastMsg: 'Protocol verification successful.', time: '2m', active: true, unread: 2, isGroup: true },
   { id: '2', name: 'Visionary Architecture', lastMsg: 'New design node submitted.', time: '1h', active: false },
   { id: '3', name: 'Bharat Kumar Sah', lastMsg: 'The Golden Protocol is live.', time: '3h', active: true, isFounder: true },
   { id: '4', name: 'Node Operator 04', lastMsg: 'Encrypted channel active.', time: '1d', active: false },
 ];
 
 const INITIAL_MESSAGES = [
-  { id: 1, sender: 'other', text: 'The visionary protocol is scaling rapidly. Are your nodes synchronized?', time: '09:41', status: 'read' },
-  { id: 2, sender: 'me', text: 'System synchronization is complete. Golden Founder access confirmed.', time: '09:42', status: 'read' },
+  { id: 1, sender: 'other', text: 'The visionary protocol is scaling rapidly. Are your nodes synchronized?', time: '09:41', status: 'read', reactions: ['🔥'] },
+  { id: 2, sender: 'me', text: 'System synchronization is complete. Golden Founder access confirmed.', time: '09:42', status: 'read', reactions: [] },
 ];
 
 export default function MessagesPage() {
-  const [selectedChat, setSelectedChat] = useState(CHATS[0]);
+  const [selectedChat, setSelectedChat] = useState<any>(CHATS[0]);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [newMessage, setNewMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [callType, setCallType] = useState<'voice' | 'video' | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
+  const [isCameraOff, setIsCameraOff] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -45,13 +56,13 @@ export default function MessagesPage() {
       sender: 'me',
       text: newMessage,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
-      status: 'sent'
+      status: 'sent',
+      reactions: []
     };
 
     setMessages([...messages, msg]);
     setNewMessage('');
 
-    // Simulate elite response
     setTimeout(() => {
       setIsTyping(true);
       setTimeout(() => {
@@ -61,7 +72,8 @@ export default function MessagesPage() {
           sender: 'other',
           text: 'Node response acknowledged. Data stream encrypted.',
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
-          status: 'read'
+          status: 'read',
+          reactions: []
         };
         setMessages(prev => {
           const updated = [...prev];
@@ -73,11 +85,21 @@ export default function MessagesPage() {
     }, 1200);
   };
 
-  const handleCall = (type: 'voice' | 'video') => {
-    toast({
-      title: `${type === 'voice' ? 'Voice' : 'Video'} Call Initiating`,
-      description: "Encrypted gateway point-to-point synchronization active.",
-    });
+  const handleReaction = (msgId: number, emoji: string) => {
+    setMessages(prev => prev.map(m => 
+      m.id === msgId ? { ...m, reactions: m.reactions.includes(emoji) ? m.reactions.filter(e => e !== emoji) : [...m.reactions, emoji] } : m
+    ));
+  };
+
+  const initiateCall = (type: 'voice' | 'video') => {
+    setCallType(type);
+    setIsMuted(false);
+    setIsCameraOff(false);
+  };
+
+  const endCall = () => {
+    setCallType(null);
+    toast({ title: "Call Terminated", description: "Encrypted stream closed safely." });
   };
 
   const handleHoldToRecord = () => {
@@ -87,6 +109,14 @@ export default function MessagesPage() {
       setIsRecording(false);
       toast({ title: "Audio Sync Sent", description: "Voice data appended to stream." });
     }, 2000);
+  };
+
+  const toggleBlock = () => {
+    setIsBlocked(!isBlocked);
+    toast({ 
+      title: isBlocked ? "Node Restored" : "Node Restricted", 
+      description: isBlocked ? "Communication protocol re-established." : "This node has been restricted from your registry." 
+    });
   };
 
   return (
@@ -102,13 +132,26 @@ export default function MessagesPage() {
           <header className="p-8 space-y-6">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-black tracking-tighter uppercase">Messages</h1>
-              <Button variant="ghost" size="icon" className="rounded-2xl bg-white/5 w-12 h-12 hover:bg-white/10">
-                <Edit3 className="w-6 h-6" />
-              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" size="icon" className="rounded-2xl bg-white/5 w-12 h-12 hover:bg-white/10">
+                    <Plus className="w-6 h-6" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-black border-white/10 rounded-[3rem] p-8 max-w-sm">
+                  <DialogHeader>
+                    <DialogTitle className="text-xl font-black uppercase tracking-tighter text-center">Create Elite Group</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-6 mt-8">
+                    <Input placeholder="Group Protocol Name..." className="h-14 bg-white/5 border-white/5 rounded-2xl font-bold" />
+                    <Button className="w-full btn-primary-gradient h-14 rounded-2xl uppercase font-black tracking-widest text-xs">Initialize Group</Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
             <div className="relative bg-white/5 rounded-2xl p-4 flex items-center gap-3 border border-white/5 group focus-within:border-primary/50 transition-all">
               <Search className="w-5 h-5 text-zinc-600 group-focus-within:text-primary transition-colors" />
-              <input type="text" placeholder="Search Channels..." className="bg-transparent text-[10px] w-full focus:outline-none uppercase font-black tracking-widest" />
+              <input type="text" placeholder="Search Registry..." className="bg-transparent text-[10px] w-full focus:outline-none uppercase font-black tracking-widest placeholder:text-zinc-700" />
             </div>
           </header>
 
@@ -157,7 +200,7 @@ export default function MessagesPage() {
             <>
               <header className="p-6 border-b border-white/5 flex items-center justify-between bg-black/50 backdrop-blur-3xl sticky top-0 z-20">
                 <div className="flex items-center gap-4">
-                  <Button variant="ghost" size="icon" className="md:hidden" onClick={() => (setSelectedChat as any)(null)}>
+                  <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSelectedChat(null)}>
                     <ArrowLeft className="w-6 h-6" />
                   </Button>
                   <div className="relative">
@@ -169,20 +212,35 @@ export default function MessagesPage() {
                     )}
                   </div>
                   <div>
-                    <p className="text-sm font-black uppercase tracking-tight">{selectedChat.name}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-black uppercase tracking-tight">{selectedChat.name}</p>
+                      {selectedChat.isGroup && <Users className="w-3 h-3 text-zinc-500" />}
+                    </div>
                     <p className="text-[9px] text-emerald-500 font-black uppercase tracking-widest">Active Node</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10" onClick={() => handleCall('voice')}>
+                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10" onClick={() => initiateCall('voice')}>
                     <Phone className="w-5 h-5 text-zinc-400" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10" onClick={() => handleCall('video')}>
+                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10" onClick={() => initiateCall('video')}>
                     <Video className="w-5 h-5 text-zinc-400" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl">
-                    <MoreVertical className="w-6 h-6 text-zinc-600" />
-                  </Button>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl">
+                        <MoreVertical className="w-6 h-6 text-zinc-600" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="bg-black border-white/10 rounded-[3rem] p-4 max-w-[200px]">
+                       <div className="flex flex-col gap-2">
+                          <Button variant="ghost" onClick={toggleBlock} className="justify-start gap-3 h-12 text-xs font-black uppercase tracking-widest hover:text-red-500 hover:bg-red-500/10 rounded-2xl">
+                            {isBlocked ? <UserPlus className="w-4 h-4" /> : <UserMinus className="w-4 h-4" />}
+                            {isBlocked ? "Unblock" : "Block Node"}
+                          </Button>
+                       </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </header>
 
@@ -190,9 +248,12 @@ export default function MessagesPage() {
                 ref={scrollRef}
                 className="flex-1 p-8 overflow-y-auto space-y-8 no-scrollbar scroll-smooth"
               >
-                <div className="flex justify-center mb-8">
-                  <span className="text-[9px] font-black uppercase tracking-[0.5em] text-zinc-700 bg-white/5 px-4 py-2 rounded-full border border-white/5">
-                    End-to-End Encrypted Channel
+                <div className="flex flex-col items-center justify-center gap-4 mb-12 py-8">
+                  <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/5">
+                    <ShieldCheck className="w-6 h-6 text-emerald-500" />
+                  </div>
+                  <span className="text-[9px] font-black uppercase tracking-[0.4em] text-zinc-700 bg-white/5 px-6 py-2 rounded-full border border-white/5">
+                    RSA-4096 End-to-End Encrypted
                   </span>
                 </div>
 
@@ -203,14 +264,20 @@ export default function MessagesPage() {
                       "flex flex-col max-w-[75%] animate-in fade-in slide-in-from-bottom-2",
                       msg.sender === 'me' ? "self-end items-end" : "self-start items-start"
                     )}
+                    onDoubleClick={() => handleReaction(msg.id, '❤️')}
                   >
                     <div className={cn(
-                      "p-6 rounded-[2.5rem] text-sm leading-relaxed shadow-xl",
+                      "p-6 rounded-[2.5rem] text-sm leading-relaxed shadow-xl relative group",
                       msg.sender === 'me' 
                         ? "bg-primary text-black rounded-tr-none font-bold" 
                         : "bg-white/5 text-white rounded-tl-none border border-white/5"
                     )}>
                       <p>{msg.text}</p>
+                      {msg.reactions.length > 0 && (
+                        <div className="absolute -bottom-3 right-4 flex gap-1 bg-zinc-900 border border-white/10 rounded-full px-2 py-0.5 text-[10px]">
+                          {msg.reactions.map((r, i) => <span key={i}>{r}</span>)}
+                        </div>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 mt-3 px-3">
                       <span className="text-[9px] text-zinc-600 font-black">{msg.time}</span>
@@ -240,9 +307,6 @@ export default function MessagesPage() {
               <footer className="p-8 bg-black/80 backdrop-blur-xl border-t border-white/5">
                 <div className="flex items-center gap-4 mb-4 overflow-x-auto no-scrollbar py-2">
                   <Button variant="ghost" size="icon" className="w-12 h-12 shrink-0 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all">
-                    <Plus className="w-6 h-6 text-primary" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="w-12 h-12 shrink-0 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all">
                     <ImageIcon className="w-6 h-6 text-zinc-500" />
                   </Button>
                   <Button variant="ghost" size="icon" className="w-12 h-12 shrink-0 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all">
@@ -250,8 +314,8 @@ export default function MessagesPage() {
                   </Button>
                   <div className="h-10 w-px bg-white/5 mx-2" />
                   <div className="flex gap-2">
-                    {['👍', '❤️', '🔥', '👏'].map(emoji => (
-                      <button key={emoji} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 transition-all flex items-center justify-center text-lg">{emoji}</button>
+                    {['❤️', '🔥', '👏', '😂', '💯'].map(emoji => (
+                      <button key={emoji} onClick={() => setNewMessage(prev => prev + emoji)} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 transition-all flex items-center justify-center text-lg">{emoji}</button>
                     ))}
                   </div>
                 </div>
@@ -261,6 +325,7 @@ export default function MessagesPage() {
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     placeholder="Append to stream..." 
+                    disabled={isBlocked}
                     className="bg-transparent border-none h-14 text-sm font-bold tracking-widest focus-visible:ring-0 placeholder:text-zinc-700" 
                   />
                   <div className="flex items-center gap-3 pr-2">
@@ -283,6 +348,69 @@ export default function MessagesPage() {
                   </div>
                 </form>
               </footer>
+
+              {/* Calling Overlay */}
+              {callType && (
+                <div className="absolute inset-0 z-50 bg-black/95 backdrop-blur-2xl animate-in zoom-in duration-500 flex flex-col items-center justify-between py-24">
+                  <div className="text-center space-y-8">
+                    <div className="relative inline-block">
+                      <div className="absolute inset-0 bg-primary/20 rounded-[3rem] blur-3xl animate-pulse" />
+                      <Avatar className="w-48 h-48 ring-[8px] ring-white/5 ring-offset-[12px] ring-offset-black">
+                        <AvatarImage src={`https://picsum.photos/seed/chat${selectedChat.id}/400/400`} />
+                      </Avatar>
+                    </div>
+                    <div className="space-y-4">
+                      <h2 className="text-4xl font-black uppercase tracking-tighter">{selectedChat.name}</h2>
+                      <div className="flex items-center justify-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                        <p className="text-xs font-black uppercase tracking-[0.5em] text-zinc-500">
+                          {callType === 'voice' ? 'Secure Voice Channel' : 'HD Video Protocol Active'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {callType === 'video' && (
+                    <div className="w-full max-w-sm aspect-video bg-zinc-900 rounded-[2.5rem] border border-white/10 overflow-hidden relative shadow-2xl">
+                       <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 text-[10px] font-black uppercase tracking-widest text-primary">Self Node</div>
+                       <video className="w-full h-full object-cover grayscale opacity-50" />
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-12">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => setIsMuted(!isMuted)}
+                      className={cn("w-20 h-20 rounded-[2rem] border transition-all", isMuted ? "bg-red-500/20 border-red-500 text-red-500" : "bg-white/5 border-white/10 text-white")}
+                    >
+                      {isMuted ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
+                    </Button>
+                    
+                    <Button 
+                      onClick={endCall}
+                      className="w-24 h-24 rounded-[2.5rem] bg-red-500 hover:bg-red-600 text-white shadow-[0_0_50px_rgba(239,68,68,0.4)] btn-haptic transition-all"
+                    >
+                      <PhoneOff className="w-10 h-10" />
+                    </Button>
+
+                    {callType === 'video' ? (
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => setIsCameraOff(!isCameraOff)}
+                        className={cn("w-20 h-20 rounded-[2rem] border transition-all", isCameraOff ? "bg-red-500/20 border-red-500 text-red-500" : "bg-white/5 border-white/10 text-white")}
+                      >
+                        {isCameraOff ? <VideoOff className="w-8 h-8" /> : <Camera className="w-8 h-8" />}
+                      </Button>
+                    ) : (
+                      <Button variant="ghost" size="icon" className="w-20 h-20 rounded-[2rem] bg-white/5 border border-white/10">
+                        <Users className="w-8 h-8" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-8 animate-in fade-in zoom-in duration-700">
@@ -293,7 +421,10 @@ export default function MessagesPage() {
                 <h3 className="text-3xl font-black uppercase tracking-tighter">Secure Registry</h3>
                 <p className="text-sm text-zinc-600 font-medium max-w-sm">Select a verified node from the registry to initiate a point-to-point encrypted stream.</p>
               </div>
-              <Button className="btn-primary-gradient rounded-2xl h-14 px-10 font-black uppercase tracking-widest text-[10px]">Registry Directory</Button>
+              <div className="flex gap-4">
+                 <Button className="btn-primary-gradient rounded-2xl h-14 px-10 font-black uppercase tracking-widest text-[10px]">Registry Directory</Button>
+                 <Button variant="outline" className="h-14 rounded-2xl border-white/10 text-[10px] font-black uppercase tracking-widest px-10">Protocols</Button>
+              </div>
             </div>
           )}
         </div>
