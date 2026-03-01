@@ -1,19 +1,17 @@
-
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { X, Image as ImageIcon, Sparkles, Loader2, MapPin, Send, Plus, Camera, Zap, Type, Palette, ArrowRight, ArrowLeft, Music, Search, Play, Pause, Layers, Wand2, Accessibility } from 'lucide-react';
+import { X, Image as ImageIcon, Sparkles, Loader2, MapPin, Send, Plus, Camera, Zap, Type, Palette, ArrowRight, ArrowLeft, Music, Search, Play, Pause, Layers, Wand2, Accessibility, Calendar, Clock } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
-import { suggestCaptions } from '@/ai/flows/ai-caption-assistant-flow';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-type ModalStep = 'source' | 'studio' | 'music' | 'details';
+type ModalStep = 'source' | 'studio' | 'music' | 'details' | 'schedule';
 
 export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [step, setStep] = useState<ModalStep>('source');
@@ -23,23 +21,22 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
   const [mediaType, setMediaType] = useState<'image' | 'video'>('image');
   const [filter, setFilter] = useState<string>('');
   const [overlayText, setOverlayText] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
   const [autoCaption, setAutoCaption] = useState(true);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isScheduled, setIsScheduled] = useState(false);
+  const [scheduleDate, setScheduleDate] = useState('');
+  const [scheduleTime, setScheduleTime] = useState('');
+  
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (isOpen && step === 'source') {
-      // Default to registry upload or start camera stream
-    }
-  }, [isOpen, step]);
 
   const handlePost = () => {
     setIsPosting(true);
     setTimeout(() => {
       setIsPosting(false);
-      toast({ title: "Vision Broadcasted", description: "Identity synchronization complete." });
+      toast({ 
+        title: isScheduled ? "Broadcast Scheduled" : "Vision Broadcasted", 
+        description: isScheduled ? `Manifesting on ${scheduleDate} at ${scheduleTime}.` : "Identity synchronization complete." 
+      });
       resetModal();
       onClose();
     }, 1500);
@@ -52,6 +49,7 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
     setMedia(null);
     setFilter('');
     setOverlayText('');
+    setIsScheduled(false);
   };
 
   return (
@@ -118,25 +116,45 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                   <Textarea value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Architect the narrative..." className="min-h-[160px] bg-white/5 border-white/5 rounded-[2.5rem] p-6 text-sm font-medium focus:border-primary/50" />
                 </div>
                 
-                <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-zinc-600 ml-2 flex items-center gap-2">
-                    <Accessibility className="w-3 h-3" /> Accessibility Protocol
-                  </label>
-                  <Input value={altText} onChange={(e) => setAltText(e.target.value)} placeholder="Vision alternative text..." className="h-14 bg-white/5 border-white/10 rounded-2xl px-6 font-bold" />
-                </div>
-
-                <div className="flex items-center justify-between p-6 bg-white/5 rounded-[2rem] border border-white/5">
+                <div className="flex items-center justify-between p-6 bg-white/5 rounded-[2rem] border border-white/5 cursor-pointer hover:bg-white/10 transition-all" onClick={() => setStep('schedule')}>
                   <div className="flex items-center gap-3">
-                    <Wand2 className="w-5 h-5 text-accent" />
-                    <span className="text-[11px] font-black uppercase tracking-widest">AI Auto-Caption</span>
+                    <Calendar className="w-5 h-5 text-primary" />
+                    <div className="text-left">
+                       <span className="text-[11px] font-black uppercase tracking-widest block">Schedule Vision</span>
+                       <span className="text-[9px] text-zinc-500 font-bold uppercase">{isScheduled ? `${scheduleDate} @ ${scheduleTime}` : 'Set publication node'}</span>
+                    </div>
                   </div>
-                  <Switch checked={autoCaption} onCheckedChange={setAutoCaption} />
+                  <ArrowRight className="w-4 h-4 text-zinc-600" />
                 </div>
 
                 <div className="flex gap-4 pt-10">
                   <Button variant="ghost" onClick={() => setStep('studio')} className="h-20 w-20 rounded-3xl border border-white/5 bg-white/5"><ArrowLeft className="w-6 h-6" /></Button>
                   <Button onClick={handlePost} disabled={isPosting} className="flex-1 btn-primary-gradient rounded-[2.5rem] h-20 font-black uppercase tracking-widest text-[12px]">Broadcast Vision</Button>
                 </div>
+              </div>
+            )}
+
+            {step === 'schedule' && (
+              <div className="space-y-8 animate-in fade-in slide-in-from-right-8 text-center py-12">
+                 <div className="w-20 h-20 bg-primary/10 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8">
+                    <Clock className="w-10 h-10 text-primary" />
+                 </div>
+                 <h3 className="text-2xl font-black uppercase tracking-tighter">Temporal Scheduling</h3>
+                 <div className="space-y-6 max-w-xs mx-auto">
+                    <div className="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
+                       <Calendar className="w-5 h-5 text-zinc-600" />
+                       <input type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} className="bg-transparent border-none text-xs font-black uppercase focus:outline-none w-full" />
+                    </div>
+                    <div className="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
+                       <Clock className="w-5 h-5 text-zinc-600" />
+                       <input type="time" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} className="bg-transparent border-none text-xs font-black uppercase focus:outline-none w-full" />
+                    </div>
+                 </div>
+                 <div className="flex items-center justify-center gap-4 mt-8">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Enable Schedule</span>
+                    <Switch checked={isScheduled} onCheckedChange={setIsScheduled} />
+                 </div>
+                 <Button onClick={() => setStep('details')} className="w-full btn-primary-gradient h-16 rounded-2xl font-black uppercase tracking-widest mt-12">Confirm Schedule</Button>
               </div>
             )}
           </div>

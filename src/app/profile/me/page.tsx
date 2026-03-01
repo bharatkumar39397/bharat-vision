@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
@@ -8,7 +7,7 @@ import {
   BarChart3, TrendingUp, Users, Zap, ShieldAlert, UserMinus, ShieldCheck, 
   Pin, Menu, Lock, Eye, EyeOff, Palette, LogOut, Plus, ChevronRight,
   Shield, Bell, Smartphone, Globe, Info, DollarSign, Wallet, ArrowUpRight,
-  FileText, Download, Database, Cloud
+  FileText, Download, Database, Cloud, FolderLock, Fingerprint, Unlock
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -45,6 +44,9 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
   const [activeTheme, setActiveTheme] = useState('neon-blue');
+  const [vaultUnlocked, setVaultUnlocked] = useState(false);
+  const [vaultPIN, setVaultPIN] = useState('');
+  const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const { toast } = useToast();
 
   const [profile, setProfile] = useState({
@@ -64,6 +66,16 @@ export default function ProfilePage() {
       setIsEditModalOpen(false);
       toast({ title: "Protocol Updated", description: "Identity synchronized." });
     }, 1500);
+  };
+
+  const handleVaultUnlock = () => {
+    if (vaultPIN === '1234') {
+      setVaultUnlocked(true);
+      setIsVaultModalOpen(false);
+      toast({ title: "Vault Decrypted", description: "Access to hidden registry granted." });
+    } else {
+      toast({ variant: 'destructive', title: "Security Violation", description: "Invalid node access code." });
+    }
   };
 
   const handleLogout = () => {
@@ -133,6 +145,30 @@ export default function ProfilePage() {
                     </div>
                   </section>
 
+                  {/* Vault & Privacy */}
+                  <section className="space-y-4">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Sovereign Privacy</h4>
+                    <div className="glass-card rounded-[2.5rem] p-4 space-y-2 border-white/5">
+                      <div 
+                        onClick={() => setIsVaultModalOpen(true)}
+                        className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-center gap-4">
+                          <FolderLock className="w-5 h-5 text-zinc-500 group-hover:text-primary" />
+                          <span className="text-xs font-bold uppercase tracking-widest">Secret Vault</span>
+                        </div>
+                        {vaultUnlocked ? <Unlock className="w-4 h-4 text-emerald-500" /> : <Lock className="w-4 h-4 text-zinc-800" />}
+                      </div>
+                      <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer">
+                        <div className="flex items-center gap-4">
+                          <Fingerprint className="w-5 h-5 text-zinc-500" />
+                          <span className="text-xs font-bold uppercase tracking-widest">Biometric Protocol</span>
+                        </div>
+                        <Switch />
+                      </div>
+                    </div>
+                  </section>
+
                   {/* Data & Portability */}
                   <section className="space-y-4">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Data & Portability</h4>
@@ -160,53 +196,6 @@ export default function ProfilePage() {
                     </div>
                   </section>
 
-                  {/* Security Hub */}
-                  <section className="space-y-4">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Security Hub</h4>
-                    <div className="glass-card rounded-[2.5rem] p-4 space-y-2 border-white/5">
-                      <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer">
-                        <div className="flex items-center gap-4">
-                          <Lock className="w-5 h-5 text-zinc-500" />
-                          <span className="text-xs font-bold uppercase tracking-widest">Account Privacy</span>
-                        </div>
-                        <Switch checked={isPrivate} onCheckedChange={setIsPrivate} />
-                      </div>
-                      <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer">
-                        <div className="flex items-center gap-4">
-                          <Shield className="w-5 h-5 text-zinc-500" />
-                          <span className="text-xs font-bold uppercase tracking-widest">Two-Factor Auth</span>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-zinc-800" />
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Personalization */}
-                  <section className="space-y-4">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Elite Personalization</h4>
-                    <div className="glass-card rounded-[2.5rem] p-6 space-y-6 border-white/5">
-                      <div className="grid grid-cols-3 gap-4">
-                        {[
-                          { id: 'neon-blue', color: 'bg-primary', label: 'Neon Blue' },
-                          { id: 'gold', color: 'bg-accent', label: 'Vision Gold' },
-                          { id: 'emerald', color: 'bg-emerald-500', label: 'Emerald' }
-                        ].map(t => (
-                          <button 
-                            key={t.id} 
-                            onClick={() => setActiveTheme(t.id)}
-                            className={cn(
-                              "flex flex-col items-center gap-3 p-4 rounded-2xl border transition-all",
-                              activeTheme === t.id ? "bg-white/10 border-white/20" : "bg-white/5 border-transparent hover:bg-white/10"
-                            )}
-                          >
-                            <div className={cn("w-8 h-8 rounded-full shadow-lg", t.color)} />
-                            <span className="text-[7px] font-black uppercase tracking-widest">{t.label}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </section>
-
                   {/* Global Actions */}
                   <section className="pt-6 space-y-4">
                     <Button 
@@ -216,10 +205,6 @@ export default function ProfilePage() {
                     >
                       <LogOut className="w-5 h-5" /> Terminate Session
                     </Button>
-                    <div className="flex flex-col items-center gap-2 opacity-30 mt-8">
-                       <Hexagon className="w-6 h-6 text-zinc-500" />
-                       <p className="text-[8px] font-black uppercase tracking-[0.6em]">Bharat Vision System v3.6.0</p>
-                    </div>
                   </section>
                 </div>
               </SheetContent>
@@ -261,31 +246,6 @@ export default function ProfilePage() {
                       </div>
                     </DialogContent>
                   </Dialog>
-                  
-                  <Dialog open={isVerificationOpen} onOpenChange={setIsVerificationOpen}>
-                    <DialogTrigger asChild>
-                      <Button variant="ghost" className="h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 uppercase font-black text-[10px] tracking-widest px-8 hover:bg-primary hover:text-black transition-all">Verification 2.0</Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-md bg-black border-white/10 p-0 rounded-[3rem] overflow-hidden">
-                      <DialogHeader className="p-8 border-b border-white/5 bg-secondary/20">
-                        <DialogTitle className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
-                          <ShieldCheck className="w-6 h-6 text-primary" /> Elite Identity Flow
-                        </DialogTitle>
-                      </DialogHeader>
-                      <div className="p-10 space-y-8 text-center">
-                        <div className="w-20 h-20 bg-primary/10 rounded-[2.5rem] flex items-center justify-center mx-auto mb-6">
-                           <FileText className="w-10 h-10 text-primary" />
-                        </div>
-                        <div className="space-y-4">
-                          <h3 className="text-2xl font-black uppercase tracking-tighter">Submit Credentials</h3>
-                          <p className="text-xs text-zinc-500 font-bold uppercase tracking-widest leading-relaxed">Please upload your professional identity document for Golden Founder verification.</p>
-                        </div>
-                        <Button onClick={() => { setIsVerificationOpen(false); toast({ title: "Verification Submitted", description: "Identity node under consensus review." }); }} className="w-full btn-primary-gradient h-16 rounded-2xl font-black uppercase tracking-widest">
-                          Start Protocol
-                        </Button>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
                 </div>
               </div>
 
@@ -308,34 +268,16 @@ export default function ProfilePage() {
                 <TabsTrigger value="grid" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
                   <Grid className="w-4 h-4 mr-2" /> Stream
                 </TabsTrigger>
+                <TabsTrigger value="vault" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
+                  <FolderLock className="w-4 h-4 mr-2" /> Vault
+                </TabsTrigger>
                 <TabsTrigger value="insights" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
                   <BarChart3 className="w-4 h-4 mr-2" /> Insights
-                </TabsTrigger>
-                <TabsTrigger value="monetization" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
-                  <DollarSign className="w-4 h-4 mr-2" /> Creator
                 </TabsTrigger>
               </TabsList>
             </div>
 
             <TabsContent value="grid" className="py-12 px-6">
-              {/* Pinned Section */}
-              <div className="mb-12 space-y-6">
-                 <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-600 flex items-center gap-3">
-                    <Pin className="w-4 h-4 text-primary rotate-45" /> Pinned Registry
-                 </h3>
-                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-8">
-                    {[...Array(2)].map((_, i) => (
-                      <div key={i} className="aspect-square relative overflow-hidden group rounded-[3rem] bg-zinc-900 border-2 border-primary/20 shadow-2xl">
-                        <img src={`https://picsum.photos/seed/pinned${i}/800/800`} className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700" alt="Pinned Vision" />
-                        <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-md p-2 rounded-xl border border-white/10">
-                          <Pin className="w-4 h-4 text-primary rotate-45" />
-                        </div>
-                      </div>
-                    ))}
-                 </div>
-              </div>
-
-              <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-600 mb-8 ml-2">Global Stream</h3>
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-8">
                 {[...Array(6)].map((_, i) => (
                   <div key={i} className="aspect-square relative overflow-hidden group rounded-[3rem] bg-zinc-900 border border-white/5 shadow-2xl">
@@ -348,6 +290,36 @@ export default function ProfilePage() {
               </div>
             </TabsContent>
 
+            <TabsContent value="vault" className="py-12 px-6">
+              {!vaultUnlocked ? (
+                <div className="flex flex-col items-center justify-center py-20 gap-8 text-center animate-in fade-in zoom-in duration-500">
+                   <div className="w-24 h-24 rounded-[2.5rem] bg-primary/10 flex items-center justify-center border border-primary/20 shadow-2xl">
+                      <Lock className="w-12 h-12 text-primary" />
+                   </div>
+                   <div className="space-y-4">
+                      <h3 className="text-2xl font-black uppercase tracking-tighter">Vault Protocol Locked</h3>
+                      <p className="text-sm text-zinc-600 font-medium max-w-xs mx-auto">Access to the hidden registry requires specialized node authorization.</p>
+                   </div>
+                   <Button onClick={() => setIsVaultModalOpen(true)} className="btn-primary-gradient h-14 rounded-2xl px-12 uppercase font-black text-[10px] tracking-widest">Decrypt Vault</Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-8 animate-in slide-in-from-bottom-8 duration-700">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="aspect-square relative overflow-hidden group rounded-[3rem] bg-zinc-900 border-2 border-emerald-500/20 shadow-2xl">
+                      <img src={`https://picsum.photos/seed/vault${i}/800/800`} className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700" alt="Vault content" />
+                      <div className="absolute top-4 right-4 bg-emerald-500 rounded-full p-2 shadow-xl">
+                        <ShieldCheck className="w-4 h-4 text-black" />
+                      </div>
+                    </div>
+                  ))}
+                  <div className="aspect-square rounded-[3rem] border-2 border-dashed border-white/5 flex flex-col items-center justify-center gap-4 hover:bg-white/5 transition-all cursor-pointer group">
+                     <Plus className="w-10 h-10 text-zinc-800 group-hover:text-primary group-hover:scale-110 transition-all" />
+                     <span className="text-[10px] font-black uppercase tracking-widest text-zinc-700">Hide Asset</span>
+                  </div>
+                </div>
+              )}
+            </TabsContent>
+
             <TabsContent value="insights" className="py-12 space-y-12 px-6">
                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <div className="glass-card p-10 rounded-[2.5rem] flex flex-col gap-4 hover:bg-white/5 transition-all">
@@ -356,81 +328,36 @@ export default function ProfilePage() {
                      <p className="text-4xl font-black">1.4M</p>
                      <p className="text-[10px] text-emerald-500 font-bold">+12% Pulse Growth</p>
                   </div>
-                  <div className="glass-card p-10 rounded-[2.5rem] flex flex-col gap-4 hover:bg-white/5 transition-all">
-                     <Users className="w-8 h-8 text-accent" />
-                     <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Registry Depth</p>
-                     <p className="text-4xl font-black">8.2%</p>
-                     <p className="text-[10px] text-emerald-500 font-bold">Consensus Verified</p>
-                  </div>
-                  <div className="glass-card p-10 rounded-[2.5rem] flex flex-col gap-4 hover:bg-white/5 transition-all">
-                     <Zap className="w-8 h-8 text-primary" />
-                     <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Pulse Actions</p>
-                     <p className="text-4xl font-black">12.8K</p>
-                     <p className="text-[10px] text-emerald-500 font-bold">Real-time Stream</p>
-                  </div>
                </div>
-
-               <div className="glass-card p-10 rounded-[3rem] border-white/5 h-[400px] shadow-2xl">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={INSIGHTS_DATA}>
-                      <defs>
-                        <linearGradient id="colorReach" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#66ACFF" stopOpacity={0.3}/>
-                          <stop offset="95%" stopColor="#66ACFF" stopOpacity={0}/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#ffffff05" vertical={false} />
-                      <XAxis dataKey="name" stroke="#666" fontSize={10} axisLine={false} tickLine={false} />
-                      <Tooltip 
-                        contentStyle={{ backgroundColor: '#000', border: '1px solid #ffffff10', borderRadius: '1.5rem', fontSize: '10px', textTransform: 'uppercase', fontWeight: 'bold' }} 
-                        itemStyle={{ color: '#66ACFF' }}
-                      />
-                      <Area type="monotone" dataKey="reach" stroke="#66ACFF" fillOpacity={1} fill="url(#colorReach)" strokeWidth={4} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-               </div>
-            </TabsContent>
-
-            <TabsContent value="monetization" className="py-12 space-y-12 px-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="glass-card p-10 rounded-[3rem] flex flex-col justify-between border-primary/20 bg-primary/5">
-                    <div className="space-y-4">
-                      <Wallet className="w-12 h-12 text-primary" />
-                      <h3 className="text-2xl font-black uppercase tracking-tighter">Vision Credits</h3>
-                      <p className="text-4xl font-black text-white">$1,842.50</p>
-                    </div>
-                    <Button className="w-full btn-primary-gradient h-14 rounded-2xl mt-8 font-black uppercase tracking-widest">Withdraw Protocol</Button>
-                  </div>
-                  <div className="glass-card p-10 rounded-[3rem] border-accent/20 bg-accent/5">
-                    <div className="space-y-4">
-                      <DollarSign className="w-12 h-12 text-accent" />
-                      <h3 className="text-2xl font-black uppercase tracking-tighter">Projected Pulse</h3>
-                      <p className="text-4xl font-black text-white">$4,250.00</p>
-                    </div>
-                    <div className="mt-8 flex items-center gap-2">
-                       <TrendingUp className="w-4 h-4 text-emerald-500" />
-                       <span className="text-[10px] font-black uppercase text-emerald-500">+24% Monthly Growth</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="glass-card p-10 rounded-[3rem] border-white/5 h-[350px]">
-                  <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-600 mb-8">Daily Yield Matrix</h4>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={INSIGHTS_DATA}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#ffffff05" vertical={false} />
-                      <XAxis dataKey="name" stroke="#666" fontSize={10} axisLine={false} tickLine={false} />
-                      <Tooltip 
-                        contentStyle={{ backgroundColor: '#000', border: '1px solid #ffffff10', borderRadius: '1.5rem', fontSize: '10px', textTransform: 'uppercase', fontWeight: 'bold' }} 
-                        itemStyle={{ color: '#FFD700' }}
-                      />
-                      <Bar dataKey="earnings" fill="#FFD700" radius={[10, 10, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
             </TabsContent>
           </Tabs>
         </header>
+
+        {/* Vault Unlock Modal */}
+        <Dialog open={isVaultModalOpen} onOpenChange={setIsVaultModalOpen}>
+          <DialogContent className="max-w-sm bg-black border-white/10 p-0 rounded-[3rem] overflow-hidden shadow-2xl">
+            <DialogHeader className="p-8 border-b border-white/5 bg-secondary/20 flex flex-row items-center justify-between">
+              <DialogTitle className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
+                <Lock className="w-5 h-5 text-primary" /> Secure Access
+              </DialogTitle>
+            </DialogHeader>
+            <div className="p-10 space-y-8 text-center">
+              <div className="space-y-4">
+                 <label className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600">Enter Access PIN</label>
+                 <Input 
+                   type="password" 
+                   maxLength={4} 
+                   value={vaultPIN}
+                   onChange={(e) => setVaultPIN(e.target.value)}
+                   placeholder="• • • •" 
+                   className="h-20 text-center text-4xl font-black tracking-[1em] bg-white/5 border-white/10 rounded-2xl focus:border-primary/50 transition-all placeholder:text-zinc-800"
+                 />
+                 <p className="text-[9px] text-zinc-600 font-black uppercase tracking-widest mt-4">Hint: Default Protocol 1234</p>
+              </div>
+              <Button onClick={handleVaultUnlock} className="w-full btn-primary-gradient h-16 rounded-2xl font-black uppercase tracking-widest text-xs">Authorize Unlock</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </main>
     </div>
   );
