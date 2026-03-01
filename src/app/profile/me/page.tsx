@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
@@ -6,7 +7,8 @@ import {
   Settings, Grid, Star, CheckCircle2, Hexagon, Camera, X, Save, Loader2, 
   BarChart3, TrendingUp, Users, Zap, ShieldAlert, UserMinus, ShieldCheck, 
   Pin, Menu, Lock, Eye, EyeOff, Palette, LogOut, Plus, ChevronRight,
-  Shield, Bell, Smartphone, Globe, Info
+  Shield, Bell, Smartphone, Globe, Info, DollarSign, Wallet, ArrowUpRight,
+  FileText, Download, Database, Cloud
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -18,17 +20,17 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip, CartesianGrid } from 'recharts';
+import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip, CartesianGrid, BarChart, Bar } from 'recharts';
 import Link from 'next/link';
 
 const INSIGHTS_DATA = [
-  { name: 'Mon', reach: 4200, engage: 2400 },
-  { name: 'Tue', reach: 3800, engage: 1398 },
-  { name: 'Wed', reach: 2000, engage: 9800 },
-  { name: 'Thu', reach: 2780, engage: 3908 },
-  { name: 'Fri', reach: 1890, engage: 4800 },
-  { name: 'Sat', reach: 2390, engage: 3800 },
-  { name: 'Sun', reach: 3490, engage: 4300 },
+  { name: 'Mon', reach: 4200, engage: 2400, earnings: 120 },
+  { name: 'Tue', reach: 3800, engage: 1398, earnings: 110 },
+  { name: 'Wed', reach: 2000, engage: 9800, earnings: 450 },
+  { name: 'Thu', reach: 2780, engage: 3908, earnings: 180 },
+  { name: 'Fri', reach: 1890, engage: 4800, earnings: 220 },
+  { name: 'Sat', reach: 2390, engage: 3800, earnings: 310 },
+  { name: 'Sun', reach: 3490, engage: 4300, earnings: 290 },
 ];
 
 const MOCK_ACCOUNTS = [
@@ -39,6 +41,7 @@ const MOCK_ACCOUNTS = [
 
 export default function ProfilePage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isVerificationOpen, setIsVerificationOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
   const [activeTheme, setActiveTheme] = useState('neon-blue');
@@ -83,7 +86,11 @@ export default function ProfilePage() {
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
         <header className="w-full max-w-5xl px-6 md:px-12 py-16 space-y-12">
           {/* Top Bar with 3-Line Menu */}
-          <div className="flex justify-end mb-4">
+          <div className="flex justify-between items-center mb-4">
+             <div className="flex items-center gap-4 bg-white/5 border border-white/5 px-6 py-2 rounded-2xl">
+                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Node Secure</span>
+             </div>
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 btn-haptic">
@@ -123,13 +130,37 @@ export default function ProfilePage() {
                           )}
                         </div>
                       ))}
-                      <Button variant="outline" className="w-full h-14 rounded-[2rem] border-dashed border-white/10 hover:border-primary/50 text-zinc-500 hover:text-primary transition-all gap-3 uppercase text-[10px] font-black tracking-widest">
-                        <Plus className="w-4 h-4" /> Add Registry Node
-                      </Button>
                     </div>
                   </section>
 
-                  {/* Privacy & Security */}
+                  {/* Data & Portability */}
+                  <section className="space-y-4">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Data & Portability</h4>
+                    <div className="glass-card rounded-[2.5rem] p-4 space-y-2 border-white/5">
+                      <div 
+                        onClick={() => toast({ title: "Data Export Initiated", description: "Encrypted archive is being prepared." })}
+                        className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-center gap-4">
+                          <Download className="w-5 h-5 text-zinc-500 group-hover:text-primary" />
+                          <span className="text-xs font-bold uppercase tracking-widest">Download Archive</span>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 text-zinc-800" />
+                      </div>
+                      <div 
+                        onClick={() => toast({ title: "Cloud Backup", description: "All chat streams synchronized to vault." })}
+                        className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-center gap-4">
+                          <Cloud className="w-5 h-5 text-zinc-500 group-hover:text-primary" />
+                          <span className="text-xs font-bold uppercase tracking-widest">Vault Backup</span>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 text-zinc-800" />
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Security Hub */}
                   <section className="space-y-4">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Security Hub</h4>
                     <div className="glass-card rounded-[2.5rem] p-4 space-y-2 border-white/5">
@@ -147,24 +178,13 @@ export default function ProfilePage() {
                         </div>
                         <ChevronRight className="w-4 h-4 text-zinc-800" />
                       </div>
-                      <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer">
-                        <div className="flex items-center gap-4">
-                          <Bell className="w-5 h-5 text-zinc-500" />
-                          <span className="text-xs font-bold uppercase tracking-widest">Notification Nodes</span>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-zinc-800" />
-                      </div>
                     </div>
                   </section>
 
-                  {/* Personalization (Theme Store Placeholder) */}
+                  {/* Personalization */}
                   <section className="space-y-4">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Personalization</h4>
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Elite Personalization</h4>
                     <div className="glass-card rounded-[2.5rem] p-6 space-y-6 border-white/5">
-                      <div className="flex items-center gap-4">
-                        <Palette className="w-5 h-5 text-accent" />
-                        <span className="text-xs font-bold uppercase tracking-widest">Pro Dark Accents</span>
-                      </div>
                       <div className="grid grid-cols-3 gap-4">
                         {[
                           { id: 'neon-blue', color: 'bg-primary', label: 'Neon Blue' },
@@ -198,7 +218,7 @@ export default function ProfilePage() {
                     </Button>
                     <div className="flex flex-col items-center gap-2 opacity-30 mt-8">
                        <Hexagon className="w-6 h-6 text-zinc-500" />
-                       <p className="text-[8px] font-black uppercase tracking-[0.6em]">Bharat Vision System v3.5.2</p>
+                       <p className="text-[8px] font-black uppercase tracking-[0.6em]">Bharat Vision System v3.6.0</p>
                     </div>
                   </section>
                 </div>
@@ -241,6 +261,31 @@ export default function ProfilePage() {
                       </div>
                     </DialogContent>
                   </Dialog>
+                  
+                  <Dialog open={isVerificationOpen} onOpenChange={setIsVerificationOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="ghost" className="h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 uppercase font-black text-[10px] tracking-widest px-8 hover:bg-primary hover:text-black transition-all">Verification 2.0</Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-md bg-black border-white/10 p-0 rounded-[3rem] overflow-hidden">
+                      <DialogHeader className="p-8 border-b border-white/5 bg-secondary/20">
+                        <DialogTitle className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
+                          <ShieldCheck className="w-6 h-6 text-primary" /> Elite Identity Flow
+                        </DialogTitle>
+                      </DialogHeader>
+                      <div className="p-10 space-y-8 text-center">
+                        <div className="w-20 h-20 bg-primary/10 rounded-[2.5rem] flex items-center justify-center mx-auto mb-6">
+                           <FileText className="w-10 h-10 text-primary" />
+                        </div>
+                        <div className="space-y-4">
+                          <h3 className="text-2xl font-black uppercase tracking-tighter">Submit Credentials</h3>
+                          <p className="text-xs text-zinc-500 font-bold uppercase tracking-widest leading-relaxed">Please upload your professional identity document for Golden Founder verification.</p>
+                        </div>
+                        <Button onClick={() => { setIsVerificationOpen(false); toast({ title: "Verification Submitted", description: "Identity node under consensus review." }); }} className="w-full btn-primary-gradient h-16 rounded-2xl font-black uppercase tracking-widest">
+                          Start Protocol
+                        </Button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
 
@@ -259,12 +304,15 @@ export default function ProfilePage() {
 
           <Tabs defaultValue="grid" className="w-full">
             <div className="flex items-center justify-between border-t border-white/5 h-16 px-4">
-              <TabsList className="bg-transparent h-full flex gap-12">
-                <TabsTrigger value="grid" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all">
+              <TabsList className="bg-transparent h-full flex gap-10 overflow-x-auto no-scrollbar">
+                <TabsTrigger value="grid" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
                   <Grid className="w-4 h-4 mr-2" /> Stream
                 </TabsTrigger>
-                <TabsTrigger value="insights" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all">
+                <TabsTrigger value="insights" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
                   <BarChart3 className="w-4 h-4 mr-2" /> Insights
+                </TabsTrigger>
+                <TabsTrigger value="monetization" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
+                  <DollarSign className="w-4 h-4 mr-2" /> Creator
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -341,6 +389,45 @@ export default function ProfilePage() {
                     </AreaChart>
                   </ResponsiveContainer>
                </div>
+            </TabsContent>
+
+            <TabsContent value="monetization" className="py-12 space-y-12 px-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  <div className="glass-card p-10 rounded-[3rem] flex flex-col justify-between border-primary/20 bg-primary/5">
+                    <div className="space-y-4">
+                      <Wallet className="w-12 h-12 text-primary" />
+                      <h3 className="text-2xl font-black uppercase tracking-tighter">Vision Credits</h3>
+                      <p className="text-4xl font-black text-white">$1,842.50</p>
+                    </div>
+                    <Button className="w-full btn-primary-gradient h-14 rounded-2xl mt-8 font-black uppercase tracking-widest">Withdraw Protocol</Button>
+                  </div>
+                  <div className="glass-card p-10 rounded-[3rem] border-accent/20 bg-accent/5">
+                    <div className="space-y-4">
+                      <DollarSign className="w-12 h-12 text-accent" />
+                      <h3 className="text-2xl font-black uppercase tracking-tighter">Projected Pulse</h3>
+                      <p className="text-4xl font-black text-white">$4,250.00</p>
+                    </div>
+                    <div className="mt-8 flex items-center gap-2">
+                       <TrendingUp className="w-4 h-4 text-emerald-500" />
+                       <span className="text-[10px] font-black uppercase text-emerald-500">+24% Monthly Growth</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="glass-card p-10 rounded-[3rem] border-white/5 h-[350px]">
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-600 mb-8">Daily Yield Matrix</h4>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={INSIGHTS_DATA}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#ffffff05" vertical={false} />
+                      <XAxis dataKey="name" stroke="#666" fontSize={10} axisLine={false} tickLine={false} />
+                      <Tooltip 
+                        contentStyle={{ backgroundColor: '#000', border: '1px solid #ffffff10', borderRadius: '1.5rem', fontSize: '10px', textTransform: 'uppercase', fontWeight: 'bold' }} 
+                        itemStyle={{ color: '#FFD700' }}
+                      />
+                      <Bar dataKey="earnings" fill="#FFD700" radius={[10, 10, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
             </TabsContent>
           </Tabs>
         </header>
