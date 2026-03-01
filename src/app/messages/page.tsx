@@ -9,7 +9,7 @@ import {
   Paperclip, Loader2, ShieldCheck, Users, Camera, 
   MicOff, VideoOff, PhoneOff, UserMinus, UserPlus, Trash2, X,
   Reply, Forward, Monitor, History, UserPlus2, Volume2, Share2,
-  Sparkles, FileText, Download, Trash
+  Sparkles, FileText, Download, Trash, Shield
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -158,7 +158,7 @@ export default function MessagesPage() {
                               <Avatar className="h-10 w-10"><AvatarImage src={`https://picsum.photos/seed/${i}/40`} /></Avatar>
                               <div>
                                 <p className="text-xs font-black uppercase">Vision Node {i}</p>
-                                <p className="text-[9px] text-zinc-500 uppercase">Incoming • 2h ago</p>
+                                <p className="text-[9px] text-zinc-500 uppercase">Incoming • {i}h ago</p>
                               </div>
                            </div>
                            <Phone className="w-4 h-4 text-primary" />
@@ -242,7 +242,10 @@ export default function MessagesPage() {
                       <p className="text-sm font-black uppercase tracking-tight">{selectedChat.name}</p>
                       {selectedChat.isGroup && <Users className="w-3 h-3 text-zinc-500" />}
                     </div>
-                    <p className="text-[9px] text-emerald-500 font-black uppercase tracking-widest">Active Registry Node</p>
+                    <div className="flex items-center gap-2">
+                       <ShieldCheck className="w-3 h-3 text-primary vision-shield-glow" />
+                       <p className="text-[9px] text-emerald-500 font-black uppercase tracking-widest">RSA-4096 Secure</p>
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -274,11 +277,11 @@ export default function MessagesPage() {
 
               <div ref={scrollRef} className="flex-1 p-8 overflow-y-auto space-y-8 no-scrollbar scroll-smooth hardware-accelerated">
                 <div className="flex flex-col items-center justify-center gap-4 mb-12 py-8">
-                  <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/5">
-                    <ShieldCheck className="w-6 h-6 text-emerald-500" />
+                  <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/5 vision-shield-glow">
+                    <ShieldCheck className="w-6 h-6 text-primary" />
                   </div>
                   <span className="text-[9px] font-black uppercase tracking-[0.4em] text-zinc-700 bg-white/5 px-6 py-2 rounded-full border border-white/5">
-                    RSA-4096 Secure Synchronization
+                    RSA-4096 End-to-End Encryption
                   </span>
                 </div>
 
@@ -327,7 +330,6 @@ export default function MessagesPage() {
               </div>
 
               <footer className="p-8 bg-black/80 backdrop-blur-xl border-t border-white/5 space-y-4">
-                {/* AI Smart Replies */}
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
                    {AI_SUGGESTIONS.map((suggestion, i) => (
                       <Button 
@@ -373,6 +375,9 @@ export default function MessagesPage() {
                       <Avatar className="w-48 h-48 ring-[8px] ring-white/5 ring-offset-[12px] ring-offset-black">
                         <AvatarImage src={`https://picsum.photos/seed/chat${selectedChat.id}/400/400`} />
                       </Avatar>
+                      <div className="absolute bottom-4 right-4 bg-primary rounded-full p-2 vision-shield-glow">
+                         <ShieldCheck className="w-6 h-6 text-black" />
+                      </div>
                     </div>
                     <div className="space-y-4">
                       <h2 className="text-4xl font-black uppercase tracking-tighter">{selectedChat.name}</h2>

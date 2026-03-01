@@ -9,7 +9,8 @@ import {
   Pin, Menu, Lock, Eye, EyeOff, Palette, LogOut, Plus, ChevronRight,
   Shield, Bell, Smartphone, Globe, Info, DollarSign, Wallet, ArrowUpRight,
   FileText, Download, Database, Cloud, FolderLock, Fingerprint, Unlock,
-  ShoppingBag, Tag, CreditCard, Box, EyeNoneIcon, EyeClosed, Accessibility, ScanFace
+  ShoppingBag, Tag, CreditCard, Box, EyeClosed, Accessibility, ScanFace, 
+  History, Laptop, Smartphone as MobileIcon, MapPin, KeyRound, AlertCircle
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -17,12 +18,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip, CartesianGrid, BarChart, Bar } from 'recharts';
-import Link from 'next/link';
+import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip, CartesianGrid } from 'recharts';
+
+const LOGIN_HISTORY = [
+  { id: 'l1', device: 'Vision Pro Max (Current)', location: 'New Delhi, IN', time: 'Active Now', icon: Laptop, isCurrent: true },
+  { id: 'l2', device: 'Mobile Node 04', location: 'Mumbai, IN', time: '2h ago', icon: MobileIcon },
+  { id: 'l3', device: 'System Gateway 12', location: 'San Francisco, US', time: '1d ago', icon: Globe },
+];
 
 const MARKETPLACE_PRODUCTS = [
   { id: 'p1', name: 'Elite Vision Hood', price: '4,999', image: 'https://picsum.photos/seed/hood/400/400', tag: 'Limited' },
@@ -44,10 +49,10 @@ export default function ProfilePage() {
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const { toast } = useToast();
 
-  // Part 16 - Sovereign Privacy States
   const [hideOnlineStatus, setHideOnlineStatus] = useState(false);
   const [hideLastSeen, setHideLastSeen] = useState(false);
   const [blockScreenshots, setBlockScreenshots] = useState(true);
+  const [mfaEnabled, setMfaEnabled] = useState(false);
 
   const [profile, setProfile] = useState({
     name: 'Bharat Kumar Sah',
@@ -79,6 +84,10 @@ export default function ProfilePage() {
     }
   };
 
+  const handleRemoteLogout = () => {
+    toast({ title: "Network Purge Initiated", description: "All other device sessions have been terminated." });
+  };
+
   const formatCount = (count: number) => {
     if (count >= 1000000) return (count / 1000000).toFixed(1) + 'M';
     if (count >= 1000) return (count / 1000).toFixed(1) + 'K';
@@ -93,8 +102,8 @@ export default function ProfilePage() {
         <header className="w-full max-w-5xl px-6 md:px-12 py-16 space-y-12">
           <div className="flex justify-between items-center mb-4">
              <div className="flex items-center gap-4 bg-white/5 border border-white/5 px-6 py-2 rounded-2xl">
-                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Node Secure</span>
+                <ShieldCheck className="w-4 h-4 text-primary vision-shield-glow" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Vision Shield Active</span>
              </div>
             <Sheet>
               <SheetTrigger asChild>
@@ -105,13 +114,13 @@ export default function ProfilePage() {
               <SheetContent side="right" className="bg-black border-l border-white/10 w-full md:max-w-md p-0 overflow-hidden hardware-accelerated">
                 <SheetHeader className="p-8 border-b border-white/5 bg-secondary/20">
                   <SheetTitle className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
-                    <Settings className="w-5 h-5 text-primary" /> Settings & Privacy
+                    <ShieldCheck className="w-5 h-5 text-primary" /> Security Registry
                   </SheetTitle>
                 </SheetHeader>
                 
-                <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-10">
+                <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-10 pb-24">
                   <section className="space-y-4">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Active Protocols</h4>
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Active Protocol Nodes</h4>
                     <div className="space-y-2">
                       {MOCK_ACCOUNTS.map(acc => (
                         <div key={acc.id} className={cn(
@@ -140,7 +149,58 @@ export default function ProfilePage() {
                     </div>
                   </section>
 
-                  {/* Sovereign Privacy Firewall - Part 16 */}
+                  <section className="space-y-6">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
+                      <History className="w-4 h-4" /> Login History
+                    </h4>
+                    <div className="space-y-3">
+                      {LOGIN_HISTORY.map(login => (
+                        <div key={login.id} className="p-5 bg-white/5 rounded-[2rem] border border-white/5 flex items-center justify-between">
+                          <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center">
+                              <login.icon className={cn("w-5 h-5", login.isCurrent ? "text-primary" : "text-zinc-600")} />
+                            </div>
+                            <div>
+                              <p className="text-xs font-black uppercase tracking-tight">{login.device}</p>
+                              <p className="text-[9px] text-zinc-500 font-bold uppercase">{login.location} • {login.time}</p>
+                            </div>
+                          </div>
+                          {login.isCurrent ? (
+                             <Badge className="bg-primary/20 text-primary border-none text-[8px] font-black uppercase px-3">Primary</Badge>
+                          ) : (
+                            <Button variant="ghost" size="icon" className="w-8 h-8 text-zinc-700 hover:text-red-500"><X className="w-4 h-4" /></Button>
+                          )}
+                        </div>
+                      ))}
+                      <Button onClick={handleRemoteLogout} variant="outline" className="w-full h-14 rounded-2xl border-primary/20 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10">
+                        Remote Purge All Nodes
+                      </Button>
+                    </div>
+                  </section>
+
+                  <section className="space-y-6">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-500 ml-2 flex items-center gap-2">
+                      <KeyRound className="w-4 h-4" /> Multi-Factor Protocol
+                    </h4>
+                    <div className="bg-amber-500/5 p-6 rounded-[2.5rem] border border-amber-500/20 space-y-4">
+                       <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                             <p className="text-xs font-black uppercase tracking-tight">Authenticator App</p>
+                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Use Vision Auth for MFA</p>
+                          </div>
+                          <Switch checked={mfaEnabled} onCheckedChange={setMfaEnabled} />
+                       </div>
+                       {mfaEnabled && (
+                         <div className="p-4 bg-black/40 rounded-2xl border border-white/5 animate-in fade-in slide-in-from-top-4">
+                            <div className="aspect-square w-32 mx-auto bg-white p-2 rounded-xl mb-4">
+                               <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=BharatVisionMFA" className="w-full h-full" alt="MFA QR" />
+                            </div>
+                            <p className="text-[8px] text-center font-black uppercase text-zinc-500">Scan to link authenticator node</p>
+                         </div>
+                       )}
+                    </div>
+                  </section>
+
                   <section className="space-y-6">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4" /> Sovereign Firewall
@@ -167,12 +227,6 @@ export default function ProfilePage() {
                           </div>
                           <Switch checked={blockScreenshots} onCheckedChange={setBlockScreenshots} />
                        </div>
-                    </div>
-                    <div className="bg-primary/5 p-4 rounded-2xl border border-primary/20 flex items-start gap-3">
-                       <ScanFace className="w-5 h-5 text-primary shrink-0" />
-                       <p className="text-[9px] font-black uppercase text-zinc-400 leading-relaxed">
-                          Incognito Mode active: Reels and Stories watched will not be indexed by the global discovery registry.
-                       </p>
                     </div>
                   </section>
 
@@ -245,6 +299,9 @@ export default function ProfilePage() {
                 <TabsTrigger value="vault" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px] gap-2">
                   <FolderLock className="w-4 h-4" /> Vault
                 </TabsTrigger>
+                <TabsTrigger value="analytics" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px] gap-2">
+                  <BarChart3 className="w-4 h-4" /> Insights
+                </TabsTrigger>
               </TabsList>
             </div>
 
@@ -309,6 +366,63 @@ export default function ProfilePage() {
                   ))}
                 </div>
               )}
+            </TabsContent>
+
+            <TabsContent value="analytics" className="py-12 px-6">
+               <div className="space-y-12 animate-in fade-in duration-1000">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="glass-card p-8 rounded-[2.5rem] space-y-4">
+                       <TrendingUp className="w-8 h-8 text-primary" />
+                       <h4 className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Viral Velocity</h4>
+                       <p className="text-3xl font-black">42.5X</p>
+                       <p className="text-[10px] text-emerald-500 font-bold uppercase">Exponential Growth Node</p>
+                    </div>
+                    <div className="glass-card p-8 rounded-[2.5rem] space-y-4">
+                       <Users className="w-8 h-8 text-primary" />
+                       <h4 className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Global reach</h4>
+                       <p className="text-3xl font-black">8.4M</p>
+                       <p className="text-[10px] text-zinc-500 font-bold uppercase">Registry Expansion Active</p>
+                    </div>
+                    <div className="glass-card p-8 rounded-[2.5rem] space-y-4">
+                       <Zap className="w-8 h-8 text-amber-500" />
+                       <h4 className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Pulse Impact</h4>
+                       <p className="text-3xl font-black">Elite</p>
+                       <p className="text-[10px] text-amber-500 font-bold uppercase">Top 1% Creator Status</p>
+                    </div>
+                  </div>
+
+                  <div className="glass-card p-10 rounded-[3rem] space-y-8">
+                     <div className="flex items-center justify-between">
+                        <h3 className="text-sm font-black uppercase tracking-[0.2em]">Registry Engagement Matrix</h3>
+                        <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest">Vision Insights 2.0</Badge>
+                     </div>
+                     <div className="h-[300px] w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                           <AreaChart data={[
+                              { name: '0s', val: 100 },
+                              { name: '10s', val: 95 },
+                              { name: '20s', val: 82 },
+                              { name: '30s', val: 88 },
+                              { name: '40s', val: 75 },
+                              { name: '50s', val: 80 },
+                              { name: '60s', val: 70 },
+                           ]}>
+                              <defs>
+                                 <linearGradient id="colorVal" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                                 </linearGradient>
+                              </defs>
+                              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                              <XAxis dataKey="name" stroke="#555" fontSize={10} axisLine={false} tickLine={false} />
+                              <Tooltip contentStyle={{ backgroundColor: '#000', border: '1px solid #222', borderRadius: '12px' }} />
+                              <Area type="monotone" dataKey="val" stroke="hsl(var(--primary))" strokeWidth={3} fillOpacity={1} fill="url(#colorVal)" />
+                           </AreaChart>
+                        </ResponsiveContainer>
+                     </div>
+                     <p className="text-[10px] text-center font-black uppercase tracking-widest text-zinc-600">Audience Retention Node Analysis</p>
+                  </div>
+               </div>
             </TabsContent>
           </Tabs>
         </header>

@@ -5,16 +5,18 @@ import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { 
   Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, 
-  Star, Play, Pause, Volume2, VolumeX, Share2, Copy, Link as LinkIcon, 
-  UserPlus, Pin, ShieldOff, Flag, Reply, Trash2, PinIcon, ShieldCheck, Zap, TrendingUp, Loader2
+  Star, Play, Pause, Volume2, VolumeX, Share2, ShieldCheck, 
+  ShieldOff, Flag, PinIcon, Zap, TrendingUp, Loader2, BarChart3, 
+  ArrowUpRight, AlertCircle
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip, CartesianGrid } from 'recharts';
 
 interface PostCardProps {
   id: string;
@@ -39,6 +41,16 @@ interface PostCardProps {
 const INITIAL_COMMENTS = [
   { id: 'c1', user: 'Vision_Node_102', avatar: 'https://picsum.photos/seed/comm1/100/100', text: 'Exceptional synchronization on this node. 🌐', time: '2h ago', likes: 12, isPinned: true },
   { id: 'c2', user: 'Tech_Elite', avatar: 'https://picsum.photos/seed/comm2/100/100', text: 'Consensus reached on the visionary path.', time: '1h ago', likes: 4, isPinned: false },
+];
+
+const INSIGHTS_DATA = [
+  { time: '0s', retention: 100, velocity: 10 },
+  { time: '5s', retention: 92, velocity: 15 },
+  { time: '10s', retention: 85, velocity: 22 },
+  { time: '15s', retention: 78, velocity: 35 },
+  { time: '20s', retention: 82, velocity: 45 },
+  { time: '25s', retention: 75, velocity: 60 },
+  { time: '30s', retention: 68, velocity: 55 },
 ];
 
 export function PostCard({ 
@@ -66,7 +78,6 @@ export function PostCard({
   const [shareCount, setShareCount] = useState(shares);
   const [saveCount, setSaveCount] = useState(saves);
   const [comments, setComments] = useState(INITIAL_COMMENTS);
-  const [newComment, setNewComment] = useState('');
   const [showHeartOverlay, setShowHeartOverlay] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
@@ -74,7 +85,6 @@ export function PostCard({
   
   const lastTap = useRef<number>(0);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   const handleLike = () => {
@@ -114,10 +124,7 @@ export function PostCard({
   const viralScore = Math.floor(((likeCount * 1) + (comments.length * 2) + (shareCount * 5) + (saveCount * 5)) * (isSparkBoosted ? 1.2 : 1));
 
   return (
-    <article 
-      ref={cardRef}
-      className="glass-card rounded-[3rem] overflow-hidden mb-16 animate-fade-in group/card w-full max-w-2xl mx-auto smooth-transition bg-black border-white/5 shadow-2xl hardware-accelerated"
-    >
+    <article className="glass-card rounded-[3rem] overflow-hidden mb-16 animate-fade-in group/card w-full max-w-2xl mx-auto smooth-transition bg-black border-white/5 shadow-2xl hardware-accelerated">
       <div className="flex items-center justify-between p-6">
         <div className="flex items-center gap-4">
           <div className="relative">
@@ -129,11 +136,6 @@ export function PostCard({
               <AvatarFallback>{username[0]}</AvatarFallback>
             </Avatar>
             {isFounder && <Star className="absolute -top-1 -right-1 w-3.5 h-3.5 text-amber-500 fill-amber-500 founder-glow founder-star-glow" />}
-            {isSparkBoosted && (
-              <div className="absolute -bottom-1 -right-1 bg-primary rounded-full p-1.5 shadow-xl vision-pulse">
-                <Zap className="w-3 h-3 text-black fill-black" />
-              </div>
-            )}
           </div>
           <div>
             <div className="flex items-center gap-1.5">
@@ -145,27 +147,86 @@ export function PostCard({
           </div>
         </div>
         
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="hover:bg-white/5 rounded-full w-12 h-12">
-              <MoreHorizontal className="w-6 h-6 text-zinc-600" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="bg-black/90 border-white/10 rounded-[2rem] min-w-[200px] p-2">
-            <DropdownMenuItem className="gap-3 text-[10px] font-black uppercase tracking-widest text-zinc-400">
-              <PinIcon className="w-4 h-4" /> Pin Vision
-            </DropdownMenuItem>
-            <DropdownMenuItem className="gap-3 text-[10px] font-black uppercase tracking-widest text-zinc-400">
-              <ShieldOff className="w-4 h-4" /> Restrict Node
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex items-center gap-2">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="icon" className="w-10 h-10 rounded-xl bg-white/5 hover:bg-primary/20 hover:text-primary">
+                <BarChart3 className="w-5 h-5" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-black border-white/10 rounded-[3rem] max-w-md p-8 shadow-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-xl font-black uppercase tracking-tighter flex items-center justify-between">
+                  Vision Insights 2.0
+                  <Badge className="bg-primary/10 text-primary border-none">Sub-100ms sync</Badge>
+                </DialogTitle>
+              </DialogHeader>
+              <div className="space-y-8 mt-6">
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-white/5 rounded-2xl border border-white/5">
+                       <p className="text-[9px] text-zinc-500 font-black uppercase mb-1">Viral Velocity</p>
+                       <p className="text-xl font-black text-emerald-500">42.5X <TrendingUp className="inline w-4 h-4" /></p>
+                    </div>
+                    <div className="p-4 bg-white/5 rounded-2xl border border-white/5">
+                       <p className="text-[9px] text-zinc-500 font-black uppercase mb-1">Engagement Node</p>
+                       <p className="text-xl font-black text-primary">8.4K</p>
+                    </div>
+                 </div>
+                 <div className="h-48 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                       <AreaChart data={INSIGHTS_DATA}>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                          <Tooltip contentStyle={{ backgroundColor: '#000', border: '1px solid #222', borderRadius: '12px', fontSize: '10px' }} />
+                          <Area type="monotone" dataKey="velocity" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.1} strokeWidth={2} />
+                       </AreaChart>
+                    </ResponsiveContainer>
+                    <p className="text-[8px] text-center font-black uppercase text-zinc-600 mt-2">Temporal Velocity Matrix</p>
+                 </div>
+                 <Button variant="outline" className="w-full h-12 rounded-xl border-white/5 text-[10px] font-black uppercase tracking-widest gap-2">
+                    Advanced Hub <ArrowUpRight className="w-4 h-4" />
+                 </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="hover:bg-white/5 rounded-full w-10 h-10">
+                <MoreHorizontal className="w-6 h-6 text-zinc-600" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="bg-black/90 border-white/10 rounded-[2rem] min-w-[200px] p-2">
+              <DropdownMenuItem className="gap-3 text-[10px] font-black uppercase tracking-widest text-zinc-400">
+                <PinIcon className="w-4 h-4" /> Pin Vision
+              </DropdownMenuItem>
+              <Dialog>
+                 <DialogTrigger asChild>
+                    <DropdownMenuItem className="gap-3 text-[10px] font-black uppercase tracking-widest text-red-500 focus:text-red-500" onSelect={(e) => e.preventDefault()}>
+                      <AlertCircle className="w-4 h-4" /> Smart Report
+                    </DropdownMenuItem>
+                 </DialogTrigger>
+                 <DialogContent className="bg-black border-white/10 rounded-[3rem] p-8 max-w-sm">
+                    <DialogHeader>
+                       <DialogTitle className="text-xl font-black uppercase tracking-tighter">AI Protocol Review</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-6 mt-6">
+                       <p className="text-xs text-zinc-500 font-medium">Select protocol violation node for AI-assisted review:</p>
+                       <div className="space-y-2">
+                          {['Hate Speech', 'Dangerous Content', 'Spam', 'Identity Spoofing'].map(opt => (
+                            <Button key={opt} variant="ghost" className="w-full justify-start h-12 rounded-xl bg-white/5 text-[10px] font-black uppercase tracking-widest hover:text-primary transition-all">
+                               {opt}
+                            </Button>
+                          ))}
+                       </div>
+                    </div>
+                 </DialogContent>
+              </Dialog>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
-      <div 
-        className="relative w-full overflow-hidden bg-zinc-950 aspect-[4/5] cursor-pointer"
-        onClick={handleDoubleTap}
-      >
+      <div className="relative w-full overflow-hidden bg-zinc-950 aspect-[4/5] cursor-pointer" onClick={handleDoubleTap}>
         {mediaType === 'video' ? (
           <div className="relative w-full h-full group/video" onClick={togglePlay}>
             <video 
@@ -201,11 +262,16 @@ export function PostCard({
             alt={altText} 
             fill
             priority={id === '1'}
-            loading={id === '1' ? 'eager' : 'lazy'}
             className="object-cover transition-transform duration-[2s] group-hover/card:scale-105"
             sizes="(max-width: 768px) 100vw, 800px"
           />
         )}
+        
+        <div className="absolute top-6 right-6 flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 vision-shield-glow">
+           <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+           <span className="text-[8px] font-black text-primary uppercase tracking-widest">Shield Encrypted</span>
+        </div>
+
         {showHeartOverlay && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none heart-pop z-20">
             <Heart className="w-32 h-32 text-white fill-white drop-shadow-[0_0_50px_rgba(255,255,255,0.8)]" />
