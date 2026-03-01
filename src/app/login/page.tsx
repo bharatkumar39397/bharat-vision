@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { Hexagon, Mail, Phone, Lock, ArrowRight, Github, Chrome, User } from 'lucide-react';
+import { Hexagon, Mail, Phone, Lock, ArrowRight, Github, Chrome, User, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -17,7 +17,10 @@ export default function LoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setTimeout(() => setIsLoading(false), 1500);
+    // Simulated elite protocol access
+    setTimeout(() => {
+      window.location.href = '/';
+    }, 1500);
   };
 
   return (
@@ -28,7 +31,7 @@ export default function LoginPage() {
       
       <div className="w-full max-w-md z-10 space-y-8">
         <div className="text-center space-y-3 animate-fade-in">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-gradient-to-br from-primary to-accent mb-4 shadow-[0_0_50px_rgba(102,172,255,0.3)] group cursor-pointer transition-transform duration-700 hover:rotate-[360deg]">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2.5rem] bg-gradient-to-br from-primary to-accent mb-4 shadow-[0_0_50px_rgba(102,172,255,0.3)] group cursor-pointer transition-transform duration-700 hover:rotate-[360deg]">
             <Hexagon className="text-background fill-background w-10 h-10" />
           </div>
           <h1 className="text-5xl font-black tracking-tighter bg-gradient-to-b from-white to-white/40 bg-clip-text text-transparent">
@@ -39,17 +42,17 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <Card className="glass-card border-white/10 shadow-2xl animate-fade-in [animation-delay:200ms] overflow-hidden">
+        <Card className="glass-card border-white/10 shadow-2xl animate-fade-in [animation-delay:200ms] overflow-hidden rounded-[3rem]">
           <CardHeader className="p-1">
             <Tabs defaultValue="username" className="w-full">
               <TabsList className="grid w-full grid-cols-3 bg-secondary/30 rounded-none h-14 p-1">
-                <TabsTrigger value="username" className="data-[state=active]:bg-white/10 data-[state=active]:text-white uppercase text-[10px] font-black tracking-widest rounded-xl transition-all">
+                <TabsTrigger value="username" className="data-[state=active]:bg-white/10 data-[state=active]:text-white uppercase text-[10px] font-black tracking-widest rounded-2xl transition-all">
                   Username
                 </TabsTrigger>
-                <TabsTrigger value="email" className="data-[state=active]:bg-white/10 data-[state=active]:text-white uppercase text-[10px] font-black tracking-widest rounded-xl transition-all">
+                <TabsTrigger value="email" className="data-[state=active]:bg-white/10 data-[state=active]:text-white uppercase text-[10px] font-black tracking-widest rounded-2xl transition-all">
                   Email
                 </TabsTrigger>
-                <TabsTrigger value="mobile" className="data-[state=active]:bg-white/10 data-[state=active]:text-white uppercase text-[10px] font-black tracking-widest rounded-xl transition-all">
+                <TabsTrigger value="mobile" className="data-[state=active]:bg-white/10 data-[state=active]:text-white uppercase text-[10px] font-black tracking-widest rounded-2xl transition-all">
                   Mobile
                 </TabsTrigger>
               </TabsList>
@@ -97,7 +100,7 @@ export default function LoginPage() {
             </Tabs>
           </CardHeader>
 
-          <CardContent className="pt-0 pb-8">
+          <CardContent className="pt-0 pb-8 px-6">
             <div className="relative flex items-center gap-4 my-6">
               <div className="h-px bg-white/5 flex-1" />
               <span className="text-[9px] text-zinc-600 uppercase tracking-[0.4em] font-black">Elite Pass</span>
@@ -105,10 +108,10 @@ export default function LoginPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <Button variant="outline" className="bg-white/5 border-white/5 hover:bg-white/10 rounded-2xl h-14 transition-all uppercase text-[10px] font-black tracking-widest gap-3">
+              <Button variant="outline" className="bg-white/5 border-white/10 hover:bg-white/10 rounded-2xl h-14 transition-all uppercase text-[10px] font-black tracking-widest gap-3">
                 <Chrome className="w-4 h-4" /> Google
               </Button>
-              <Button variant="outline" className="bg-white/5 border-white/5 hover:bg-white/10 rounded-2xl h-14 transition-all uppercase text-[10px] font-black tracking-widest gap-3">
+              <Button variant="outline" className="bg-white/5 border-white/10 hover:bg-white/10 rounded-2xl h-14 transition-all uppercase text-[10px] font-black tracking-widest gap-3">
                 <Github className="w-4 h-4" /> GitHub
               </Button>
             </div>
@@ -150,7 +153,7 @@ function LoginFormFields({ isLoading, onForgot }: { isLoading: boolean, onForgot
         </div>
       </div>
       <Button type="submit" disabled={isLoading} className="w-full btn-primary-gradient rounded-2xl h-14 shadow-2xl shadow-primary/20 group uppercase text-[12px] font-black tracking-[0.2em] mt-4">
-        {isLoading ? "Synchronizing..." : "Access Protocol"}
+        {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Access Protocol"}
         {!isLoading && <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-2 transition-transform" />}
       </Button>
     </>

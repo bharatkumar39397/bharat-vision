@@ -41,9 +41,9 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
                 <button
                   key={item.label}
                   onClick={onCreatePost}
-                  className="flex items-center gap-4 p-4 rounded-2xl hover:bg-white/5 transition-all group btn-haptic"
+                  className="flex items-center gap-4 p-4 rounded-2xl hover:bg-white/5 transition-all group btn-haptic text-zinc-500 hover:text-white"
                 >
-                  <Icon className="w-7 h-7 group-hover:scale-110 transition-transform text-white" />
+                  <Icon className="w-7 h-7 group-hover:scale-110 transition-transform" />
                   <span className="hidden xl:block font-bold text-lg tracking-tight">{item.label}</span>
                 </button>
               );
