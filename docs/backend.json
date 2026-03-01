@@ -18,44 +18,16 @@
         "followerCount": { "type": "number" },
         "followingCount": { "type": "number" },
         "pinnedPostIds": { "type": "array", "items": { "type": "string" } },
-        "userType": { "type": "string", "enum": ["founder", "verified", "business", "standard"] }
+        "userType": { "type": "string", "enum": ["founder", "verified", "business", "standard"] },
+        "userInterests": { "type": "array", "items": { "type": "string" }, "description": "List of interest tags for the personalization engine." }
       },
       "required": ["id", "username", "createdAt", "updatedAt", "followerCount", "followingCount", "userType"]
-    },
-    "Product": {
-      "title": "Product",
-      "type": "object",
-      "description": "Represents a product listed in the creator marketplace.",
-      "properties": {
-        "id": { "type": "string" },
-        "sellerId": { "type": "string" },
-        "name": { "type": "string" },
-        "price": { "type": "number" },
-        "currency": { "type": "string", "default": "INR" },
-        "imageUrl": { "type": "string", "format": "uri" },
-        "description": { "type": "string" }
-      },
-      "required": ["id", "sellerId", "name", "price", "imageUrl"]
-    },
-    "Group": {
-      "title": "Group",
-      "type": "object",
-      "description": "Represents a professional community group.",
-      "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "description": { "type": "string" },
-        "adminId": { "type": "string" },
-        "memberCount": { "type": "number" },
-        "avatarUrl": { "type": "string", "format": "uri" }
-      },
-      "required": ["id", "name", "adminId", "memberCount"]
     },
     "Post": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Post",
       "type": "object",
-      "description": "Represents a user-generated content post.",
+      "description": "Represents a user-generated content post with advanced algorithmic metadata.",
       "properties": {
         "id": { "type": "string" },
         "userId": { "type": "string" },
@@ -66,7 +38,12 @@
         "updatedAt": { "type": "string", "format": "date-time" },
         "likeCount": { "type": "number" },
         "commentCount": { "type": "number" },
-        "isPinned": { "type": "boolean" }
+        "shareCount": { "type": "number" },
+        "saveCount": { "type": "number" },
+        "watchTimeTotal": { "type": "number", "description": "Total simulated watch time in milliseconds." },
+        "isPinned": { "type": "boolean" },
+        "isSparkBoosted": { "type": "boolean", "description": "Whether the 20% New Creator Spark is active." },
+        "categoryTags": { "type": "array", "items": { "type": "string" } }
       },
       "required": ["id", "userId", "caption", "mediaUrls", "createdAt", "updatedAt", "likeCount", "commentCount"]
     }
@@ -90,22 +67,6 @@
           "entityName": "Post",
           "schema": { "$ref": "#/backend/entities/Post" },
           "description": "Contains posts created by a specific user."
-        }
-      },
-      {
-        "path": "/products/{productId}",
-        "definition": {
-          "entityName": "Product",
-          "schema": { "$ref": "#/backend/entities/Product" },
-          "description": "Global marketplace for creator products."
-        }
-      },
-      {
-        "path": "/groups/{groupId}",
-        "definition": {
-          "entityName": "Group",
-          "schema": { "$ref": "#/backend/entities/Group" },
-          "description": "Community groups registry."
         }
       }
     ]

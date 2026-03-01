@@ -1,13 +1,14 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Navigation } from '@/components/layout/Navigation';
 import { PostCard } from '@/components/feed/PostCard';
 import { CreatePostModal } from '@/components/post/CreatePostModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap, Crown } from 'lucide-react';
+import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap, Crown, TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const MOCK_POSTS = [
@@ -20,8 +21,12 @@ const MOCK_POSTS = [
     caption: 'Building the future of social media with Bharat Vision. Join the elite community. 🚀 #BharatVision #EliteIdentity',
     likes: 12540,
     comments: 48,
+    shares: 1200,
+    saves: 850,
     timestamp: '2 hours ago',
-    isFounder: true
+    isFounder: true,
+    isSparkBoosted: false,
+    category: 'Tech'
   },
   {
     id: '2',
@@ -32,8 +37,12 @@ const MOCK_POSTS = [
     caption: 'Long-form professional insight on neural architecture synchronization. #FutureTech #Visionary',
     likes: 3420,
     comments: 89,
+    shares: 450,
+    saves: 300,
     timestamp: '4 hours ago',
-    isVerified: true
+    isVerified: true,
+    isSparkBoosted: true,
+    category: 'Tech'
   },
   {
     id: '3',
@@ -44,18 +53,25 @@ const MOCK_POSTS = [
     caption: 'Redefining horizons. Minimalism is the ultimate sophistication. 🏛️ #ModernArchitecture #Design',
     likes: 850,
     comments: 12,
-    timestamp: '5 hours ago'
+    shares: 10,
+    saves: 50,
+    timestamp: '5 hours ago',
+    category: 'Design'
   },
   {
     id: '4',
-    username: 'vision_studio',
+    username: 'new_visionary_node',
     userAvatar: 'https://picsum.photos/seed/user4/200/200',
     mediaUrl: 'https://www.w3schools.com/html/movie.mp4',
     mediaType: 'video' as const,
     caption: 'Quick pulse check on the latest visionary assets. #Pulse #VisionStudio',
     likes: 1205,
     comments: 44,
-    timestamp: '12 hours ago'
+    shares: 200,
+    saves: 150,
+    timestamp: '12 hours ago',
+    isSparkBoosted: true,
+    category: 'Media'
   }
 ];
 
@@ -76,6 +92,20 @@ const STORIES = [
 
 export default function Home() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const userInterests = ['Tech', 'Design']; // Simulated user interests
+
+  // Vision Smart Algorithm: Engagement-Based Ranking Engine
+  const algorithmFeed = useMemo(() => {
+    return [...MOCK_POSTS].sort((a, b) => {
+      const calculateScore = (post: any) => {
+        const engagementScore = (post.likes * 1) + (post.comments * 2) + ((post.shares || 0) * 5) + ((post.saves || 0) * 5);
+        const sparkMultiplier = post.isSparkBoosted ? 1.2 : 1.0;
+        const interestBonus = userInterests.includes(post.category) ? 1.5 : 1.0;
+        return engagementScore * sparkMultiplier * interestBonus;
+      };
+      return calculateScore(b) - calculateScore(a);
+    });
+  }, [userInterests]);
 
   return (
     <div className="min-h-screen bg-black text-white flex overflow-x-hidden smooth-transition">
@@ -94,20 +124,14 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-6">
-            <Link href="/reels" className="hidden lg:flex items-center gap-2 bg-white/5 border border-white/10 px-5 py-2.5 rounded-2xl hover:bg-white/10 transition-all text-xs font-black uppercase tracking-widest text-primary">
-              <Zap className="w-4 h-4 fill-primary" />
-              Vision Pulse
-            </Link>
+            <div className="hidden lg:flex items-center gap-2 bg-white/5 border border-white/10 px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-widest text-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+              <TrendingUp className="w-4 h-4" />
+              Smart Alg Active
+            </div>
             <Link href="/notifications">
               <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 w-12 h-12 rounded-2xl btn-haptic relative">
                 <Bell className="w-7 h-7" />
                 <span className="absolute top-3 right-3 w-2.5 h-2.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_rgba(255,215,0,0.8)]" />
-              </Button>
-            </Link>
-            <Link href="/messages">
-              <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 relative group w-12 h-12 rounded-2xl btn-haptic">
-                <MessageSquareText className="w-7 h-7 group-hover:scale-110 transition-transform" />
-                <span className="absolute top-3 right-3 w-2.5 h-2.5 bg-primary rounded-full animate-pulse shadow-[0_0_10px_rgba(102,172,255,0.8)]" />
               </Button>
             </Link>
           </div>
@@ -151,7 +175,7 @@ export default function Home() {
           </div>
 
           <section className="space-y-4 flex flex-col items-center">
-            {MOCK_POSTS.map(post => (
+            {algorithmFeed.map(post => (
               <PostCard key={post.id} {...post} />
             ))}
           </section>
@@ -160,8 +184,8 @@ export default function Home() {
         <aside className="hidden 2xl:block w-[400px] ml-16 space-y-12 sticky top-28 h-fit p-8">
           <div className="glass-card p-10 rounded-[3rem] border-white/5 shadow-2xl">
             <h3 className="text-xs font-black mb-10 flex items-center gap-4 text-zinc-500 uppercase tracking-[0.5em]">
-              <span className="w-2 h-2 rounded-full bg-primary shadow-[0_0_10px_rgba(102,172,255,0.8)]" />
-              Elite Council
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]" />
+              Pulse Algorithm
             </h3>
             <div className="space-y-8">
               {SUGGESTED_USERS.map(user => (
@@ -191,19 +215,9 @@ export default function Home() {
               ))}
             </div>
             <Link href="/explore">
-              <Button variant="ghost" className="w-full mt-10 text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 hover:text-white hover:bg-white/5 rounded-2xl h-14 border border-white/5 btn-haptic">The Registry</Button>
+              <Button variant="ghost" className="w-full mt-10 text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 hover:text-white hover:bg-white/5 rounded-2xl h-14 border border-white/5 btn-haptic">Registry Pulse</Button>
             </Link>
           </div>
-
-          <div className="px-10 text-[9px] text-zinc-700 flex flex-wrap gap-x-6 gap-y-3 font-black uppercase tracking-[0.4em]">
-            <span className="hover:text-white cursor-pointer transition-colors">Protocol</span>
-            <span className="hover:text-white cursor-pointer transition-colors">Nodes</span>
-            <span className="hover:text-white cursor-pointer transition-colors">Consensus</span>
-            <span className="hover:text-white cursor-pointer transition-colors">Vision AI</span>
-          </div>
-          <p className="px-10 text-[10px] text-zinc-800 font-black uppercase tracking-[0.6em]">
-            © 2024 BHARAT VISION SYSTEM v2.0
-          </p>
         </aside>
       </main>
 
