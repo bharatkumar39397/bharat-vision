@@ -1,9 +1,10 @@
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
-import { Search, TrendingUp, Hash, CheckCircle2, Star } from 'lucide-react';
+import { Search, TrendingUp, Hash, CheckCircle2, Star, MapPin, User, Globe } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -23,86 +24,119 @@ const ELITE_CREATORS = [
 
 export default function ExplorePage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   return (
     <div className="min-h-screen bg-black text-white flex">
       <Navigation onCreatePost={() => setIsCreateModalOpen(true)} />
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
-        <header className="sticky top-0 w-full glass-card border-x-0 border-t-0 border-white/5 h-24 px-6 md:px-12 flex items-center justify-center z-40">
-          <div className="flex items-center gap-2 bg-white/5 border border-white/5 px-6 py-3 rounded-2xl w-full max-w-2xl group focus-within:border-primary/50 transition-all">
+        <header className="sticky top-0 w-full glass-card border-x-0 border-t-0 border-white/5 h-32 px-6 md:px-12 flex flex-col justify-center gap-4 z-40">
+          <div className="flex items-center gap-2 bg-white/5 border border-white/5 px-6 py-3 rounded-2xl w-full max-w-4xl group focus-within:border-primary/50 transition-all mx-auto">
             <Search className="w-5 h-5 text-zinc-600 group-focus-within:text-primary" />
             <input 
               type="text" 
-              placeholder="Query the global registry..." 
-              className="bg-transparent text-[10px] focus:outline-none w-full font-black uppercase tracking-widest text-zinc-300" 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Query the global visionary protocol..." 
+              className="bg-transparent text-xs focus:outline-none w-full font-black uppercase tracking-widest text-zinc-300 placeholder:text-zinc-700" 
             />
           </div>
         </header>
 
-        <div className="w-full max-w-4xl px-4 md:px-12 py-10 space-y-16">
-          <section className="space-y-8">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500 flex items-center gap-3">
-              <TrendingUp className="w-4 h-4 text-primary" />
-              Pulse Trends
-            </h3>
-            <div className="flex flex-wrap gap-4">
-              {TRENDING_HASHTAGS.map((t) => (
-                <Badge 
-                  key={t.tag} 
-                  variant="outline" 
-                  className="h-12 px-6 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 transition-all flex items-center gap-3 cursor-pointer group"
-                >
-                  <Hash className="w-3 h-3 text-primary group-hover:scale-110 transition-transform" />
-                  <span className="text-[11px] font-black uppercase tracking-widest">{t.tag}</span>
-                  <span className="text-[9px] text-zinc-600 font-bold ml-2">{t.count}</span>
-                </Badge>
-              ))}
-            </div>
-          </section>
+        <div className="w-full max-w-5xl px-4 md:px-12 py-10 space-y-12">
+          <Tabs defaultValue="pulse" className="w-full">
+            <TabsList className="grid w-full grid-cols-4 bg-transparent border-b border-white/5 h-16 p-0 rounded-none mb-12">
+              <TabsTrigger value="pulse" className="data-[state=active]:bg-transparent data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none uppercase text-[10px] font-black tracking-widest gap-2">
+                <TrendingUp className="w-3.5 h-3.5" /> Pulse
+              </TabsTrigger>
+              <TabsTrigger value="registry" className="data-[state=active]:bg-transparent data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none uppercase text-[10px] font-black tracking-widest gap-2">
+                <User className="w-3.5 h-3.5" /> Registry
+              </TabsTrigger>
+              <TabsTrigger value="spatial" className="data-[state=active]:bg-transparent data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none uppercase text-[10px] font-black tracking-widest gap-2">
+                <MapPin className="w-3.5 h-3.5" /> Spatial
+              </TabsTrigger>
+              <TabsTrigger value="discovery" className="data-[state=active]:bg-transparent data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none uppercase text-[10px] font-black tracking-widest gap-2">
+                <Globe className="w-3.5 h-3.5" /> Discovery
+              </TabsTrigger>
+            </TabsList>
 
-          <section className="space-y-8">
-            <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500 flex items-center gap-3">
-              <Star className="w-4 h-4 text-accent" />
-              Elite Registry
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {ELITE_CREATORS.map((user) => (
-                <div key={user.id} className="glass-card p-6 rounded-3xl flex flex-col items-center text-center gap-4 hover:bg-white/5 transition-all cursor-pointer group">
-                  <div className="relative">
-                    <Avatar className={cn("w-20 h-20", user.isFounder ? "ring-2 ring-accent" : "ring-1 ring-white/10")}>
-                      <AvatarImage src={user.avatar} />
-                      <AvatarFallback>{user.handle[0]}</AvatarFallback>
-                    </Avatar>
-                    {user.isFounder && (
-                      <div className="absolute -top-1 -right-1 bg-accent rounded-full p-1 shadow-xl">
-                        <Star className="w-3 h-3 text-black fill-black" />
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-center gap-1.5">
-                      <p className="font-black text-sm uppercase tracking-tight">{user.name}</p>
-                      {user.isVerified && <CheckCircle2 className="w-3.5 h-3.5 text-primary fill-primary" />}
-                    </div>
-                    <p className="text-[10px] text-zinc-600 font-black uppercase tracking-widest mt-1">@{user.handle}</p>
-                  </div>
+            <TabsContent value="pulse" className="space-y-12 mt-0">
+              <section className="space-y-8">
+                <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500 flex items-center gap-3">
+                  <TrendingUp className="w-4 h-4 text-primary" />
+                  Trending Pulse Nodes
+                </h3>
+                <div className="flex flex-wrap gap-4">
+                  {TRENDING_HASHTAGS.map((t) => (
+                    <Badge 
+                      key={t.tag} 
+                      variant="outline" 
+                      className="h-14 px-8 rounded-2xl border-white/10 bg-white/5 hover:bg-white/10 transition-all flex items-center gap-4 cursor-pointer group"
+                    >
+                      <Hash className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                      <span className="text-xs font-black uppercase tracking-widest">{t.tag}</span>
+                      <span className="text-[10px] text-zinc-600 font-bold ml-3">{t.count} Pulse</span>
+                    </Badge>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </section>
+              </section>
 
-          <section className="grid grid-cols-2 md:grid-cols-3 gap-1">
-            {[...Array(12)].map((_, i) => (
-              <div key={i} className="aspect-square relative overflow-hidden group cursor-pointer bg-zinc-900">
-                <img 
-                  src={`https://picsum.photos/seed/explore${i}/600/600`} 
-                  className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 opacity-60 group-hover:opacity-100" 
-                  alt="Explore content"
-                />
-              </div>
-            ))}
-          </section>
+              <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                {[...Array(12)].map((_, i) => (
+                  <div key={i} className="aspect-square relative overflow-hidden group cursor-pointer bg-zinc-900 rounded-lg">
+                    <img 
+                      src={`https://picsum.photos/seed/explore${i}/600/600`} 
+                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 opacity-60 group-hover:opacity-100" 
+                      alt="Explore content"
+                    />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4">
+                      <p className="text-[9px] font-black uppercase tracking-widest text-center">Vision Node {i+102}</p>
+                    </div>
+                  </div>
+                ))}
+              </section>
+            </TabsContent>
+
+            <TabsContent value="registry" className="space-y-12 mt-0">
+              <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {ELITE_CREATORS.map((user) => (
+                  <div key={user.id} className="glass-card p-10 rounded-[3rem] flex flex-col items-center text-center gap-6 hover:bg-white/5 transition-all cursor-pointer group border-white/5">
+                    <div className="relative">
+                      <Avatar className={cn("w-28 h-28", user.isFounder ? "ring-4 ring-accent ring-offset-4 ring-offset-black" : "ring-1 ring-white/10")}>
+                        <AvatarImage src={user.avatar} />
+                        <AvatarFallback>{user.handle[0]}</AvatarFallback>
+                      </Avatar>
+                      {user.isFounder && (
+                        <div className="absolute -top-2 -right-2 bg-accent rounded-full p-2 shadow-2xl founder-glow">
+                          <Star className="w-5 h-5 text-black fill-black" />
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-center gap-2">
+                        <p className="font-black text-lg uppercase tracking-tight">{user.name}</p>
+                        {user.isVerified && <CheckCircle2 className="w-4 h-4 text-primary fill-primary" />}
+                      </div>
+                      <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.4em] mt-2">@{user.handle}</p>
+                    </div>
+                    <Button variant="outline" className="w-full h-12 rounded-2xl border-white/10 text-[10px] font-black uppercase tracking-widest hover:bg-primary hover:text-black transition-all">Synchronize Node</Button>
+                  </div>
+                ))}
+              </section>
+            </TabsContent>
+
+            <TabsContent value="spatial" className="mt-0">
+               <div className="h-[500px] w-full bg-zinc-950 rounded-[3rem] border border-white/5 flex items-center justify-center relative overflow-hidden">
+                  <Globe className="w-32 h-32 text-white/5 absolute opacity-20 animate-pulse" />
+                  <div className="text-center space-y-6 z-10 px-8">
+                    <MapPin className="w-12 h-12 text-primary mx-auto" />
+                    <h2 className="text-2xl font-black uppercase tracking-tighter">Spatial Registry Active</h2>
+                    <p className="text-sm text-zinc-500 font-medium max-w-sm mx-auto">Proximity search and location-based visionary nodes are currently synchronizing with your current coordinates.</p>
+                  </div>
+               </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </main>
     </div>

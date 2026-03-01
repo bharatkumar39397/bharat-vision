@@ -7,7 +7,7 @@ import { PostCard } from '@/components/feed/PostCard';
 import { CreatePostModal } from '@/components/post/CreatePostModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search } from 'lucide-react';
+import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const MOCK_POSTS = [
@@ -16,6 +16,7 @@ const MOCK_POSTS = [
     username: 'bharat_ceo',
     userAvatar: 'https://picsum.photos/seed/user1/200/200',
     mediaUrl: 'https://picsum.photos/seed/post1/1200/1500',
+    mediaType: 'image' as const,
     caption: 'Building the future of social media with Bharat Vision. Join the elite community. 🚀 #BharatVision #EliteIdentity',
     likes: 12540,
     comments: 48,
@@ -24,22 +25,36 @@ const MOCK_POSTS = [
   },
   {
     id: '2',
-    username: 'architecture_elite',
+    username: 'tech_node_01',
     userAvatar: 'https://picsum.photos/seed/user2/200/200',
+    mediaUrl: 'https://www.w3schools.com/html/mov_bbb.mp4', // Mock long video
+    mediaType: 'video' as const,
+    caption: 'Long-form professional insight on neural architecture synchronization. #FutureTech #Visionary',
+    likes: 3420,
+    comments: 89,
+    timestamp: '4 hours ago',
+    isVerified: true
+  },
+  {
+    id: '3',
+    username: 'architecture_elite',
+    userAvatar: 'https://picsum.photos/seed/user3/200/200',
     mediaUrl: 'https://picsum.photos/seed/post2/1200/1200',
+    mediaType: 'image' as const,
     caption: 'Redefining horizons. Minimalism is the ultimate sophistication. 🏛️ #ModernArchitecture #Design',
     likes: 850,
     comments: 12,
     timestamp: '5 hours ago'
   },
   {
-    id: '3',
-    username: 'tech_visionary',
-    userAvatar: 'https://picsum.photos/seed/user3/200/200',
-    mediaUrl: 'https://picsum.photos/seed/post3/1200/900',
-    caption: 'AI neural networks are the new frontier. We are just getting started. 🤖 #FutureTech #Vision',
-    likes: 2100,
-    comments: 156,
+    id: '4',
+    username: 'vision_studio',
+    userAvatar: 'https://picsum.photos/seed/user4/200/200',
+    mediaUrl: 'https://www.w3schools.com/html/movie.mp4', // Mock short video
+    mediaType: 'video' as const,
+    caption: 'Quick pulse check on the latest visionary assets. #Pulse #VisionStudio',
+    likes: 1205,
+    comments: 44,
     timestamp: '12 hours ago'
   }
 ];
@@ -70,6 +85,10 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-6">
+            <Link href="/reels" className="hidden lg:flex items-center gap-2 bg-white/5 border border-white/10 px-5 py-2.5 rounded-2xl hover:bg-white/10 transition-all text-xs font-black uppercase tracking-widest text-primary">
+              <Zap className="w-4 h-4 fill-primary" />
+              Vision Pulse
+            </Link>
             <Link href="/notifications">
               <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 w-12 h-12 rounded-2xl btn-haptic relative">
                 <Bell className="w-7 h-7" />
@@ -85,7 +104,7 @@ export default function Home() {
           </div>
         </header>
 
-        <div className="w-full max-w-2xl px-4 md:px-8 py-10">
+        <div className="w-full max-w-4xl px-4 md:px-8 py-10">
           {/* Stories Bar */}
           <div className="flex gap-6 mb-16 overflow-x-auto pb-8 no-scrollbar scroll-smooth">
             <div className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group btn-haptic" onClick={() => setIsCreateModalOpen(true)}>
@@ -112,7 +131,7 @@ export default function Home() {
             ))}
           </div>
 
-          <section className="space-y-4">
+          <section className="space-y-4 flex flex-col items-center">
             {MOCK_POSTS.map(post => (
               <PostCard key={post.id} {...post} />
             ))}

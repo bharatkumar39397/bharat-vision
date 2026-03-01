@@ -96,3 +96,19 @@
   0%, 100% { opacity: 1; filter: brightness(1); }
   50% { opacity: 0.8; filter: brightness(1.2); }
 }
+
+.glowing-capture {
+  @apply relative;
+}
+.glowing-capture::after {
+  content: '';
+  @apply absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-full blur-md opacity-50 animate-pulse;
+}
+
+.reel-container {
+  @apply snap-y snap-mandatory h-screen overflow-y-scroll no-scrollbar;
+}
+
+.reel-item {
+  @apply snap-start h-screen w-full relative;
+}

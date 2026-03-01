@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
-import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, Star } from 'lucide-react';
+import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, Star, Play, Pause, Volume2, VolumeX } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -14,6 +14,7 @@ interface PostCardProps {
   username: string;
   userAvatar: string;
   mediaUrl: string;
+  mediaType?: 'image' | 'video';
   caption: string;
   likes: number;
   comments: number;
@@ -26,6 +27,7 @@ export function PostCard({
   username, 
   userAvatar, 
   mediaUrl, 
+  mediaType = 'image',
   caption, 
   likes, 
   comments: initialComments, 
@@ -38,7 +40,10 @@ export function PostCard({
   const [commentCount, setCommentCount] = useState(initialComments);
   const [newComment, setNewComment] = useState('');
   const [showHeartOverlay, setShowHeartOverlay] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const lastTap = useRef<number>(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
   const handleLike = () => {
@@ -67,10 +72,21 @@ export function PostCard({
     });
   };
 
+  const togglePlay = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
   const displayFounderBadge = isFounder || username === 'bharat_ceo';
 
   return (
-    <article className="glass-card rounded-[2.5rem] overflow-hidden mb-16 animate-fade-in group/card max-w-full smooth-transition bg-black">
+    <article className="glass-card rounded-[2.5rem] overflow-hidden mb-16 animate-fade-in group/card w-full max-w-2xl mx-auto smooth-transition bg-black border-white/5">
       <div className="flex items-center justify-between p-6">
         <div className="flex items-center gap-4">
           <div className="relative">
@@ -104,13 +120,35 @@ export function PostCard({
         className="relative w-full overflow-hidden bg-zinc-950 aspect-[4/5] cursor-pointer"
         onClick={handleDoubleTap}
       >
-        <Image 
-          src={mediaUrl} 
-          alt="Visionary Content" 
-          fill
-          className="object-cover transition-transform duration-[2s] group-hover/card:scale-105"
-          sizes="(max-width: 768px) 100vw, 800px"
-        />
+        {mediaType === 'video' ? (
+          <div className="relative w-full h-full group/video" onClick={togglePlay}>
+            <video 
+              ref={videoRef}
+              src={mediaUrl} 
+              className="w-full h-full object-cover"
+              loop
+              muted={isMuted}
+              playsInline
+            />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover/video:opacity-100 transition-opacity">
+              {isPlaying ? <Pause className="w-16 h-16 text-white/50" /> : <Play className="w-16 h-16 text-white/50" />}
+            </div>
+            <button 
+              onClick={(e) => { e.stopPropagation(); setIsMuted(!isMuted); }}
+              className="absolute bottom-6 right-6 p-3 rounded-full bg-black/40 backdrop-blur-md border border-white/10 hover:bg-black/60 transition-all z-10"
+            >
+              {isMuted ? <VolumeX className="w-5 h-5 text-white" /> : <Volume2 className="w-5 h-5 text-white" />}
+            </button>
+          </div>
+        ) : (
+          <Image 
+            src={mediaUrl} 
+            alt="Visionary Content" 
+            fill
+            className="object-cover transition-transform duration-[2s] group-hover/card:scale-105"
+            sizes="(max-width: 768px) 100vw, 800px"
+          />
+        )}
         {showHeartOverlay && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none animate-in zoom-in duration-300">
             <Heart className="w-32 h-32 text-white fill-white drop-shadow-[0_0_30px_rgba(255,255,255,0.8)]" />
