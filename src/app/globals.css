@@ -198,3 +198,18 @@
   0% { opacity: 1; transform: scale(1); }
   100% { opacity: 0; transform: scale(1.2); filter: blur(20px); }
 }
+
+/* Weekly Challenge Banner Glow */
+.challenge-banner-glow {
+  @apply relative overflow-hidden;
+  &::after {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent;
+    animation: banner-shimmer 3s infinite linear;
+  }
+}
+
+@keyframes banner-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}

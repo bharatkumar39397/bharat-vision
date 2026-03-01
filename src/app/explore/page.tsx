@@ -1,8 +1,7 @@
-
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
-import { Search, TrendingUp, Hash, CheckCircle2, Star, MapPin, User, Globe, Music, Play, ExternalLink, ArrowUpRight, Zap, Bookmark, ListMusic, Headphones, Mic, Heart, Eye } from 'lucide-react';
+import { Search, TrendingUp, Hash, CheckCircle2, Star, MapPin, User, Globe, Music, Play, ExternalLink, ArrowUpRight, Zap, Bookmark, ListMusic, Headphones, Mic, Heart, Eye, Trophy, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -126,6 +125,24 @@ export default function ExplorePage() {
         </header>
 
         <div className="w-full max-w-6xl px-4 md:px-12 py-10 space-y-12">
+          
+          {/* Weekly Challenge Banner */}
+          <section className="w-full">
+             <div className="glass-card p-10 rounded-[3rem] bg-gradient-to-br from-primary/10 via-accent/5 to-purple-500/10 border-white/10 flex flex-col md:flex-row items-center justify-between gap-8 challenge-banner-glow">
+                <div className="space-y-4 text-center md:text-left">
+                   <div className="flex items-center justify-center md:justify-start gap-3">
+                      <Trophy className="w-6 h-6 text-amber-500 animate-bounce" />
+                      <Badge className="bg-amber-500/10 text-amber-500 border-none text-[8px] font-black uppercase tracking-widest px-3">Weekly Challenge</Badge>
+                   </div>
+                   <h2 className="text-3xl font-black uppercase tracking-tighter">Visionary Architecture</h2>
+                   <p className="text-sm text-zinc-400 font-medium max-w-md mx-auto md:mx-0">Design the future of New Delhi node and win the Elite Architect badge + 5000 Coins.</p>
+                </div>
+                <Button className="btn-primary-gradient h-16 rounded-[2rem] px-10 uppercase font-black text-[11px] tracking-widest shadow-2xl shadow-primary/20">
+                   Enter Protocol
+                </Button>
+             </div>
+          </section>
+
           {/* Explore 2.0 Channels */}
           <section className="space-y-8">
             <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500 flex items-center gap-3 px-2">

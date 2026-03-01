@@ -1,9 +1,8 @@
-
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
 import { useState, useRef, useEffect } from 'react';
-import { Heart, MessageCircle, Send, Music, Volume2, VolumeX, MoreVertical, Plus, Zap, CheckCircle2, Star, EyeOff, ShieldCheck, Loader2 } from 'lucide-react';
+import { Heart, MessageCircle, Send, Music, Volume2, VolumeX, MoreVertical, Plus, Zap, CheckCircle2, Star, EyeOff, ShieldCheck, Loader2, HardDrive } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -14,6 +13,7 @@ export default function ReelsPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [incognitoMode, setIncognitoMode] = useState(false);
+  const [dataSaver, setDataSaver] = useState(false);
   const { toast } = useToast();
 
   const handleIncognitoToggle = (val: boolean) => {
@@ -30,18 +30,25 @@ export default function ReelsPage() {
       <Navigation onCreatePost={() => setIsCreateModalOpen(true)} />
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center bg-black relative">
-        {/* Incognito Header Overlay - Part 16 */}
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-6 bg-black/40 backdrop-blur-xl px-8 py-3 rounded-full border border-white/10 shadow-2xl">
-           <div className="flex items-center gap-3">
-              <EyeOff className={cn("w-4 h-4 transition-colors", incognitoMode ? "text-primary" : "text-zinc-600")} />
-              <span className="text-[9px] font-black uppercase tracking-widest text-zinc-400">Incognito Vision</span>
+        {/* Top Header Overlay */}
+        <div className="absolute top-6 left-0 right-0 z-50 flex items-center justify-between px-8">
+           <div className="flex items-center gap-6 bg-black/40 backdrop-blur-xl px-6 py-2 rounded-full border border-white/10">
+              <div className="flex items-center gap-3">
+                 <EyeOff className={cn("w-4 h-4 transition-colors", incognitoMode ? "text-primary" : "text-zinc-600")} />
+                 <span className="text-[8px] font-black uppercase tracking-widest text-zinc-400">Incognito</span>
+              </div>
+              <Switch checked={incognitoMode} onCheckedChange={handleIncognitoToggle} className="scale-75" />
            </div>
-           <Switch checked={incognitoMode} onCheckedChange={handleIncognitoToggle} className="scale-75" />
+
+           <Button onClick={() => setDataSaver(!dataSaver)} variant="ghost" size="sm" className={cn("rounded-full bg-black/40 backdrop-blur-xl border border-white/10 h-10 px-4 gap-2", dataSaver && "border-primary/50")}>
+              <HardDrive className={cn("w-4 h-4", dataSaver ? "text-primary" : "text-zinc-500")} />
+              <span className="text-[8px] font-black uppercase tracking-widest">{dataSaver ? "Data Saver: ON" : "High Quality"}</span>
+           </Button>
         </div>
 
         <div className="w-full max-w-[480px] h-full snap-y snap-mandatory overflow-y-scroll no-scrollbar reel-container">
           {[1, 2, 3, 4, 5].map((i) => (
-            <ReelItem key={i} index={i} isMuted={isMuted} setIsMuted={setIsMuted} incognito={incognitoMode} />
+            <ReelItem key={i} index={i} isMuted={isMuted} setIsMuted={setIsMuted} incognito={incognitoMode} dataSaver={dataSaver} />
           ))}
         </div>
 
@@ -59,7 +66,7 @@ export default function ReelsPage() {
   );
 }
 
-function ReelItem({ index, isMuted, setIsMuted, incognito }: { index: number, isMuted: boolean, setIsMuted: (v: boolean) => void, incognito: boolean }) {
+function ReelItem({ index, isMuted, setIsMuted, incognito, dataSaver }: { index: number, isMuted: boolean, setIsMuted: (v: boolean) => void, incognito: boolean, dataSaver: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isLiked, setIsLiked] = useState(false);
   const [isBuffering, setIsBuffering] = useState(true);
@@ -68,7 +75,7 @@ function ReelItem({ index, isMuted, setIsMuted, incognito }: { index: number, is
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          videoRef.current?.play().catch(e => console.log('Autoplay blocked'));
+          videoRef.current?.play().catch(() => {});
         } else {
           videoRef.current?.pause();
         }
@@ -82,16 +89,17 @@ function ReelItem({ index, isMuted, setIsMuted, incognito }: { index: number, is
   return (
     <section className="reel-item h-screen snap-start relative">
       <div className="absolute inset-0 bg-black">
-        {/* Buffered Video Hint - Part 16 */}
         <video 
           ref={videoRef}
           src="https://www.w3schools.com/html/mov_bbb.mp4" 
-          className="w-full h-full object-cover"
+          className={cn("w-full h-full object-cover", dataSaver && "blur-[2px] opacity-70")}
           loop
           muted={isMuted}
           playsInline
+          preload="auto"
           onWaiting={() => setIsBuffering(true)}
           onPlaying={() => setIsBuffering(false)}
+          onCanPlay={() => setIsBuffering(false)}
         />
         
         {isBuffering && (
@@ -102,14 +110,12 @@ function ReelItem({ index, isMuted, setIsMuted, incognito }: { index: number, is
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40 pointer-events-none" />
         
-        {/* Interaction Overlay */}
         <div className="absolute inset-0 flex flex-col justify-end p-8 pb-32">
           <div className="space-y-6 max-w-[85%]">
             <div className="flex items-center gap-4">
               <div className="relative">
                 <Avatar className="w-14 h-14 ring-2 ring-primary ring-offset-4 ring-offset-black">
                   <AvatarImage src={`https://picsum.photos/seed/user${index}/100/100`} />
-                  <AvatarFallback>U</AvatarFallback>
                 </Avatar>
                 {(index === 3 || index === 1) && (
                   <div className="absolute -top-1 -right-1 bg-accent rounded-full p-1.5 shadow-xl founder-glow founder-star-glow">
@@ -130,12 +136,20 @@ function ReelItem({ index, isMuted, setIsMuted, incognito }: { index: number, is
             </div>
             <p className="text-sm line-clamp-2 leading-relaxed font-medium">Immersive vertical exploration of elite professional synchronization. #Visionary #Elite #Registry #FutureNode</p>
             
-            {incognito && (
-               <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-4 py-1.5 rounded-full w-fit">
-                  <ShieldCheck className="w-3 h-3 text-emerald-500" />
-                  <span className="text-[8px] font-black uppercase tracking-widest text-emerald-500">Node Privacy Active</span>
-               </div>
-            )}
+            <div className="flex gap-3">
+               {incognito && (
+                  <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 px-4 py-1.5 rounded-full w-fit">
+                     <ShieldCheck className="w-3 h-3 text-emerald-500" />
+                     <span className="text-[8px] font-black uppercase tracking-widest text-emerald-500">Node Privacy Active</span>
+                  </div>
+               )}
+               {dataSaver && (
+                  <div className="flex items-center gap-2 bg-primary/10 border border-primary/20 px-4 py-1.5 rounded-full w-fit">
+                     <HardDrive className="w-3 h-3 text-primary" />
+                     <span className="text-[8px] font-black uppercase tracking-widest text-primary">Data Optimized</span>
+                  </div>
+               )}
+            </div>
 
             <div className="flex items-center gap-3 bg-white/5 backdrop-blur-md w-fit px-4 py-2 rounded-xl border border-white/10">
               <Music className="w-4 h-4 text-primary animate-pulse" />
@@ -144,7 +158,6 @@ function ReelItem({ index, isMuted, setIsMuted, incognito }: { index: number, is
           </div>
         </div>
 
-        {/* Vertical Controls */}
         <div className="absolute right-4 bottom-32 flex flex-col gap-8 items-center z-10">
           <div className="flex flex-col items-center gap-2">
             <Button 

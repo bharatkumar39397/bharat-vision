@@ -1,8 +1,7 @@
-
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { 
   Settings, Grid, Star, CheckCircle2, Hexagon, Camera, X, Save, Loader2, 
   BarChart3, TrendingUp, Users, Zap, ShieldAlert, UserMinus, ShieldCheck, 
@@ -13,7 +12,7 @@ import {
   History, Laptop, Smartphone as MobileIcon, MapPin, KeyRound, AlertCircle,
   Share2, MessageSquare, Headphones, Languages, UserCheck, ShieldQuestion,
   MessageCircle, ShieldEllipsis, LifeBuoy, QrCode, Music, Gift, Trophy,
-  Clock, BarChart, Calendar, Cake
+  Clock, BarChart, Calendar, Cake, Smile, Play, Pause, HardDrive
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -29,11 +28,13 @@ import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip, CartesianGrid } f
 import Link from 'next/link';
 
 export default function ProfilePage() {
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [coins, setCoins] = useState(1250);
   const [rank, setRank] = useState('Platinum Elite');
-  const [isBirthday, setIsBirthday] = useState(true); // Simulated birthday
+  const [isBirthday, setIsBirthday] = useState(true);
+  const [mood, setMood] = useState('Visionary');
+  const [isPlayingTheme, setIsPlayingTheme] = useState(false);
+  const [dataSaver, setDataSaver] = useState(false);
   const { toast } = useToast();
 
   const profile = {
@@ -46,6 +47,20 @@ export default function ProfilePage() {
     posts: 1200,
     type: 'founder'
   };
+
+  const MOODS = [
+    { label: 'Visionary', icon: Zap, color: 'text-primary' },
+    { label: 'Focused', icon: Lock, color: 'text-emerald-500' },
+    { label: 'Creative', icon: Palette, color: 'text-amber-500' },
+    { label: 'Busy', icon: Clock, color: 'text-rose-500' },
+  ];
+
+  const HIGHLIGHTS = [
+    { id: 'h1', title: 'Launch', cover: 'https://picsum.photos/seed/h1/200/200' },
+    { id: 'h2', title: 'Global', cover: 'https://picsum.photos/seed/h2/200/200' },
+    { id: 'h3', title: 'Nodes', cover: 'https://picsum.photos/seed/h3/200/200' },
+    { id: 'h4', title: 'Elite', cover: 'https://picsum.photos/seed/h4/200/200' },
+  ];
 
   const bestTimeInfo = useMemo(() => {
     const hours = new Date().getHours();
@@ -63,12 +78,138 @@ export default function ProfilePage() {
     toast({ title: "Signal Exported", description: "Invite link copied to your local clipboard." });
   };
 
+  const handleToggleTheme = () => {
+    setIsPlayingTheme(!isPlayingTheme);
+    toast({
+      title: isPlayingTheme ? "Soundtrack Paused" : "Soundtrack Synchronized",
+      description: isPlayingTheme ? "Ambient identity node inactive." : "Broadcasting Eternal Pulse theme."
+    });
+  };
+
+  const handleDataSaverToggle = (val: boolean) => {
+    setDataSaver(val);
+    toast({
+      title: val ? "Data Saver Active" : "High Fidelity Active",
+      description: val ? "Media protocol optimized for low bandwidth." : "All nodes returning to full 4K resolution."
+    });
+  };
+
   return (
     <div className="min-h-screen bg-black text-white flex">
       <Navigation onCreatePost={() => {}} />
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
         <header className="w-full max-w-5xl px-6 md:px-12 py-16 space-y-12">
+          
+          {/* Top Settings Bar */}
+          <div className="flex justify-between items-center px-2">
+             <div className="flex items-center gap-4">
+                <Dialog>
+                   <DialogTrigger asChild>
+                      <Button variant="ghost" className="h-10 rounded-xl bg-white/5 gap-2 px-4 border border-white/5 hover:bg-white/10">
+                        <Smile className="w-4 h-4 text-primary" />
+                        <span className="text-[10px] font-black uppercase tracking-widest">{mood}</span>
+                      </Button>
+                   </DialogTrigger>
+                   <DialogContent className="bg-black border-white/10 rounded-[3rem] p-8 max-w-xs shadow-2xl">
+                      <DialogHeader><DialogTitle className="text-lg font-black uppercase text-center">Identity Mood</DialogTitle></DialogHeader>
+                      <div className="grid grid-cols-2 gap-4 mt-6">
+                        {MOODS.map(m => (
+                          <Button 
+                            key={m.label} 
+                            onClick={() => { setMood(m.label); toast({ title: "Mood Synced", description: `Protocol status set to ${m.label}.` }); }} 
+                            variant="outline" 
+                            className={cn(
+                              "h-16 rounded-2xl text-[10px] font-black uppercase border-white/5 transition-all flex flex-col gap-2", 
+                              mood === m.label ? "bg-primary text-black border-primary" : "hover:bg-white/5"
+                            )}
+                          >
+                            <m.icon className={cn("w-5 h-5", mood === m.label ? "text-black" : m.color)} />
+                            {m.label}
+                          </Button>
+                        ))}
+                      </div>
+                   </DialogContent>
+                </Dialog>
+             </div>
+             
+             <Sheet>
+                <SheetTrigger asChild>
+                   <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10">
+                      <Settings className="w-6 h-6 text-zinc-400" />
+                   </Button>
+                </SheetTrigger>
+                <SheetContent className="bg-black border-l border-white/10 w-full sm:max-w-md p-0 overflow-y-auto no-scrollbar">
+                   <div className="p-8 space-y-12">
+                      <header className="space-y-2">
+                         <h2 className="text-2xl font-black uppercase tracking-tighter">Sovereign Settings</h2>
+                         <p className="text-[10px] text-zinc-500 font-black uppercase tracking-[0.3em]">Configure Elite Registry Node</p>
+                      </header>
+                      
+                      <div className="space-y-8">
+                         <section className="space-y-6">
+                            <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-600 flex items-center gap-3">
+                               <Zap className="w-4 h-4 text-primary" /> Performance Protocols
+                            </h3>
+                            <div className="space-y-4">
+                               <div className="flex items-center justify-between p-6 bg-white/5 rounded-[2rem] border border-white/5">
+                                  <div className="flex items-center gap-4">
+                                     <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                                        <HardDrive className="w-5 h-5 text-primary" />
+                                     </div>
+                                     <div>
+                                        <p className="text-xs font-black uppercase">Data Saver Mode</p>
+                                        <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-1">Optimize media bitrate</p>
+                                     </div>
+                                  </div>
+                                  <Switch checked={dataSaver} onCheckedChange={handleDataSaverToggle} />
+                               </div>
+                               <div className="flex items-center justify-between p-6 bg-white/5 rounded-[2rem] border border-white/5">
+                                  <div className="flex items-center gap-4">
+                                     <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                                        <Zap className="w-5 h-5 text-emerald-500" />
+                                     </div>
+                                     <div>
+                                        <p className="text-xs font-black uppercase">Preload Next Node</p>
+                                        <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest mt-1">20% Buffer for zero-lag</p>
+                                     </div>
+                                  </div>
+                                  <Switch defaultChecked />
+                               </div>
+                            </div>
+                         </section>
+
+                         <section className="space-y-6">
+                            <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-600 flex items-center gap-3">
+                               <ShieldCheck className="w-4 h-4 text-emerald-500" /> Privacy Shield
+                            </h3>
+                            <div className="space-y-4">
+                               <div className="flex items-center justify-between p-6 bg-white/5 rounded-[2rem] border border-white/5">
+                                  <div className="flex items-center gap-4">
+                                     <EyeOff className="w-5 h-5 text-zinc-500" />
+                                     <p className="text-xs font-black uppercase">Hide Online Signature</p>
+                                  </div>
+                                  <Switch />
+                               </div>
+                               <div className="flex items-center justify-between p-6 bg-white/5 rounded-[2rem] border border-white/5">
+                                  <div className="flex items-center gap-4">
+                                     <Lock className="w-5 h-5 text-zinc-500" />
+                                     <p className="text-xs font-black uppercase">Encrypted Vault Gate</p>
+                                  </div>
+                                  <Switch defaultChecked />
+                               </div>
+                            </div>
+                         </section>
+                      </div>
+                      
+                      <Button onClick={() => window.location.href = '/login'} variant="destructive" className="w-full h-16 rounded-[2rem] font-black uppercase tracking-widest text-[11px] mt-12 gap-3">
+                        <LogOut className="w-5 h-5" /> Terminate Session
+                      </Button>
+                   </div>
+                </SheetContent>
+             </Sheet>
+          </div>
+
           {/* Elite Creator Stats Bar */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
              <div className="glass-card p-6 rounded-[2rem] border-white/5 flex flex-col items-center gap-2">
@@ -125,7 +266,10 @@ export default function ProfilePage() {
                       1 Year Member
                     </Badge>
                   </h1>
-                  {isBirthday && <p className="text-[10px] font-black text-pink-500 uppercase tracking-[0.3em]">Visionary Birthday Active 🎂</p>}
+                  <div className="flex items-center justify-center md:justify-start gap-3 mt-1">
+                     {isBirthday && <p className="text-[10px] font-black text-pink-500 uppercase tracking-[0.3em]">Visionary Birthday Active 🎂</p>}
+                     <Badge className="bg-white/5 text-zinc-400 border-none text-[8px] font-black uppercase px-2">{mood} Mode</Badge>
+                  </div>
                 </div>
                 <div className="flex items-center justify-center gap-4">
                   <Button variant="outline" className="h-12 rounded-2xl bg-white/5 border-white/5 uppercase font-black text-[10px] tracking-widest px-8 hover:bg-white/10">Edit Protocol</Button>
@@ -153,15 +297,37 @@ export default function ProfilePage() {
 
               <div className="bg-white/5 p-4 rounded-2xl border border-white/5 flex items-center gap-4 max-w-md mx-auto md:mx-0">
                  <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
-                    <Music className="w-5 h-5 text-primary animate-pulse" />
+                    <Music className={cn("w-5 h-5 text-primary", isPlayingTheme && "animate-pulse")} />
                  </div>
                  <div className="flex-1 min-w-0">
                     <p className="text-[10px] font-black uppercase text-zinc-500">Identity Theme</p>
                     <p className="text-xs font-bold text-white truncate">Eternal Pulse - Visionary Mix</p>
                  </div>
-                 <Button variant="ghost" size="icon" className="w-8 h-8 hover:bg-white/5 transition-all"><ChevronRight className="w-4 h-4" /></Button>
+                 <Button onClick={handleToggleTheme} variant="ghost" size="icon" className="w-10 h-10 hover:bg-white/5 transition-all">
+                    {isPlayingTheme ? <Pause className="w-4 h-4 text-primary" /> : <Play className="w-4 h-4" />}
+                 </Button>
               </div>
             </div>
+          </div>
+
+          {/* Highlights Section */}
+          <div className="flex gap-8 px-2 overflow-x-auto no-scrollbar py-4">
+             {HIGHLIGHTS.map(h => (
+               <div key={h.id} className="flex flex-col items-center gap-3 shrink-0 group cursor-pointer">
+                  <div className="w-20 h-20 rounded-[2rem] border-2 border-white/5 p-1 transition-all group-hover:border-primary">
+                     <div className="w-full h-full rounded-[1.7rem] overflow-hidden grayscale group-hover:grayscale-0 transition-all duration-500">
+                        <img src={h.cover} className="w-full h-full object-cover" alt={h.title} />
+                     </div>
+                  </div>
+                  <span className="text-[9px] font-black uppercase tracking-widest text-zinc-500 group-hover:text-white">{h.title}</span>
+               </div>
+             ))}
+             <div className="flex flex-col items-center gap-3 shrink-0 group cursor-pointer">
+                <div className="w-20 h-20 rounded-[2rem] border-2 border-dashed border-white/10 flex items-center justify-center hover:border-primary/50 transition-all">
+                   <Plus className="w-6 h-6 text-zinc-700 group-hover:text-primary" />
+                </div>
+                <span className="text-[9px] font-black uppercase tracking-widest text-zinc-500">New Vault</span>
+             </div>
           </div>
 
           <Tabs defaultValue="grid" className="w-full">
