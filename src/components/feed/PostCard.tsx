@@ -47,6 +47,7 @@ export function PostCard({
   const { toast } = useToast();
 
   const handleLike = () => {
+    // Optimistic Update
     setIsLiked(!isLiked);
     setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
   };
@@ -77,7 +78,7 @@ export function PostCard({
       if (isPlaying) {
         videoRef.current.pause();
       } else {
-        videoRef.current.play();
+        videoRef.current.play().catch(() => {});
       }
       setIsPlaying(!isPlaying);
     }
@@ -137,6 +138,7 @@ export function PostCard({
               muted={isMuted}
               playsInline
               preload="metadata"
+              loading="lazy"
             />
             <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover/video:opacity-100 transition-opacity duration-300">
               {isPlaying ? <Pause className="w-16 h-16 text-white/50" /> : <Play className="w-16 h-16 text-white/50" />}
@@ -156,10 +158,11 @@ export function PostCard({
             className="object-cover transition-transform duration-[2s] group-hover/card:scale-105"
             sizes="(max-width: 768px) 100vw, 800px"
             loading="lazy"
+            quality={60} // Part 6: Lower quality for ultra-low data speed
           />
         )}
         {showHeartOverlay && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none animate-in zoom-in duration-300">
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none heart-pop z-20">
             <Heart className="w-32 h-32 text-white fill-white drop-shadow-[0_0_30px_rgba(255,255,255,0.8)]" />
           </div>
         )}

@@ -1,13 +1,13 @@
-
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { 
   Search, Edit3, Send, MoreVertical, Image as ImageIcon, Smile, 
   ArrowLeft, Check, CheckCheck, Phone, Video, Mic, Plus, 
   Paperclip, Loader2, Lock, ShieldCheck, Users, Camera, 
-  MicOff, VideoOff, PhoneOff, UserMinus, UserPlus, Heart
+  MicOff, VideoOff, PhoneOff, UserMinus, UserPlus, Heart,
+  Reply, Forward, Trash2, X, Volume2, VolumeX, Maximize2
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -35,9 +35,11 @@ export default function MessagesPage() {
   const [isTyping, setIsTyping] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [callType, setCallType] = useState<'voice' | 'video' | null>(null);
+  const [callStatus, setCallStatus] = useState<'connecting' | 'ringing' | 'active'>('connecting');
   const [isMuted, setIsMuted] = useState(false);
   const [isCameraOff, setIsCameraOff] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
+  const [replyTo, setReplyTo] = useState<any>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -55,6 +57,7 @@ export default function MessagesPage() {
       id: Date.now(),
       sender: 'me',
       text: newMessage,
+      replyTo: replyTo ? { text: replyTo.text, sender: replyTo.sender } : null,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
       status: 'sent',
       reactions: []
@@ -62,8 +65,12 @@ export default function MessagesPage() {
 
     setMessages([...messages, msg]);
     setNewMessage('');
+    setReplyTo(null);
 
+    // Optimistic delivery simulation
     setTimeout(() => {
+      setMessages(prev => prev.map(m => m.id === msg.id ? { ...m, status: 'delivered' } : m));
+      
       setIsTyping(true);
       setTimeout(() => {
         setIsTyping(false);
@@ -82,7 +89,7 @@ export default function MessagesPage() {
           return [...updated, response];
         });
       }, 2500);
-    }, 1200);
+    }, 800);
   };
 
   const handleReaction = (msgId: number, emoji: string) => {
@@ -91,10 +98,19 @@ export default function MessagesPage() {
     ));
   };
 
+  const clearChat = () => {
+    setMessages([]);
+    toast({ title: "Stream Purged", description: "All local node data has been cleared." });
+  };
+
   const initiateCall = (type: 'voice' | 'video') => {
     setCallType(type);
+    setCallStatus('connecting');
     setIsMuted(false);
     setIsCameraOff(false);
+    
+    setTimeout(() => setCallStatus('ringing'), 2000);
+    setTimeout(() => setCallStatus('active'), 5000);
   };
 
   const endCall = () => {
@@ -102,13 +118,25 @@ export default function MessagesPage() {
     toast({ title: "Call Terminated", description: "Encrypted stream closed safely." });
   };
 
+  const handleForward = (msg: any) => {
+    toast({ title: "Forwarding Protocol", description: "Select registry node to distribute insight." });
+  };
+
   const handleHoldToRecord = () => {
     setIsRecording(true);
     toast({ title: "Recording Audio Stream", description: "Biometric voice capture active." });
     setTimeout(() => {
       setIsRecording(false);
-      toast({ title: "Audio Sync Sent", description: "Voice data appended to stream." });
-    }, 2000);
+      const audioMsg = {
+        id: Date.now(),
+        sender: 'me',
+        text: '🎤 Voice Insight (0:04)',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
+        status: 'sent',
+        reactions: []
+      };
+      setMessages([...messages, audioMsg]);
+    }, 4000);
   };
 
   const toggleBlock = () => {
@@ -232,11 +260,14 @@ export default function MessagesPage() {
                         <MoreVertical className="w-6 h-6 text-zinc-600" />
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="bg-black border-white/10 rounded-[3rem] p-4 max-w-[200px]">
+                    <DialogContent className="bg-black border-white/10 rounded-[3rem] p-4 max-w-[220px]">
                        <div className="flex flex-col gap-2">
+                          <Button variant="ghost" onClick={clearChat} className="justify-start gap-3 h-12 text-xs font-black uppercase tracking-widest hover:text-primary hover:bg-white/5 rounded-2xl">
+                            <Trash2 className="w-4 h-4" /> Clear Stream
+                          </Button>
                           <Button variant="ghost" onClick={toggleBlock} className="justify-start gap-3 h-12 text-xs font-black uppercase tracking-widest hover:text-red-500 hover:bg-red-500/10 rounded-2xl">
                             {isBlocked ? <UserPlus className="w-4 h-4" /> : <UserMinus className="w-4 h-4" />}
-                            {isBlocked ? "Unblock" : "Block Node"}
+                            {isBlocked ? "Unblock Node" : "Restrict Node"}
                           </Button>
                        </div>
                     </DialogContent>
@@ -246,7 +277,7 @@ export default function MessagesPage() {
 
               <div 
                 ref={scrollRef}
-                className="flex-1 p-8 overflow-y-auto space-y-8 no-scrollbar scroll-smooth"
+                className="flex-1 p-8 overflow-y-auto space-y-8 no-scrollbar scroll-smooth hardware-accelerated"
               >
                 <div className="flex flex-col items-center justify-center gap-4 mb-12 py-8">
                   <div className="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center border border-white/5">
@@ -267,12 +298,32 @@ export default function MessagesPage() {
                     onDoubleClick={() => handleReaction(msg.id, '❤️')}
                   >
                     <div className={cn(
-                      "p-6 rounded-[2.5rem] text-sm leading-relaxed shadow-xl relative group",
+                      "p-6 rounded-[2.5rem] text-sm leading-relaxed shadow-xl relative group transition-all",
                       msg.sender === 'me' 
                         ? "bg-primary text-black rounded-tr-none font-bold" 
                         : "bg-white/5 text-white rounded-tl-none border border-white/5"
                     )}>
+                      {msg.replyTo && (
+                        <div className="mb-3 p-3 bg-black/10 rounded-xl border-l-4 border-primary/50 text-[10px] italic">
+                          <p className="opacity-60 uppercase font-black mb-1">{msg.replyTo.sender === 'me' ? 'You' : selectedChat.name}</p>
+                          <p className="line-clamp-1">{msg.replyTo.text}</p>
+                        </div>
+                      )}
                       <p>{msg.text}</p>
+                      
+                      {/* Action Overlays */}
+                      <div className={cn(
+                        "absolute top-0 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity",
+                        msg.sender === 'me' ? "-left-24" : "-right-24"
+                      )}>
+                        <Button variant="ghost" size="icon" onClick={() => setReplyTo(msg)} className="w-8 h-8 rounded-full bg-white/5 hover:bg-primary/20">
+                          <Reply className="w-4 h-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleForward(msg)} className="w-8 h-8 rounded-full bg-white/5 hover:bg-primary/20">
+                          <Forward className="w-4 h-4" />
+                        </Button>
+                      </div>
+
                       {msg.reactions.length > 0 && (
                         <div className="absolute -bottom-3 right-4 flex gap-1 bg-zinc-900 border border-white/10 rounded-full px-2 py-0.5 text-[10px]">
                           {msg.reactions.map((r, i) => <span key={i}>{r}</span>)}
@@ -287,7 +338,9 @@ export default function MessagesPage() {
                             <CheckCheck className="w-3 h-3 text-primary" />
                             <span className="text-[8px] font-black uppercase text-primary">Seen</span>
                           </div>
-                        ) : <Check className="w-3 h-3 text-zinc-600" />
+                        ) : msg.status === 'delivered' ? (
+                          <CheckCheck className="w-3 h-3 text-zinc-600" />
+                        ) : <Check className="w-3 h-3 text-zinc-600 opacity-50" />
                       )}
                     </div>
                   </div>
@@ -304,7 +357,23 @@ export default function MessagesPage() {
                 )}
               </div>
 
+              {/* Input Area */}
               <footer className="p-8 bg-black/80 backdrop-blur-xl border-t border-white/5">
+                {replyTo && (
+                  <div className="mb-4 p-4 bg-white/5 rounded-2xl flex items-center justify-between border border-primary/20 animate-in slide-in-from-bottom-2">
+                    <div className="flex items-center gap-3">
+                      <Reply className="w-4 h-4 text-primary" />
+                      <div>
+                        <p className="text-[10px] font-black uppercase text-primary">Replying to {replyTo.sender === 'me' ? 'Yourself' : selectedChat.name}</p>
+                        <p className="text-xs text-zinc-400 line-clamp-1">{replyTo.text}</p>
+                      </div>
+                    </div>
+                    <Button variant="ghost" size="icon" onClick={() => setReplyTo(null)} className="h-8 w-8 rounded-full">
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
+
                 <div className="flex items-center gap-4 mb-4 overflow-x-auto no-scrollbar py-2">
                   <Button variant="ghost" size="icon" className="w-12 h-12 shrink-0 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all">
                     <ImageIcon className="w-6 h-6 text-zinc-500" />
@@ -354,7 +423,7 @@ export default function MessagesPage() {
                 <div className="absolute inset-0 z-50 bg-black/95 backdrop-blur-2xl animate-in zoom-in duration-500 flex flex-col items-center justify-between py-24">
                   <div className="text-center space-y-8">
                     <div className="relative inline-block">
-                      <div className="absolute inset-0 bg-primary/20 rounded-[3rem] blur-3xl animate-pulse" />
+                      <div className={cn("absolute inset-0 bg-primary/20 rounded-[3rem] blur-3xl", callStatus !== 'active' && "calling-pulse")} />
                       <Avatar className="w-48 h-48 ring-[8px] ring-white/5 ring-offset-[12px] ring-offset-black">
                         <AvatarImage src={`https://picsum.photos/seed/chat${selectedChat.id}/400/400`} />
                       </Avatar>
@@ -362,16 +431,18 @@ export default function MessagesPage() {
                     <div className="space-y-4">
                       <h2 className="text-4xl font-black uppercase tracking-tighter">{selectedChat.name}</h2>
                       <div className="flex items-center justify-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <p className="text-xs font-black uppercase tracking-[0.5em] text-zinc-500">
-                          {callType === 'voice' ? 'Secure Voice Channel' : 'HD Video Protocol Active'}
+                        <span className={cn("w-2.5 h-2.5 rounded-full animate-pulse", callStatus === 'active' ? "bg-emerald-500" : "bg-primary")} />
+                        <p className="text-xs font-black uppercase tracking-[0.5em] text-zinc-400">
+                          {callStatus === 'connecting' ? 'Initializing Stream...' : 
+                           callStatus === 'ringing' ? 'Ringing Remote Node...' : 
+                           callType === 'voice' ? 'Secure Voice Active' : 'HD Video Synchronized'}
                         </p>
                       </div>
                     </div>
                   </div>
 
-                  {callType === 'video' && (
-                    <div className="w-full max-w-sm aspect-video bg-zinc-900 rounded-[2.5rem] border border-white/10 overflow-hidden relative shadow-2xl">
+                  {callType === 'video' && callStatus === 'active' && (
+                    <div className="w-full max-w-sm aspect-video bg-zinc-900 rounded-[2.5rem] border border-white/10 overflow-hidden relative shadow-2xl animate-in fade-in duration-700">
                        <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 text-[10px] font-black uppercase tracking-widest text-primary">Self Node</div>
                        <video className="w-full h-full object-cover grayscale opacity-50" />
                     </div>
