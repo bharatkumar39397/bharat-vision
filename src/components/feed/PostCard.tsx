@@ -3,11 +3,12 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { 
   Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, 
   Star, Play, Pause, Volume2, VolumeX, Share2, ShieldCheck, 
   ShieldOff, Flag, PinIcon, Zap, TrendingUp, Loader2, BarChart3, 
-  ArrowUpRight, AlertCircle
+  ArrowUpRight, AlertCircle, Download, Copy, Link as LinkIcon, Facebook
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -51,6 +52,12 @@ const INSIGHTS_DATA = [
   { time: '20s', retention: 82, velocity: 45 },
   { time: '25s', retention: 75, velocity: 60 },
   { time: '30s', retention: 68, velocity: 55 },
+];
+
+const FREQUENT_CONTACTS = [
+  { name: 'Bharat Kumar Sah', handle: 'bharat_ceo', avatar: 'https://picsum.photos/seed/founder/100/100' },
+  { name: 'Ananya Iyer', handle: 'ananya_i', avatar: 'https://picsum.photos/seed/sug2/100/100' },
+  { name: 'Node Operator 04', handle: 'node_04', avatar: 'https://picsum.photos/seed/node/100/100' },
 ];
 
 export function PostCard({ 
@@ -98,9 +105,17 @@ export function PostCard({
     toast({ title: isSaved ? "Node Unsaved" : "Node Archived", description: "Priority signal updated in algorithm." });
   };
 
-  const handleShare = () => {
-    setShareCount(prev => prev + 1);
-    toast({ title: "Insight Forwarded", description: "Viral velocity increased by 5x." });
+  const handleDownload = () => {
+    toast({ title: "Media Synchronization Initialized", description: "Saving high-fidelity vision to gallery..." });
+    // Simulate download
+    setTimeout(() => {
+      toast({ title: "Gallery Updated", description: "Vision saved in HD quality." });
+    }, 2000);
+  };
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(`https://vision.bharat/p/${id}`);
+    toast({ title: "Link Encrypted", description: "Registry URL copied to clipboard." });
   };
 
   const handleDoubleTap = () => {
@@ -121,15 +136,15 @@ export function PostCard({
     }
   };
 
-  const viralScore = Math.floor(((likeCount * 1) + (comments.length * 2) + (shareCount * 5) + (saveCount * 5)) * (isSparkBoosted ? 1.2 : 1));
+  const viralScore = Math.floor(((likeCount * 1) + (comments.length * 2) + (shareCount * 10) + (saveCount * 15)) * (isSparkBoosted ? 1.2 : 1));
 
   return (
     <article className="glass-card rounded-[3rem] overflow-hidden mb-16 animate-fade-in group/card w-full max-w-2xl mx-auto smooth-transition bg-black border-white/5 shadow-2xl hardware-accelerated">
       <div className="flex items-center justify-between p-6">
-        <div className="flex items-center gap-4">
+        <Link href="/profile/me" className="flex items-center gap-4 group">
           <div className="relative">
             <Avatar className={cn(
-              "w-14 h-14 transition-transform duration-500 group-hover/card:scale-110", 
+              "w-14 h-14 transition-transform duration-500 group-hover:scale-110", 
               isFounder ? "ring-2 ring-amber-500" : isBusiness ? "ring-2 ring-zinc-400" : "ring-1 ring-white/10"
             )}>
               <AvatarImage src={userAvatar} alt={username} />
@@ -145,7 +160,7 @@ export function PostCard({
             </div>
             <p className="text-[10px] text-zinc-500 uppercase tracking-[0.3em] font-black">{timestamp}</p>
           </div>
-        </div>
+        </Link>
         
         <div className="flex items-center gap-2">
           <Dialog>
@@ -306,9 +321,11 @@ export function PostCard({
                   {comments.map((comment) => (
                     <div key={comment.id} className="animate-in fade-in slide-in-from-bottom-2">
                       <div className="flex gap-5">
-                        <Avatar className="w-10 h-10 ring-1 ring-white/10 shrink-0">
-                          <AvatarImage src={comment.avatar} />
-                        </Avatar>
+                        <Link href="/profile/me">
+                          <Avatar className="w-10 h-10 ring-1 ring-white/10 shrink-0">
+                            <AvatarImage src={comment.avatar} />
+                          </Avatar>
+                        </Link>
                         <div className="flex-1 space-y-2">
                           <div className="flex items-center gap-3">
                             <p className="text-xs font-black uppercase text-white">{comment.user}</p>
@@ -322,9 +339,55 @@ export function PostCard({
                 </div>
               </DialogContent>
             </Dialog>
-            <button onClick={handleShare} className="text-white hover:text-primary transition-all transform hover:scale-110">
-              <Share2 className="w-9 h-9" />
-            </button>
+            
+            <Dialog>
+              <DialogTrigger asChild>
+                <button className="text-white hover:text-primary transition-all transform hover:scale-110" onClick={() => setShareCount(prev => prev + 1)}>
+                  <Share2 className="w-9 h-9" />
+                </button>
+              </DialogTrigger>
+              <DialogContent className="bg-black border-white/10 rounded-[3rem] max-w-md p-0 overflow-hidden shadow-[0_0_100px_rgba(0,0,0,1)]">
+                <div className="p-8 space-y-10">
+                  <div className="space-y-4">
+                    <h3 className="text-xl font-black uppercase tracking-tighter">Universal Share Registry</h3>
+                    <div className="flex gap-6 overflow-x-auto pb-4 no-scrollbar">
+                      {FREQUENT_CONTACTS.map((contact, i) => (
+                        <div key={i} className="flex flex-col items-center gap-3 shrink-0 cursor-pointer group btn-haptic">
+                          <Avatar className="w-16 h-16 ring-1 ring-white/10 group-hover:ring-primary transition-all">
+                            <AvatarImage src={contact.avatar} />
+                          </Avatar>
+                          <span className="text-[9px] font-black uppercase text-zinc-500 group-hover:text-primary">{contact.handle}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button onClick={handleCopyLink} variant="ghost" className="h-16 rounded-2xl bg-white/5 border border-white/5 uppercase font-black text-[10px] tracking-widest gap-3 hover:bg-white/10">
+                      <LinkIcon className="w-5 h-5 text-primary" /> Copy Registry
+                    </Button>
+                    <Button onClick={handleDownload} variant="ghost" className="h-16 rounded-2xl bg-white/5 border border-white/5 uppercase font-black text-[10px] tracking-widest gap-3 hover:bg-white/10">
+                      <Download className="w-5 h-5 text-emerald-500" /> Download HD
+                    </Button>
+                  </div>
+
+                  <div className="flex justify-between items-center gap-4">
+                    <Button variant="ghost" size="icon" className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5 hover:text-[#25D366] hover:bg-[#25D366]/10">
+                      <Zap className="w-7 h-7" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5 hover:text-[#1877F2] hover:bg-[#1877F2]/10">
+                      <Facebook className="w-7 h-7" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5">
+                      <Send className="w-7 h-7" />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5" onClick={handleSave}>
+                      <Bookmark className={cn("w-7 h-7", isSaved && "fill-accent text-accent")} />
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
           <button onClick={handleSave} className="btn-haptic">
             <Bookmark className={cn("w-9 h-9 transition-all", isSaved ? "fill-accent text-accent scale-110" : "text-white")} />

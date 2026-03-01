@@ -11,7 +11,8 @@ import {
   FileText, Download, Database, Cloud, FolderLock, Fingerprint, Unlock,
   ShoppingBag, Tag, CreditCard, Box, EyeClosed, Accessibility, ScanFace, 
   History, Laptop, Smartphone as MobileIcon, MapPin, KeyRound, AlertCircle,
-  Share2, MessageSquare, Headphones, Languages, UserCheck, ShieldQuestion
+  Share2, MessageSquare, Headphones, Languages, UserCheck, ShieldQuestion,
+  MessageCircle
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip, CartesianGrid } from 'recharts';
+import Link from 'next/link';
 
 const LOGIN_HISTORY = [
   { id: 'l1', device: 'Vision Pro Max (Current)', location: 'New Delhi, IN', time: 'Active Now', icon: Laptop, isCurrent: true },
@@ -111,131 +113,137 @@ export default function ProfilePage() {
                   {stealthVision ? "Stealth Protocol Active" : "Vision Shield Active"}
                 </span>
              </div>
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 btn-haptic">
-                  <Menu className="w-6 h-6" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="bg-black border-l border-white/10 w-full md:max-w-md p-0 overflow-hidden hardware-accelerated">
-                <SheetHeader className="p-8 border-b border-white/5 bg-secondary/20">
-                  <SheetTitle className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
-                    <Settings className="w-5 h-5 text-primary" /> Advanced Registry
-                  </SheetTitle>
-                </SheetHeader>
-                
-                <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-10 pb-24">
-                  {/* Part 18: Stealth & Firewall */}
-                  <section className="space-y-6">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4" /> Sovereign Firewall
-                    </h4>
-                    <div className="space-y-4 bg-white/5 p-6 rounded-[2.5rem] border border-white/10">
-                       <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                             <p className="text-xs font-black uppercase tracking-tight text-primary">Stealth Vision</p>
-                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Anonymous views & offline status</p>
-                          </div>
-                          <Switch checked={stealthVision} onCheckedChange={setStealthVision} />
-                       </div>
-                       <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                             <p className="text-xs font-black uppercase tracking-tight">Hide Online Status</p>
-                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Cloak your active presence</p>
-                          </div>
-                          <Switch checked={hideOnlineStatus} onCheckedChange={setHideOnlineStatus} />
-                       </div>
-                       <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                             <p className="text-xs font-black uppercase tracking-tight">Disable Read Receipts</p>
-                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Suppress acknowledge signal</p>
-                          </div>
-                          <Switch checked={disableReadReceipts} onCheckedChange={setDisableReadReceipts} />
-                       </div>
-                       <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                             <p className="text-xs font-black uppercase tracking-tight">Block Screenshots</p>
-                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Protocol-level capture denial</p>
-                          </div>
-                          <Switch checked={blockScreenshots} onCheckedChange={setBlockScreenshots} />
-                       </div>
-                    </div>
-                  </section>
-
-                  {/* Part 18: Content Preferences */}
-                  <section className="space-y-6">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Ultimate Settings Vault</h4>
-                    <div className="space-y-3">
-                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
-                          <div className="flex items-center gap-4">
-                             <Eye className="w-4 h-4 text-zinc-500" /> Content Preferences
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-zinc-800" />
-                       </Button>
-                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
-                          <div className="flex items-center gap-4">
-                             <Share2 className="w-4 h-4 text-zinc-500" /> Sharing & Remixing
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-zinc-800" />
-                       </Button>
-                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
-                          <div className="flex items-center gap-4">
-                             <UserCheck className="w-4 h-4 text-zinc-500" /> Supervision
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-zinc-800" />
-                       </Button>
-                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
-                          <div className="flex items-center gap-4">
-                             <Accessibility className="w-4 h-4 text-zinc-500" /> Accessibility
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-zinc-800" />
-                       </Button>
-                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
-                          <div className="flex items-center gap-4">
-                             <Languages className="w-4 h-4 text-zinc-500" /> Language Registry
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-zinc-800" />
-                       </Button>
-                    </div>
-                  </section>
-
-                  <section className="space-y-6">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
-                      <History className="w-4 h-4" /> Login History
-                    </h4>
-                    <div className="space-y-3">
-                      {LOGIN_HISTORY.map(login => (
-                        <div key={login.id} className="p-5 bg-white/5 rounded-[2rem] border border-white/5 flex items-center justify-between">
-                          <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center">
-                              <login.icon className={cn("w-5 h-5", login.isCurrent ? "text-primary" : "text-zinc-600")} />
+             <div className="flex items-center gap-3">
+               <Link href="/messages">
+                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-primary/20 hover:text-primary border border-white/5">
+                    <MessageCircle className="w-6 h-6" />
+                  </Button>
+               </Link>
+               <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 btn-haptic">
+                    <Menu className="w-6 h-6" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="bg-black border-l border-white/10 w-full md:max-w-md p-0 overflow-hidden hardware-accelerated">
+                  <SheetHeader className="p-8 border-b border-white/5 bg-secondary/20">
+                    <SheetTitle className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
+                      <Settings className="w-5 h-5 text-primary" /> Advanced Registry
+                    </SheetTitle>
+                  </SheetHeader>
+                  
+                  <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-10 pb-24">
+                    {/* Part 18: Stealth & Firewall */}
+                    <section className="space-y-6">
+                      <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4" /> Sovereign Firewall
+                      </h4>
+                      <div className="space-y-4 bg-white/5 p-6 rounded-[2.5rem] border border-white/10">
+                        <div className="flex items-center justify-between">
+                            <div className="space-y-1">
+                              <p className="text-xs font-black uppercase tracking-tight text-primary">Stealth Vision</p>
+                              <p className="text-[9px] text-zinc-500 uppercase font-bold">Anonymous views & offline status</p>
                             </div>
-                            <div>
-                              <p className="text-xs font-black uppercase tracking-tight">{login.device}</p>
-                              <p className="text-[9px] text-zinc-500 font-bold uppercase">{login.location} • {login.time}</p>
-                            </div>
-                          </div>
-                          {login.isCurrent ? (
-                             <Badge className="bg-primary/20 text-primary border-none text-[8px] font-black uppercase px-3">Primary</Badge>
-                          ) : (
-                            <Button variant="ghost" size="icon" className="w-8 h-8 text-zinc-700 hover:text-red-500"><X className="w-4 h-4" /></Button>
-                          )}
+                            <Switch checked={stealthVision} onCheckedChange={setStealthVision} />
                         </div>
-                      ))}
-                      <Button onClick={handleRemoteLogout} variant="outline" className="w-full h-14 rounded-2xl border-primary/20 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10">
-                        Remote Purge All Nodes
-                      </Button>
-                    </div>
-                  </section>
+                        <div className="flex items-center justify-between">
+                            <div className="space-y-1">
+                              <p className="text-xs font-black uppercase tracking-tight">Hide Online Status</p>
+                              <p className="text-[9px] text-zinc-500 uppercase font-bold">Cloak your active presence</p>
+                            </div>
+                            <Switch checked={hideOnlineStatus} onCheckedChange={setHideOnlineStatus} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <div className="space-y-1">
+                              <p className="text-xs font-black uppercase tracking-tight">Disable Read Receipts</p>
+                              <p className="text-[9px] text-zinc-500 uppercase font-bold">Suppress acknowledge signal</p>
+                            </div>
+                            <Switch checked={disableReadReceipts} onCheckedChange={setDisableReadReceipts} />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <div className="space-y-1">
+                              <p className="text-xs font-black uppercase tracking-tight">Block Screenshots</p>
+                              <p className="text-[9px] text-zinc-500 uppercase font-bold">Protocol-level capture denial</p>
+                            </div>
+                            <Switch checked={blockScreenshots} onCheckedChange={setBlockScreenshots} />
+                        </div>
+                      </div>
+                    </section>
 
-                  <section className="space-y-4 pt-4">
-                    <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 text-xs font-black uppercase tracking-widest text-red-500 hover:bg-red-500/10">
-                       Terminate Protocol <LogOut className="w-4 h-4" />
-                    </Button>
-                  </section>
-                </div>
-              </SheetContent>
-            </Sheet>
+                    <section className="space-y-6">
+                      <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Ultimate Settings Vault</h4>
+                      <div className="space-y-3">
+                        <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                            <div className="flex items-center gap-4">
+                              <Eye className="w-4 h-4 text-zinc-500" /> Content Preferences
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-zinc-800" />
+                        </Button>
+                        <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                            <div className="flex items-center gap-4">
+                              <Share2 className="w-4 h-4 text-zinc-500" /> Sharing & Remixing
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-zinc-800" />
+                        </Button>
+                        <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                            <div className="flex items-center gap-4">
+                              <UserCheck className="w-4 h-4 text-zinc-500" /> Supervision
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-zinc-800" />
+                        </Button>
+                        <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                            <div className="flex items-center gap-4">
+                              <Accessibility className="w-4 h-4 text-zinc-500" /> Accessibility
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-zinc-800" />
+                        </Button>
+                        <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                            <div className="flex items-center gap-4">
+                              <Languages className="w-4 h-4 text-zinc-500" /> Language Registry
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-zinc-800" />
+                        </Button>
+                      </div>
+                    </section>
+
+                    <section className="space-y-6">
+                      <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
+                        <History className="w-4 h-4" /> Login History
+                      </h4>
+                      <div className="space-y-3">
+                        {LOGIN_HISTORY.map(login => (
+                          <div key={login.id} className="p-5 bg-white/5 rounded-[2rem] border border-white/5 flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              <div className="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center">
+                                <login.icon className={cn("w-5 h-5", login.isCurrent ? "text-primary" : "text-zinc-600")} />
+                              </div>
+                              <div>
+                                <p className="text-xs font-black uppercase tracking-tight">{login.device}</p>
+                                <p className="text-[9px] text-zinc-500 font-bold uppercase">{login.location} • {login.time}</p>
+                              </div>
+                            </div>
+                            {login.isCurrent ? (
+                              <Badge className="bg-primary/20 text-primary border-none text-[8px] font-black uppercase px-3">Primary</Badge>
+                            ) : (
+                              <Button variant="ghost" size="icon" className="w-8 h-8 text-zinc-700 hover:text-red-500"><X className="w-4 h-4" /></Button>
+                            )}
+                          </div>
+                        ))}
+                        <Button onClick={handleRemoteLogout} variant="outline" className="w-full h-14 rounded-2xl border-primary/20 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10">
+                          Remote Purge All Nodes
+                        </Button>
+                      </div>
+                    </section>
+
+                    <section className="space-y-4 pt-4">
+                      <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 text-xs font-black uppercase tracking-widest text-red-500 hover:bg-red-500/10">
+                        Terminate Protocol <LogOut className="w-4 h-4" />
+                      </Button>
+                    </section>
+                  </div>
+                </SheetContent>
+              </Sheet>
+             </div>
           </div>
 
           <div className="flex flex-col md:flex-row items-center gap-12">

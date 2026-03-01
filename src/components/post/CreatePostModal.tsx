@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { X, Image as ImageIcon, Sparkles, Loader2, MapPin, Send, Plus, Camera, Zap, Type, Palette, ArrowRight, ArrowLeft, Music, Search, Play, Pause, Layers, Wand2, Accessibility, Calendar, Clock } from 'lucide-react';
+import { X, Image as ImageIcon, Sparkles, Loader2, MapPin, Send, Plus, Camera, Zap, Type, Palette, ArrowRight, ArrowLeft, Music, Search, Play, Pause, Layers, Wand2, Accessibility, Calendar, Clock, ShieldCheck, Info } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -52,6 +53,36 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
     setIsScheduled(false);
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const isVideo = file.type.startsWith('video');
+      
+      // Part 19: 6-Hour Long Video Protocol
+      if (isVideo) {
+        // In a real app we'd check video metadata, here we simulate the duration check
+        const mockDuration = 100; // Simulated duration in seconds
+        if (mockDuration > 21600) { // 6 hours in seconds
+           toast({ 
+             variant: "destructive", 
+             title: "Protocol Violation", 
+             description: "Broadcast length exceeds 6-hour sovereign limit." 
+           });
+           return;
+        }
+      }
+
+      setMediaType(isVideo ? 'video' : 'image');
+      const r = new FileReader(); 
+      r.onload = (ev) => { 
+        setMedia(ev.target?.result as string); 
+        setStep('studio'); 
+        toast({ title: "Assets Synchronized", description: "Smart HD compression active." });
+      }; 
+      r.readAsDataURL(file);
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if(!open) resetModal(); onClose(); }}>
       <DialogContent className="max-w-6xl bg-black border-white/10 p-0 overflow-hidden shadow-2xl rounded-[3rem] h-[90vh]">
@@ -66,18 +97,19 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
         <div className="grid md:grid-cols-2 h-full overflow-hidden">
           <div className="bg-zinc-950 flex flex-col border-r border-white/5 relative h-full">
             {step === 'source' ? (
-              <div className="p-12 h-full flex items-center justify-center">
-                <label className="w-full h-[400px] border-2 border-dashed border-white/10 rounded-[3rem] flex flex-col items-center justify-center gap-6 cursor-pointer hover:bg-white/5 transition-all">
-                  <ImageIcon className="w-16 h-16 text-zinc-700" />
-                  <p className="text-xl font-black uppercase tracking-tighter">Sync Assets</p>
-                  <input type="file" className="hidden" accept="image/*,video/*" onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      setMediaType(file.type.startsWith('video') ? 'video' : 'image');
-                      const r = new FileReader(); r.onload = (ev) => { setMedia(ev.target?.result as string); setStep('studio'); }; r.readAsDataURL(file);
-                    }
-                  }} />
+              <div className="p-12 h-full flex flex-col items-center justify-center space-y-8">
+                <label className="w-full h-[400px] border-2 border-dashed border-white/10 rounded-[3rem] flex flex-col items-center justify-center gap-6 cursor-pointer hover:bg-white/5 transition-all group">
+                  <ImageIcon className="w-16 h-16 text-zinc-700 group-hover:text-primary transition-colors" />
+                  <div className="text-center">
+                    <p className="text-xl font-black uppercase tracking-tighter">Sync Assets</p>
+                    <p className="text-[10px] text-zinc-500 font-bold uppercase mt-2">Up to 6-Hour Vision Support</p>
+                  </div>
+                  <input type="file" className="hidden" accept="image/*,video/*" onChange={handleFileChange} />
                 </label>
+                <div className="flex items-center gap-3 bg-white/5 px-6 py-3 rounded-2xl border border-white/5">
+                   <ShieldCheck className="w-4 h-4 text-primary" />
+                   <span className="text-[9px] font-black uppercase tracking-widest text-zinc-400">Smart HD Compression Enabled</span>
+                </div>
               </div>
             ) : media && (
               <div className="p-8 h-full">
@@ -95,7 +127,7 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                 <section className="space-y-6">
                   <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500">Filter Matrix</h4>
                   <div className="grid grid-cols-4 gap-2">
-                    {['vivid', 'noir', 'golden', 'cyber'].map(f => (
+                    {['vivid', 'noir', 'golden', 'cyber', 'vintage', 'mono', 'teal', 'heat'].map(f => (
                       <button key={f} onClick={() => setFilter(`filter-${f}`)} className={cn("p-2 rounded-2xl border aspect-square flex flex-col items-center justify-center gap-1", filter === `filter-${f}` ? "bg-primary border-primary text-black" : "bg-white/5 border-white/5")}>
                         <div className={cn("flex-1 w-full bg-zinc-800 rounded-lg", `filter-${f}`)} />
                         <span className="text-[7px] font-black uppercase truncate w-full">{f}</span>

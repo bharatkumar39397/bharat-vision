@@ -9,7 +9,7 @@ import {
   Paperclip, Loader2, ShieldCheck, Users, Camera, 
   MicOff, VideoOff, PhoneOff, UserMinus, UserPlus, Trash2, X,
   Reply, Forward, Monitor, History, UserPlus2, Volume2, Share2,
-  Sparkles, FileText, Download, Trash, Shield, Eye, EyeOff
+  Sparkles, FileText, Download, Trash, Shield, Eye, EyeOff, MessageCircle
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 const CHATS = [
   { id: '1', name: 'Elite Council', lastMsg: 'Protocol verification successful.', time: '2m', active: true, unread: 2, isGroup: true },
@@ -244,9 +245,11 @@ export default function MessagesPage() {
                   <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSelectedChat(null)}>
                     <ArrowLeft className="w-6 h-6" />
                   </Button>
-                  <Avatar className="w-12 h-12 ring-2 ring-white/5">
-                    <AvatarImage src={`https://picsum.photos/seed/chat${selectedChat.id}/100/100`} />
-                  </Avatar>
+                  <Link href="/profile/me">
+                    <Avatar className="w-12 h-12 ring-2 ring-white/5">
+                      <AvatarImage src={`https://picsum.photos/seed/chat${selectedChat.id}/100/100`} />
+                    </Avatar>
+                  </Link>
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-black uppercase tracking-tight">{selectedChat.name}</p>

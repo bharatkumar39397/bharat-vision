@@ -8,7 +8,7 @@ import { PostCard } from '@/components/feed/PostCard';
 import { CreatePostModal } from '@/components/post/CreatePostModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap, Crown, TrendingUp } from 'lucide-react';
+import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap, Crown, TrendingUp, MessageCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const MOCK_POSTS = [
@@ -98,7 +98,7 @@ export default function Home() {
   const algorithmFeed = useMemo(() => {
     return [...MOCK_POSTS].sort((a, b) => {
       const calculateScore = (post: any) => {
-        const engagementScore = (post.likes * 1) + (post.comments * 2) + ((post.shares || 0) * 5) + ((post.saves || 0) * 5);
+        const engagementScore = (post.likes * 1) + (post.comments * 2) + ((post.shares || 0) * 10) + ((post.saves || 0) * 15);
         const sparkMultiplier = post.isSparkBoosted ? 1.2 : 1.0;
         const interestBonus = userInterests.includes(post.category) ? 1.5 : 1.0;
         return engagementScore * sparkMultiplier * interestBonus;
@@ -123,11 +123,17 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4">
             <div className="hidden lg:flex items-center gap-2 bg-white/5 border border-white/10 px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-widest text-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
               <TrendingUp className="w-4 h-4" />
               Smart Alg Active
             </div>
+            <Link href="/messages">
+              <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 w-12 h-12 rounded-2xl btn-haptic relative">
+                <MessageCircle className="w-7 h-7" />
+                <span className="absolute top-3 right-3 w-2.5 h-2.5 bg-primary rounded-full animate-pulse shadow-[0_0_10px_rgba(102,172,255,0.8)]" />
+              </Button>
+            </Link>
             <Link href="/notifications">
               <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 w-12 h-12 rounded-2xl btn-haptic relative">
                 <Bell className="w-7 h-7" />
@@ -190,7 +196,7 @@ export default function Home() {
             <div className="space-y-8">
               {SUGGESTED_USERS.map(user => (
                 <div key={user.handle} className="flex items-center justify-between group cursor-pointer btn-haptic">
-                  <div className="flex items-center gap-5">
+                  <Link href="/profile/me" className="flex items-center gap-5">
                     <div className="relative">
                       <Avatar className={cn("w-14 h-14 transition-all duration-500 group-hover:scale-110", user.isFounder ? "ring-2 ring-amber-500" : "ring-1 ring-white/10")}>
                         <AvatarImage src={user.avatar} />
@@ -209,7 +215,7 @@ export default function Home() {
                       </div>
                       <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.3em] mt-1">@{user.handle}</p>
                     </div>
-                  </div>
+                  </Link>
                   <Button variant="ghost" size="sm" className="text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10 rounded-xl px-4 h-10 btn-haptic">Sync</Button>
                 </div>
               ))}
