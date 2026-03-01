@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
@@ -393,7 +392,7 @@ export default function ProfilePage() {
                     </div>
                     <div className="glass-card p-8 rounded-[2.5rem] space-y-4">
                        <Zap className="w-8 h-8 text-amber-500" />
-                       <h4 className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Pulse Impact</h4>
+                       <h4 className="text-[10px) font-black uppercase tracking-widest text-zinc-500">Pulse Impact</h4>
                        <p className="text-3xl font-black">Elite</p>
                        <p className="text-[10px] text-amber-500 font-bold uppercase">Top 1% Creator Status</p>
                     </div>
