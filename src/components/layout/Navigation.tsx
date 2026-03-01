@@ -1,18 +1,17 @@
-
 "use client";
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, PlusSquare, Heart, User, LogOut, Hexagon } from 'lucide-react';
+import { Home, Search, PlusSquare, Film, User, LogOut, Hexagon, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const navItems = [
-  { icon: Home, label: 'Feed', href: '/' },
-  { icon: Search, label: 'Explore', href: '/explore' },
-  { icon: PlusSquare, label: 'Create', href: '#', isAction: true },
-  { icon: Heart, label: 'Notifications', href: '/notifications' },
+  { icon: Home, label: 'Home', href: '/' },
+  { icon: Search, label: 'Search', href: '/explore' },
+  { icon: PlusSquare, label: 'Add Post', href: '#', isAction: true },
+  { icon: Film, label: 'Reels', href: '/reels' },
   { icon: User, label: 'Profile', href: '/profile/me' },
 ];
 
@@ -20,66 +19,99 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed left-0 top-0 h-screen w-20 xl:w-64 border-r border-border bg-card flex flex-col p-4 transition-all duration-300 z-50">
-      <div className="flex items-center gap-3 px-2 mb-10">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
-          <Hexagon className="text-background fill-background w-6 h-6" />
+    <>
+      {/* Desktop Sidebar */}
+      <nav className="fixed left-0 top-0 h-screen w-20 xl:w-72 border-r border-white/5 bg-black flex flex-col p-6 transition-all duration-300 z-50 hidden md:flex">
+        <div className="flex items-center gap-3 px-2 mb-12">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20">
+            <Hexagon className="text-black fill-black w-7 h-7" />
+          </div>
+          <span className="hidden xl:block text-2xl font-black tracking-tighter bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
+            VISION
+          </span>
         </div>
-        <span className="hidden xl:block text-xl font-bold tracking-tight bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-          Bharat Vision
-        </span>
-      </div>
 
-      <div className="flex-1 flex flex-col gap-2">
+        <div className="flex-1 flex flex-col gap-3">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname === item.href;
+
+            if (item.isAction) {
+              return (
+                <button
+                  key={item.label}
+                  onClick={onCreatePost}
+                  className="flex items-center gap-4 p-4 rounded-2xl hover:bg-white/5 transition-all group"
+                >
+                  <Icon className="w-7 h-7 group-hover:scale-110 transition-transform text-white" />
+                  <span className="hidden xl:block font-bold text-lg tracking-tight">{item.label}</span>
+                </button>
+              );
+            }
+
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 group",
+                  isActive ? "bg-white/10 text-white" : "text-zinc-500 hover:text-white hover:bg-white/5"
+                )}
+              >
+                <Icon className={cn("w-7 h-7 group-hover:scale-110 transition-transform", isActive && "text-white")} />
+                <span className="hidden xl:block font-bold text-lg tracking-tight">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="mt-auto flex flex-col gap-6 pt-6 border-t border-white/5">
+          <Link href="/profile/me" className="flex items-center gap-4 p-3 rounded-2xl hover:bg-white/5 transition-all group">
+            <div className="relative">
+              <Avatar className="w-12 h-12 ring-2 ring-amber-500/20">
+                <AvatarImage src="https://picsum.photos/seed/founder/200/200" />
+                <AvatarFallback>BK</AvatarFallback>
+              </Avatar>
+              <div className="absolute -top-1 -right-1 bg-amber-500 rounded-full p-1 shadow-lg founder-glow">
+                <Star className="w-3 h-3 text-black fill-black" />
+              </div>
+            </div>
+            <div className="hidden xl:block overflow-hidden">
+              <div className="flex items-center gap-1">
+                <p className="text-sm font-black truncate text-white uppercase tracking-tighter">Bharat Kumar Sah</p>
+                <Star className="w-3 h-3 text-amber-500 fill-amber-500 founder-glow" />
+              </div>
+              <p className="text-[10px] text-amber-500 font-bold uppercase tracking-widest">Golden Founder</p>
+            </div>
+          </Link>
+          <Button variant="ghost" className="justify-start gap-4 p-4 h-auto hover:bg-red-500/10 hover:text-red-500 rounded-2xl group transition-all">
+            <LogOut className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
+            <span className="hidden xl:block font-bold tracking-tight">Logout</span>
+          </Button>
+        </div>
+      </nav>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-black border-t border-white/5 flex items-center justify-around md:hidden z-50 px-4">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
-
+          
           if (item.isAction) {
             return (
-              <button
-                key={item.label}
-                onClick={onCreatePost}
-                className="flex items-center gap-4 p-3 rounded-xl hover:bg-secondary transition-colors group"
-              >
-                <Icon className="w-6 h-6 group-hover:scale-110 transition-transform" />
-                <span className="hidden xl:block font-medium">{item.label}</span>
+              <button key={item.label} onClick={onCreatePost} className="p-2">
+                <Icon className="w-7 h-7 text-white" />
               </button>
             );
           }
-
+          
           return (
-            <Link
-              key={item.label}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-4 p-3 rounded-xl transition-all duration-200 group",
-                isActive ? "bg-primary/10 text-primary" : "hover:bg-secondary text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Icon className={cn("w-6 h-6 group-hover:scale-110 transition-transform", isActive && "text-primary")} />
-              <span className="hidden xl:block font-medium">{item.label}</span>
+            <Link key={item.label} href={item.href} className="p-2">
+              <Icon className={cn("w-7 h-7", isActive ? "text-white" : "text-zinc-500")} />
             </Link>
           );
         })}
-      </div>
-
-      <div className="mt-auto flex flex-col gap-4">
-        <Button variant="ghost" className="justify-start gap-4 p-3 h-auto hover:bg-destructive/10 hover:text-destructive group">
-          <LogOut className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
-          <span className="hidden xl:block font-medium">Logout</span>
-        </Button>
-        <Link href="/profile/me" className="flex items-center gap-3 p-2 rounded-xl hover:bg-secondary transition-colors">
-          <Avatar className="w-10 h-10 border-2 border-primary/20">
-            <AvatarImage src="https://picsum.photos/seed/user1/200/200" />
-            <AvatarFallback>BK</AvatarFallback>
-          </Avatar>
-          <div className="hidden xl:block">
-            <p className="text-sm font-semibold truncate">Bharat Kumar Sah</p>
-            <p className="text-xs text-muted-foreground">@bharat_ceo</p>
-          </div>
-        </Link>
-      </div>
-    </nav>
+      </nav>
+    </>
   );
 }

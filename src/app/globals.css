@@ -1,30 +1,29 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 210 11% 10%;
+    --background: 0 0% 0%;
     --foreground: 0 0% 100%;
-    --card: 210 11% 13%;
+    --card: 0 0% 3%;
     --card-foreground: 0 0% 100%;
-    --popover: 210 11% 10%;
+    --popover: 0 0% 2%;
     --popover-foreground: 0 0% 100%;
     --primary: 212 100% 70%;
-    --primary-foreground: 210 11% 10%;
-    --secondary: 210 11% 18%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 8%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 210 11% 22%;
-    --muted-foreground: 210 11% 70%;
-    --accent: 189 100% 76%;
-    --accent-foreground: 210 11% 10%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 60%;
+    --accent: 45 100% 50%;
+    --accent-foreground: 0 0% 0%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 210 11% 20%;
-    --input: 210 11% 20%;
+    --border: 0 0% 10%;
+    --input: 0 0% 10%;
     --ring: 212 100% 70%;
-    --radius: 0.75rem;
+    --radius: 1rem;
   }
 }
 
@@ -33,24 +32,32 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply bg-background text-foreground font-body antialiased selection:bg-primary/30;
   }
 }
 
 .glass-card {
-  @apply bg-card/60 backdrop-blur-md border border-white/10;
+  @apply bg-card/40 backdrop-blur-xl border border-white/5 shadow-[0_8px_32px_0_rgba(0,0,0,0.8)];
 }
 
 .btn-primary-gradient {
-  @apply bg-gradient-to-r from-[#66ACFF] to-[#84EDFF] text-background font-semibold hover:opacity-90 transition-opacity;
+  @apply bg-gradient-to-r from-[#66ACFF] to-[#84EDFF] text-black font-bold hover:opacity-90 transition-all active:scale-95;
+}
+
+.founder-glow {
+  @apply drop-shadow-[0_0_8px_rgba(255,215,0,0.6)];
+}
+
+.verification-tick {
+  @apply text-[#0095F6] fill-[#0095F6] w-4 h-4;
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 4px;
 }
 ::-webkit-scrollbar-track {
-  @apply bg-background;
+  @apply bg-black;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-muted rounded-full;
+  @apply bg-zinc-800 rounded-full hover:bg-zinc-700;
 }
