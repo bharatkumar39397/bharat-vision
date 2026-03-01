@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { X, Image as ImageIcon, Sparkles, Loader2, MapPin, Send, Plus, Camera, RefreshCcw, Zap, AlertTriangle, Type, Palette, Scissors, Check, ArrowRight, ArrowLeft } from 'lucide-react';
+import { X, Image as ImageIcon, Sparkles, Loader2, MapPin, Send, Plus, Camera, RefreshCcw, Zap, AlertTriangle, Type, Palette, Scissors, Check, ArrowRight, ArrowLeft, Music, Search, Play, Pause } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,7 +13,26 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-type ModalStep = 'source' | 'studio' | 'details';
+type ModalStep = 'source' | 'studio' | 'music' | 'details';
+
+const CINEMATIC_FILTERS = [
+  { name: 'Native', class: '' },
+  { name: 'Vivid', class: 'filter-vivid' },
+  { name: 'Noir', class: 'filter-noir' },
+  { name: 'Golden', class: 'filter-golden' },
+  { name: 'Cyber', class: 'filter-cyber' },
+  { name: 'Vintage', class: 'filter-vintage' },
+  { name: 'Mono', class: 'filter-mono' },
+  { name: 'Teal', class: 'filter-teal' },
+  { name: 'Heat', class: 'filter-heat' }
+];
+
+const MOCK_TRACKS = [
+  { id: '1', title: 'Elite Protocol', artist: 'Visionary Beats', duration: '0:30' },
+  { id: '2', title: 'Future Node', artist: 'Synth Wave', duration: '0:45' },
+  { id: '3', title: 'Golden Founder', artist: 'Orchestral Pro', duration: '1:00' },
+  { id: '4', title: 'Pulse Check', artist: 'Haptic Audio', duration: '0:15' },
+];
 
 export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [step, setStep] = useState<ModalStep>('source');
@@ -28,6 +47,8 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
   const [aiSuggestions, setAiSuggestions] = useState<any>(null);
   const [sourceMode, setSourceMode] = useState<'upload' | 'camera'>('upload');
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [selectedTrack, setSelectedTrack] = useState<any>(null);
+  const [musicSearch, setMusicSearch] = useState('');
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
@@ -113,6 +134,7 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
     setAiSuggestions(null);
     setFilter('');
     setOverlayText('');
+    setSelectedTrack(null);
   };
 
   return (
@@ -125,12 +147,13 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
             </div>
             <div>
               <DialogTitle className="text-xl font-black tracking-tighter uppercase">
-                {step === 'source' ? 'Source Capture' : step === 'studio' ? 'Pro Studio' : 'Broadcast Details'}
+                {step === 'source' ? 'Source Capture' : step === 'studio' ? 'Pro Studio 2.0' : step === 'music' ? 'Audio Synchronization' : 'Broadcast Details'}
               </DialogTitle>
               <div className="flex gap-2 mt-1">
-                <div className={cn("h-1 w-8 rounded-full transition-all", step === 'source' ? "bg-primary" : "bg-white/10")} />
-                <div className={cn("h-1 w-8 rounded-full transition-all", step === 'studio' ? "bg-primary" : "bg-white/10")} />
-                <div className={cn("h-1 w-8 rounded-full transition-all", step === 'details' ? "bg-primary" : "bg-white/10")} />
+                <div className={cn("h-1 w-6 rounded-full transition-all", step === 'source' ? "bg-primary" : "bg-white/10")} />
+                <div className={cn("h-1 w-6 rounded-full transition-all", step === 'studio' ? "bg-primary" : "bg-white/10")} />
+                <div className={cn("h-1 w-6 rounded-full transition-all", step === 'music' ? "bg-primary" : "bg-white/10")} />
+                <div className={cn("h-1 w-6 rounded-full transition-all", step === 'details' ? "bg-primary" : "bg-white/10")} />
               </div>
             </div>
           </div>
@@ -211,7 +234,7 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
               </Tabs>
             )}
 
-            {(step === 'studio' || step === 'details') && media && (
+            {(step !== 'source') && media && (
               <div className="p-8 flex-1 flex flex-col overflow-hidden">
                 <div className={cn("studio-preview-container flex-1", filter)}>
                   {mediaType === 'video' ? (
@@ -226,16 +249,12 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                       </p>
                     </div>
                   )}
-                  <div className="absolute top-6 right-6 flex flex-col gap-3">
-                    <Button 
-                      variant="secondary" 
-                      size="icon" 
-                      className="rounded-2xl h-12 w-12 bg-black/60 backdrop-blur-md border border-white/10 hover:bg-primary hover:text-black transition-all"
-                      onClick={() => setStep('source')}
-                    >
-                      <RefreshCcw className="w-5 h-5" />
-                    </Button>
-                  </div>
+                  {selectedTrack && (
+                    <div className="absolute bottom-6 left-6 bg-black/60 backdrop-blur-md px-4 py-2 rounded-xl border border-white/10 flex items-center gap-3">
+                      <Music className="w-4 h-4 text-primary animate-pulse" />
+                      <span className="text-[9px] font-black uppercase tracking-widest text-zinc-300">{selectedTrack.title}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -259,24 +278,20 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
               <div className="space-y-12 animate-in fade-in slide-in-from-right-8">
                 <section className="space-y-6">
                   <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500 flex items-center gap-3">
-                    <Palette className="w-4 h-4 text-primary" /> Visual Profiles
+                    <Palette className="w-4 h-4 text-primary" /> Cinematic Profiles
                   </h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    {[
-                      { name: 'Native', class: '' },
-                      { name: 'Vivid', class: 'filter-vivid' },
-                      { name: 'Noir', class: 'filter-noir' },
-                      { name: 'Golden', class: 'filter-golden' }
-                    ].map((f) => (
+                  <div className="grid grid-cols-3 gap-3">
+                    {CINEMATIC_FILTERS.map((f) => (
                       <button
                         key={f.name}
                         onClick={() => setFilter(f.class)}
                         className={cn(
-                          "p-4 rounded-2xl border transition-all text-left group",
-                          filter === f.class ? "bg-primary border-primary text-black" : "bg-white/5 border-white/10 text-zinc-400 hover:bg-white/10"
+                          "aspect-square rounded-2xl border transition-all flex flex-col items-center justify-center gap-2 group p-2",
+                          filter === f.class ? "bg-primary border-primary text-black" : "bg-white/5 border-white/10 text-zinc-500 hover:bg-white/10"
                         )}
                       >
-                        <p className="text-[10px] font-black uppercase tracking-widest">{f.name}</p>
+                        <div className={cn("w-full flex-1 rounded-lg bg-zinc-800", f.class)} />
+                        <p className="text-[8px] font-black uppercase tracking-widest">{f.name}</p>
                       </button>
                     ))}
                   </div>
@@ -284,7 +299,7 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
 
                 <section className="space-y-6">
                   <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500 flex items-center gap-3">
-                    <Type className="w-4 h-4 text-primary" /> Text Overlays
+                    <Type className="w-4 h-4 text-primary" /> Dynamic Text
                   </h4>
                   <div className="space-y-4">
                     <Input 
@@ -293,31 +308,71 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                       value={overlayText}
                       onChange={(e) => setOverlayText(e.target.value)}
                     />
-                    <div className="flex gap-2">
-                      {['#FFFFFF', '#66ACFF', '#FFD700', '#FF4D4D'].map(color => (
-                        <button key={color} className="w-8 h-8 rounded-full border border-white/10" style={{ backgroundColor: color }} />
-                      ))}
-                    </div>
                   </div>
                 </section>
 
-                <section className="space-y-6">
-                  <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500 flex items-center gap-3">
-                    <Scissors className="w-4 h-4 text-primary" /> Studio Tools
-                  </h4>
-                  <div className="grid grid-cols-3 gap-3">
-                    <Button variant="outline" className="h-12 rounded-xl border-white/5 bg-white/5 text-[9px] font-black uppercase tracking-widest">Crop</Button>
-                    <Button variant="outline" className="h-12 rounded-xl border-white/5 bg-white/5 text-[9px] font-black uppercase tracking-widest">Adjust</Button>
-                    <Button variant="outline" className="h-12 rounded-xl border-white/5 bg-white/5 text-[9px] font-black uppercase tracking-widest">Ratio</Button>
+                <div className="grid grid-cols-2 gap-4 mt-8">
+                  <Button 
+                    variant="outline"
+                    onClick={() => setStep('music')}
+                    className="h-20 rounded-3xl border-white/5 bg-white/5 hover:bg-white/10 flex flex-col gap-2"
+                  >
+                    <Music className="w-5 h-5 text-primary" />
+                    <span className="text-[9px] font-black uppercase tracking-widest">Add Audio</span>
+                  </Button>
+                  <Button 
+                    onClick={() => setStep('details')}
+                    className="btn-primary-gradient h-20 rounded-3xl uppercase font-black tracking-widest text-[10px] gap-2"
+                  >
+                    Details <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {step === 'music' && (
+              <div className="space-y-8 animate-in fade-in slide-in-from-right-8 h-full flex flex-col">
+                <header className="space-y-6">
+                  <div className="relative group">
+                    <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-600 group-focus-within:text-primary transition-colors" />
+                    <Input 
+                      value={musicSearch}
+                      onChange={(e) => setMusicSearch(e.target.value)}
+                      placeholder="Search Music Registry..." 
+                      className="h-16 pl-16 bg-white/5 border-white/5 rounded-2xl text-[11px] font-black uppercase tracking-widest"
+                    />
                   </div>
-                </section>
+                </header>
+
+                <div className="flex-1 overflow-y-auto no-scrollbar space-y-4">
+                  {MOCK_TRACKS.map(track => (
+                    <div 
+                      key={track.id} 
+                      onClick={() => setSelectedTrack(track)}
+                      className={cn(
+                        "p-6 rounded-3xl flex items-center justify-between cursor-pointer transition-all border",
+                        selectedTrack?.id === track.id ? "bg-primary/10 border-primary" : "bg-white/5 border-white/5 hover:bg-white/10"
+                      )}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-zinc-900 flex items-center justify-center">
+                          {selectedTrack?.id === track.id ? <Pause className="w-5 h-5 text-primary fill-primary" /> : <Play className="w-5 h-5 text-zinc-600" />}
+                        </div>
+                        <div>
+                          <p className="text-sm font-black uppercase tracking-tight">{track.title}</p>
+                          <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-widest">{track.artist}</p>
+                        </div>
+                      </div>
+                      <span className="text-[9px] font-black text-zinc-600">{track.duration}</span>
+                    </div>
+                  ))}
+                </div>
 
                 <Button 
-                  onClick={() => setStep('details')}
-                  className="w-full btn-primary-gradient h-20 rounded-[2rem] shadow-2xl shadow-primary/20 uppercase font-black tracking-[0.4em] text-xs gap-4 group mt-12"
+                  onClick={() => setStep('studio')}
+                  className="w-full btn-primary-gradient h-20 rounded-3xl uppercase font-black tracking-widest text-[11px] mt-auto"
                 >
-                  Confirm Edits
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform" />
+                  Synchronize Audio
                 </Button>
               </div>
             )}
@@ -365,17 +420,6 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                       <div className="flex flex-wrap gap-2">
                         {aiSuggestions.hashtags.map((h: string) => (
                           <Badge key={h} className="text-[9px] bg-primary/10 text-primary border-none font-black px-3 py-1.5 rounded-lg">{h}</Badge>
-                        ))}
-                      </div>
-                      <div className="space-y-2 max-h-[120px] overflow-y-auto no-scrollbar">
-                        {aiSuggestions.suggestedCaptions.map((s: string, idx: number) => (
-                          <button 
-                            key={idx}
-                            onClick={() => setCaption(s)}
-                            className="w-full text-left p-4 text-[10px] rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 transition-all font-medium leading-relaxed"
-                          >
-                            {s}
-                          </button>
                         ))}
                       </div>
                     </div>

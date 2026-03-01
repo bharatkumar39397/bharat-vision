@@ -1,9 +1,8 @@
-
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
 import { useState } from 'react';
-import { Settings, Grid, Bookmark, User, Star, CheckCircle2, Hexagon, LogOut, Camera, Edit3, X, Save, Loader2, List, UserPlus, UserMinus } from 'lucide-react';
+import { Settings, Grid, Bookmark, User, Star, CheckCircle2, Hexagon, LogOut, Camera, Edit3, X, Save, Loader2, List, UserPlus, UserMinus, BarChart3, TrendingUp, Users, Zap } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -12,12 +11,23 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
+
+const INSIGHTS_DATA = [
+  { name: 'Mon', reach: 4200, engage: 2400 },
+  { name: 'Tue', reach: 3800, engage: 1398 },
+  { name: 'Wed', reach: 2000, engage: 9800 },
+  { name: 'Thu', reach: 2780, engage: 3908 },
+  { name: 'Fri', reach: 1890, engage: 4800 },
+  { name: 'Sat', reach: 2390, engage: 3800 },
+  { name: 'Sun', reach: 3490, engage: 4300 },
+];
 
 export default function ProfilePage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isFollowing, setIsFollowing] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'insights'>('grid');
   const { toast } = useToast();
 
   const [profile, setProfile] = useState({
@@ -151,41 +161,23 @@ export default function ProfilePage() {
                 <p className="text-sm text-zinc-400 font-medium leading-relaxed max-w-xl mx-auto md:mx-0">
                   {profile.bio}
                 </p>
-                <div className="flex justify-center md:justify-start gap-4 pt-4">
-                  <Button 
-                    variant={isFollowing ? "outline" : "default"} 
-                    onClick={toggleFollow}
-                    className={cn(
-                      "h-14 rounded-2xl px-12 uppercase font-black tracking-widest text-[10px] gap-3 btn-haptic",
-                      isFollowing ? "border-white/10 bg-white/5 hover:bg-red-500/20 hover:border-red-500/50 hover:text-red-500" : "btn-primary-gradient"
-                    )}
-                  >
-                    {isFollowing ? <UserMinus className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
-                    {isFollowing ? "Desync" : "Sync Protocol"}
-                  </Button>
-                </div>
               </div>
             </div>
           </div>
 
           <Tabs defaultValue="grid" className="w-full">
             <div className="flex items-center justify-between border-t border-white/5 h-16 px-4">
-              <TabsList className="bg-transparent rounded-none p-0 h-full flex gap-12">
+              <TabsList className="bg-transparent rounded-none p-0 h-full flex gap-12 overflow-x-auto no-scrollbar">
                 <TabsTrigger value="grid" className="flex items-center gap-3 h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-[0.2em] transition-all">
                   <Grid className="w-4 h-4" /> Stream
+                </TabsTrigger>
+                <TabsTrigger value="insights" className="flex items-center gap-3 h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-[0.2em] transition-all">
+                  <BarChart3 className="w-4 h-4" /> Insights
                 </TabsTrigger>
                 <TabsTrigger value="list" className="flex items-center gap-3 h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-[0.2em] transition-all">
                   <List className="w-4 h-4" /> Analysis
                 </TabsTrigger>
               </TabsList>
-              <div className="flex gap-2">
-                <Button variant="ghost" size="icon" className={cn("rounded-lg", viewMode === 'grid' && "bg-white/5")} onClick={() => setViewMode('grid')}>
-                  <Grid className="w-4 h-4" />
-                </Button>
-                <Button variant="ghost" size="icon" className={cn("rounded-lg", viewMode === 'list' && "bg-white/5")} onClick={() => setViewMode('list')}>
-                  <List className="w-4 h-4" />
-                </Button>
-              </div>
             </div>
 
             <TabsContent value="grid" className="py-12 grid grid-cols-2 lg:grid-cols-3 gap-1 md:gap-8">
@@ -202,14 +194,54 @@ export default function ProfilePage() {
                         <Star className="w-7 h-7 text-white fill-white" />
                         <span className="font-black text-xs uppercase tracking-widest">42K</span>
                       </div>
-                      <div className="flex flex-col items-center gap-2">
-                        <Edit3 className="w-7 h-7 text-white" />
-                        <span className="font-black text-xs uppercase tracking-widest">128</span>
-                      </div>
                     </div>
                   </div>
                 </div>
               ))}
+            </TabsContent>
+
+            <TabsContent value="insights" className="py-12 space-y-12">
+               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  <div className="glass-card p-10 rounded-[2.5rem] border-white/5 flex flex-col gap-4">
+                     <TrendingUp className="w-8 h-8 text-primary" />
+                     <p className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">Reach Last 7 Days</p>
+                     <p className="text-4xl font-black">1.4M</p>
+                     <p className="text-[10px] text-emerald-500 font-bold">+12.5% vs last week</p>
+                  </div>
+                  <div className="glass-card p-10 rounded-[2.5rem] border-white/5 flex flex-col gap-4">
+                     <Users className="w-8 h-8 text-accent" />
+                     <p className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">Engagement Rate</p>
+                     <p className="text-4xl font-black">8.2%</p>
+                     <p className="text-[10px] text-emerald-500 font-bold">+2.1% vs last week</p>
+                  </div>
+                  <div className="glass-card p-10 rounded-[2.5rem] border-white/5 flex flex-col gap-4">
+                     <Zap className="w-8 h-8 text-primary" />
+                     <p className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500">Profile Actions</p>
+                     <p className="text-4xl font-black">12.8K</p>
+                     <p className="text-[10px] text-red-500 font-bold">-0.4% vs last week</p>
+                  </div>
+               </div>
+
+               <div className="glass-card p-10 rounded-[3rem] border-white/5 h-[400px]">
+                  <h3 className="text-xs font-black uppercase tracking-[0.5em] text-zinc-500 mb-10">Engagement Protocol Pulse</h3>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={INSIGHTS_DATA}>
+                      <defs>
+                        <linearGradient id="colorReach" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#66ACFF" stopOpacity={0.3}/>
+                          <stop offset="95%" stopColor="#66ACFF" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#ffffff10" vertical={false} />
+                      <XAxis dataKey="name" stroke="#666" fontSize={10} axisLine={false} tickLine={false} />
+                      <Tooltip 
+                        contentStyle={{ backgroundColor: '#000', border: '1px solid #ffffff10', borderRadius: '1rem' }}
+                        itemStyle={{ color: '#66ACFF', fontSize: '10px', fontWeight: 'bold' }}
+                      />
+                      <Area type="monotone" dataKey="reach" stroke="#66ACFF" fillOpacity={1} fill="url(#colorReach)" strokeWidth={3} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+               </div>
             </TabsContent>
 
             <TabsContent value="list" className="py-12 space-y-8 max-w-2xl mx-auto">

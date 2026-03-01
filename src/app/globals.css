@@ -102,6 +102,11 @@
 .filter-vivid { filter: saturate(1.8) contrast(1.1); }
 .filter-noir { filter: grayscale(1) contrast(1.2) brightness(0.9); }
 .filter-golden { filter: sepia(0.4) saturate(1.4) brightness(1.1) hue-rotate(-10deg); }
+.filter-cyber { filter: hue-rotate(90deg) saturate(2) brightness(1.2); }
+.filter-vintage { filter: sepia(0.6) contrast(0.8) brightness(0.9); }
+.filter-mono { filter: grayscale(1) brightness(1.1); }
+.filter-teal { filter: hue-rotate(160deg) saturate(1.5) contrast(1.1); }
+.filter-heat { filter: invert(0.1) hue-rotate(180deg) saturate(3); }
 
 .studio-preview-container {
   @apply relative overflow-hidden rounded-[2.5rem] bg-black shadow-2xl transition-all duration-700 ease-in-out;
@@ -128,6 +133,20 @@
   25% { transform: scale(1.2) rotate(0deg); opacity: 1; }
   50% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1.5); }
   100% { transform: scale(1.1) rotate(0deg); opacity: 0; filter: blur(10px); }
+}
+
+/* Part 7 Story Ring */
+.story-ring-active {
+  @apply ring-[3px] ring-offset-[4px] ring-offset-black transition-all duration-500;
+  background: linear-gradient(45deg, #66ACFF, #84EDFF, #FFD700);
+  background-size: 200% 200%;
+  animation: story-gradient 3s ease infinite;
+}
+
+@keyframes story-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 .swipe-reply-active {

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -8,7 +7,7 @@ import { PostCard } from '@/components/feed/PostCard';
 import { CreatePostModal } from '@/components/post/CreatePostModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap } from 'lucide-react';
+import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap, Crown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const MOCK_POSTS = [
@@ -66,6 +65,15 @@ const SUGGESTED_USERS = [
   { name: 'Ananya Iyer', handle: 'ananya_i', avatar: 'https://picsum.photos/seed/sug2/100/100', isVerified: true },
 ];
 
+const STORIES = [
+  { id: 'me', name: 'Capture', avatar: 'https://picsum.photos/seed/founder/200/200', isMe: true },
+  { id: '1', name: 'EliteNode', avatar: 'https://picsum.photos/seed/s1/200/200', isElite: true },
+  { id: '2', name: 'ArchElite', avatar: 'https://picsum.photos/seed/s2/200/200' },
+  { id: '3', name: 'Visionary', avatar: 'https://picsum.photos/seed/s3/200/200' },
+  { id: '4', name: 'TechHub', avatar: 'https://picsum.photos/seed/s4/200/200' },
+  { id: '5', name: 'FutureNode', avatar: 'https://picsum.photos/seed/s5/200/200' },
+];
+
 export default function Home() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
@@ -106,28 +114,38 @@ export default function Home() {
         </header>
 
         <div className="w-full max-w-4xl px-4 md:px-8 py-10">
-          {/* Stories Bar */}
-          <div className="flex gap-6 mb-16 overflow-x-auto pb-8 no-scrollbar scroll-smooth">
-            <div className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group btn-haptic" onClick={() => setIsCreateModalOpen(true)}>
-              <div className="w-24 h-24 rounded-[2rem] p-[4px] bg-gradient-to-tr from-primary to-accent group-hover:scale-105 transition-all duration-500 shadow-2xl shadow-primary/20">
-                <div className="w-full h-full rounded-[1.8rem] border-4 border-black overflow-hidden relative">
-                  <img src="https://picsum.photos/seed/founder/200/200" className="w-full h-full object-cover" />
-                  <div className="absolute bottom-1 right-1 bg-primary rounded-full p-1.5 border-4 border-black">
-                    <Plus className="w-4 h-4 text-black" />
+          {/* Stories Bar v2.0 */}
+          <div className="flex gap-6 mb-16 overflow-x-auto pb-8 no-scrollbar scroll-smooth hardware-accelerated">
+            {STORIES.map((story) => (
+              <div 
+                key={story.id} 
+                className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group btn-haptic"
+                onClick={story.isMe ? () => setIsCreateModalOpen(true) : undefined}
+              >
+                <div className={cn(
+                  "w-24 h-24 rounded-[2.2rem] p-[3px] transition-all duration-500 transform group-hover:scale-105",
+                  story.isMe ? "bg-zinc-800" : story.isElite ? "bg-gradient-to-tr from-accent to-amber-300" : "bg-gradient-to-tr from-primary to-[#84EDFF]"
+                )}>
+                  <div className="w-full h-full rounded-[2rem] border-[4px] border-black overflow-hidden relative">
+                    <img src={story.avatar} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" alt={story.name} />
+                    {story.isMe && (
+                      <div className="absolute bottom-1 right-1 bg-primary rounded-full p-1.5 border-[3px] border-black shadow-xl">
+                        <Plus className="w-3.5 h-3.5 text-black" />
+                      </div>
+                    )}
+                    {story.isElite && (
+                      <div className="absolute -top-1 -right-1 bg-accent rounded-full p-1.5 border-[3px] border-black shadow-xl">
+                        <Crown className="w-3 h-3 text-black fill-black" />
+                      </div>
+                    )}
                   </div>
                 </div>
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">Capture</span>
-            </div>
-            
-            {[1,2,3,4,5,6].map(i => (
-              <div key={i} className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group btn-haptic">
-                <div className="w-24 h-24 rounded-[2rem] p-[2px] bg-zinc-800 group-hover:bg-primary transition-all duration-500 transform hover:scale-105">
-                  <div className="w-full h-full rounded-[1.8rem] border-4 border-black overflow-hidden">
-                    <img src={`https://picsum.photos/seed/story${i}/200/200`} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
-                  </div>
-                </div>
-                <span className="text-[10px] font-black text-zinc-600 uppercase tracking-[0.3em] group-hover:text-white transition-colors">Vision_{i}</span>
+                <span className={cn(
+                  "text-[10px] font-black uppercase tracking-[0.3em] transition-colors",
+                  story.isMe ? "text-primary" : "text-zinc-500 group-hover:text-white"
+                )}>
+                  {story.name}
+                </span>
               </div>
             ))}
           </div>
