@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from 'react';
@@ -71,9 +70,12 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-6">
-            <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 w-12 h-12 rounded-2xl btn-haptic">
-              <Bell className="w-7 h-7" />
-            </Button>
+            <Link href="/notifications">
+              <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 w-12 h-12 rounded-2xl btn-haptic relative">
+                <Bell className="w-7 h-7" />
+                <span className="absolute top-3 right-3 w-2.5 h-2.5 bg-accent rounded-full animate-pulse shadow-[0_0_10px_rgba(255,215,0,0.8)]" />
+              </Button>
+            </Link>
             <Link href="/messages">
               <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 relative group w-12 h-12 rounded-2xl btn-haptic">
                 <MessageSquareText className="w-7 h-7 group-hover:scale-110 transition-transform" />
