@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo } from 'react';
@@ -8,8 +7,9 @@ import { PostCard } from '@/components/feed/PostCard';
 import { CreatePostModal } from '@/components/post/CreatePostModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap, Crown, TrendingUp, MessageCircle } from 'lucide-react';
+import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search, Zap, Crown, TrendingUp, MessageCircle, Mic } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { VisionAIAssistant } from '@/components/ai/VisionAIAssistant';
 
 const MOCK_POSTS = [
   {
@@ -92,9 +92,8 @@ const STORIES = [
 
 export default function Home() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const userInterests = ['Tech', 'Design']; // Simulated user interests
+  const userInterests = ['Tech', 'Design']; 
 
-  // Vision Smart Algorithm: Engagement-Based Ranking Engine
   const algorithmFeed = useMemo(() => {
     return [...MOCK_POSTS].sort((a, b) => {
       const calculateScore = (post: any) => {
@@ -117,9 +116,10 @@ export default function Home() {
             <span className="text-3xl font-black tracking-tighter bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent md:hidden">
               VISION
             </span>
-            <Link href="/explore" className="hidden md:flex items-center gap-2 bg-white/5 border border-white/5 px-6 py-3 rounded-2xl w-96 group focus-within:border-primary/50 transition-all cursor-pointer">
+            <Link href="/explore" className="hidden md:flex items-center gap-4 bg-white/5 border border-white/5 px-6 py-3 rounded-2xl w-96 group focus-within:border-primary/50 transition-all cursor-pointer">
               <Search className="w-5 h-5 text-zinc-600 group-focus-within:text-primary transition-colors" />
               <span className="text-sm font-bold uppercase tracking-widest text-[10px] text-zinc-500">Query the elite registry...</span>
+              <Mic className="w-4 h-4 text-zinc-600 ml-auto" />
             </Link>
           </div>
 
@@ -144,7 +144,6 @@ export default function Home() {
         </header>
 
         <div className="w-full max-w-4xl px-4 md:px-8 py-10">
-          {/* Stories Bar v2.0 */}
           <div className="flex gap-6 mb-16 overflow-x-auto pb-8 no-scrollbar scroll-smooth hardware-accelerated">
             {STORIES.map((story) => (
               <div 
@@ -227,6 +226,7 @@ export default function Home() {
         </aside>
       </main>
 
+      <VisionAIAssistant />
       <CreatePostModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} />
     </div>
   );

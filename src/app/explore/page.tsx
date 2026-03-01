@@ -1,7 +1,7 @@
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
-import { Search, TrendingUp, Hash, CheckCircle2, Star, MapPin, User, Globe, Music, Play, ExternalLink, ArrowUpRight, Zap, Bookmark, ListMusic, Headphones } from 'lucide-react';
+import { Search, TrendingUp, Hash, CheckCircle2, Star, MapPin, User, Globe, Music, Play, ExternalLink, ArrowUpRight, Zap, Bookmark, ListMusic, Headphones, Mic, Heart, Eye } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { VisionAIAssistant } from '@/components/ai/VisionAIAssistant';
 
 const TRENDING_HASHTAGS = [
   { tag: 'BharatVision', count: '1.2M' },
@@ -18,10 +19,12 @@ const TRENDING_HASHTAGS = [
   { tag: 'VisionaryMindset', count: '125K' },
 ];
 
-const ELITE_CREATORS = [
-  { id: '1', name: 'Bharat Kumar Sah', handle: 'bharat_ceo', isFounder: true, avatar: 'https://picsum.photos/seed/founder/100/100' },
-  { id: '2', name: 'Architecture Elite', handle: 'arch_elite', isVerified: true, avatar: 'https://picsum.photos/seed/arch/100/100' },
-  { id: '3', name: 'Visionary Node 04', handle: 'node_04', isVerified: true, avatar: 'https://picsum.photos/seed/node/100/100' },
+const EXPLORE_CHANNELS = [
+  { id: 'devotional', name: 'Devotional', icon: Star, color: 'text-amber-500' },
+  { id: 'tech', name: 'Tech Node', icon: Zap, color: 'text-primary' },
+  { id: 'music', name: 'Sonic Pulse', icon: Music, color: 'text-rose-500' },
+  { id: 'sports', name: 'Athletic Node', icon: TrendingUp, color: 'text-emerald-500' },
+  { id: 'design', name: 'Architect', icon: Globe, color: 'text-indigo-500' },
 ];
 
 const SEARCH_SUGGESTIONS = [
@@ -40,7 +43,18 @@ const VISION_AUDIO_LIBRARY = [
 export default function ExplorePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [isListening, setIsListening] = useState(false);
   const { toast } = useToast();
+
+  const handleVoiceCommand = () => {
+    setIsListening(true);
+    toast({ title: "Voice Protocol Initializing", description: "Query the global registry via speech..." });
+    setTimeout(() => {
+      setIsListening(false);
+      toast({ title: "Voice Node Acknowledged", description: "Searching for Krishna Bhajans..." });
+      setSearchQuery("Krishna Bhajans");
+    }, 2000);
+  };
 
   const handleSaveAudio = (title: string) => {
     toast({ title: "Audio Synchronized", description: `${title} added to your visionary library.` });
@@ -64,6 +78,9 @@ export default function ExplorePage() {
                 placeholder="Query the global visionary protocol..." 
                 className="bg-transparent text-[11px] focus:outline-none w-full font-black uppercase tracking-[0.2em] text-zinc-300 placeholder:text-zinc-700" 
               />
+              <Button onClick={handleVoiceCommand} variant="ghost" size="icon" className={cn("w-10 h-10 rounded-xl hover:bg-primary/20", isListening && "bg-primary/20 animate-pulse")}>
+                <Mic className={cn("w-5 h-5", isListening ? "text-primary" : "text-zinc-600")} />
+              </Button>
             </div>
 
             {showSuggestions && (
@@ -93,7 +110,24 @@ export default function ExplorePage() {
           </div>
         </header>
 
-        <div className="w-full max-w-5xl px-4 md:px-12 py-10 space-y-12">
+        <div className="w-full max-w-6xl px-4 md:px-12 py-10 space-y-12">
+          {/* Explore 2.0 Channels */}
+          <section className="space-y-8">
+            <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500 flex items-center gap-3 px-2">
+              <Zap className="w-4 h-4 text-primary" /> Topic Channels 2.0
+            </h3>
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-4 px-2">
+              {EXPLORE_CHANNELS.map((channel) => (
+                <div key={channel.id} className="flex flex-col items-center gap-4 shrink-0 group cursor-pointer btn-haptic">
+                  <div className="w-24 h-24 rounded-[2.5rem] bg-white/5 border border-white/5 flex items-center justify-center shadow-xl group-hover:bg-white/10 transition-all">
+                    <channel.icon className={cn("w-10 h-10 transition-transform group-hover:scale-110", channel.color)} />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 group-hover:text-white">{channel.name}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+
           <Tabs defaultValue="pulse" className="w-full">
             <TabsList className="grid w-full grid-cols-5 bg-transparent border-b border-white/5 h-16 p-0 rounded-none mb-12 overflow-x-auto no-scrollbar">
               <TabsTrigger value="pulse" className="data-[state=active]:text-primary border-b-2 border-transparent data-[state=active]:border-primary rounded-none uppercase text-[10px] font-black tracking-widest gap-2 min-w-[120px]">
@@ -127,6 +161,20 @@ export default function ExplorePage() {
                   ))}
                 </div>
               </section>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                {[...Array(12)].map((_, i) => (
+                  <div key={i} className="aspect-[4/5] rounded-[2rem] overflow-hidden bg-zinc-900 border border-white/5 relative group cursor-pointer">
+                    <img src={`https://picsum.photos/seed/exp${i}/600/750`} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" alt="Explore Vision" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-6 flex flex-col justify-end">
+                       <div className="flex items-center gap-3">
+                          <Heart className="w-4 h-4 text-primary fill-primary" />
+                          <span className="text-[10px] font-black">{(Math.random() * 10).toFixed(1)}K</span>
+                       </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </TabsContent>
 
             <TabsContent value="audio" className="space-y-10 mt-0">
@@ -161,17 +209,19 @@ export default function ExplorePage() {
             </TabsContent>
 
             <TabsContent value="spatial" className="mt-0">
-               <div className="h-[500px] w-full bg-zinc-950 rounded-[3rem] border border-white/5 flex items-center justify-center relative overflow-hidden">
+               <div className="h-[600px] w-full bg-zinc-950 rounded-[3rem] border border-white/5 flex items-center justify-center relative overflow-hidden">
                   <div className="text-center space-y-6 z-10 px-8 bg-black/60 backdrop-blur-xl p-12 rounded-[3rem] border border-white/10">
                     <MapPin className="w-12 h-12 text-primary mx-auto animate-bounce" />
                     <h2 className="text-2xl font-black uppercase tracking-tighter">Spatial Registry Active</h2>
-                    <p className="text-sm text-zinc-500 font-medium max-w-sm mx-auto">Proximity search and location-based visionary nodes are synchronizing.</p>
+                    <p className="text-sm text-zinc-500 font-medium max-w-sm mx-auto">Proximity search and location-based visionary nodes are synchronizing in New Delhi.</p>
                   </div>
                </div>
             </TabsContent>
           </Tabs>
         </div>
       </main>
+
+      <VisionAIAssistant />
     </div>
   );
 }

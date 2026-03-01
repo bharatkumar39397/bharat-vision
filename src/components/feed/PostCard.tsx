@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -8,7 +7,7 @@ import {
   Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, 
   Star, Play, Pause, Volume2, VolumeX, Share2, ShieldCheck, 
   ShieldOff, Flag, PinIcon, Zap, TrendingUp, Loader2, BarChart3, 
-  ArrowUpRight, AlertCircle, Download, Copy, Link as LinkIcon, Facebook
+  ArrowUpRight, AlertCircle, Download, Copy, Link as LinkIcon, Facebook, Languages
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -89,6 +88,7 @@ export function PostCard({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isBuffering, setIsBuffering] = useState(false);
+  const [isTranslated, setIsTranslated] = useState(false);
   
   const lastTap = useRef<number>(0);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -99,6 +99,11 @@ export function PostCard({
     setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
   };
 
+  const handleTranslate = () => {
+    setIsTranslated(!isTranslated);
+    toast({ title: "Universal Node Translation", description: isTranslated ? "Restored original signal." : "Synchronizing global insights to Hindi..." });
+  };
+
   const handleSave = () => {
     setIsSaved(!isSaved);
     setSaveCount(prev => isSaved ? prev - 1 : prev + 1);
@@ -107,7 +112,6 @@ export function PostCard({
 
   const handleDownload = () => {
     toast({ title: "Media Synchronization Initialized", description: "Saving high-fidelity vision to gallery..." });
-    // Simulate download
     setTimeout(() => {
       toast({ title: "Gallery Updated", description: "Vision saved in HD quality." });
     }, 2000);
@@ -332,6 +336,9 @@ export function PostCard({
                             <span className="text-[9px] text-zinc-600 font-bold uppercase">{comment.time}</span>
                           </div>
                           <p className="text-sm text-zinc-300">{comment.text}</p>
+                          <Button variant="ghost" className="h-6 px-0 text-[8px] font-black uppercase tracking-widest text-primary gap-1">
+                             <Languages className="w-3 h-3" /> See Translation
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -406,8 +413,13 @@ export function PostCard({
           </div>
           <div className="text-[13px] leading-[1.8] font-medium">
             <span className="font-black mr-3 uppercase tracking-tighter text-primary">{username}</span>
-            <span className="text-zinc-300 text-sm leading-relaxed">{caption}</span>
+            <span className="text-zinc-300 text-sm leading-relaxed">
+              {isTranslated ? "भारत विजन के साथ सोशल मीडिया का भविष्य बनाना। कुलीन समुदाय में शामिल हों। 🚀 #BharatVision #EliteIdentity" : caption}
+            </span>
           </div>
+          <Button onClick={handleTranslate} variant="ghost" className="h-8 px-0 text-[10px] font-black uppercase tracking-widest text-primary gap-2 hover:bg-transparent">
+             <Languages className="w-4 h-4" /> {isTranslated ? "See Original" : "See Translation"}
+          </Button>
         </div>
       </div>
     </article>
