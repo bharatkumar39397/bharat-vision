@@ -1,10 +1,11 @@
+
 "use client";
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
   Home, Search, PlusSquare, Film, User, LogOut, Hexagon, Star, 
-  ChevronDown, Settings, UserPlus, ShieldCheck 
+  ChevronDown, Settings, UserPlus, ShieldCheck, Users 
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -24,12 +25,13 @@ const navItems = [
   { icon: Search, label: 'Explore', href: '/explore' },
   { icon: PlusSquare, label: 'Add Post', href: '#', isAction: true },
   { icon: Film, label: 'Reels', href: '/reels' },
+  { icon: Users, label: 'Communities', href: '/communities' },
   { icon: User, label: 'Profile', href: '/profile/me' },
 ];
 
 const MOCK_ACCOUNTS = [
-  { id: '1', name: 'Bharat Kumar Sah', handle: 'bharat_ceo', avatar: 'https://picsum.photos/seed/founder/100/100', active: true },
-  { id: '2', name: 'Visionary Lab', handle: 'vision_lab', avatar: 'https://picsum.photos/seed/lab/100/100', active: false },
+  { id: '1', name: 'Bharat Kumar Sah', handle: 'bharat_ceo', avatar: 'https://picsum.photos/seed/founder/100/100', active: true, type: 'founder' },
+  { id: '2', name: 'Visionary Lab', handle: 'vision_lab', avatar: 'https://picsum.photos/seed/lab/100/100', active: false, type: 'business' },
 ];
 
 export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
@@ -121,9 +123,12 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
               {MOCK_ACCOUNTS.map(acc => (
                 <DropdownMenuItem key={acc.id} className="flex items-center justify-between p-3 rounded-2xl hover:bg-white/5 focus:bg-white/5 cursor-pointer group mb-1">
                   <div className="flex items-center gap-3">
-                    <Avatar className="w-8 h-8 ring-1 ring-white/10">
-                      <AvatarImage src={acc.avatar} />
-                    </Avatar>
+                    <div className="relative">
+                      <Avatar className="w-8 h-8 ring-1 ring-white/10">
+                        <AvatarImage src={acc.avatar} />
+                      </Avatar>
+                      {acc.type === 'founder' && <Star className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 text-amber-500 fill-amber-500" />}
+                    </div>
                     <div>
                       <p className="text-[11px] font-black uppercase tracking-tight">{acc.name}</p>
                       <p className="text-[9px] text-zinc-500 font-bold uppercase">@{acc.handle}</p>
@@ -133,10 +138,6 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
                 </DropdownMenuItem>
               ))}
               <DropdownMenuSeparator className="bg-white/5 my-2" />
-              <DropdownMenuItem className="p-3 rounded-2xl hover:bg-white/5 focus:bg-white/5 cursor-pointer flex items-center gap-3 text-primary">
-                <UserPlus className="w-4 h-4" />
-                <span className="text-[11px] font-black uppercase tracking-widest">Add Registry Node</span>
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={handleLogout} className="p-3 rounded-2xl hover:bg-red-500/10 focus:bg-red-500/10 cursor-pointer flex items-center gap-3 text-red-500">
                 <LogOut className="w-4 h-4" />
                 <span className="text-[11px] font-black uppercase tracking-widest">Terminate Protocol</span>

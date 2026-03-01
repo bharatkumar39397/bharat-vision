@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef } from 'react';
@@ -5,7 +6,7 @@ import Image from 'next/image';
 import { 
   Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, 
   Star, Play, Pause, Volume2, VolumeX, Share2, Copy, Link as LinkIcon, 
-  UserPlus, Pin, ShieldOff, Flag, Reply, Trash2, PinIcon
+  UserPlus, Pin, ShieldOff, Flag, Reply, Trash2, PinIcon, ShieldCheck
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ interface PostCardProps {
   timestamp: string;
   isVerified?: boolean;
   isFounder?: boolean;
+  isBusiness?: boolean;
   isPinned?: boolean;
 }
 
@@ -49,6 +51,7 @@ export function PostCard({
   timestamp,
   isVerified = true,
   isFounder = false,
+  isBusiness = false,
   isPinned = false
 }: PostCardProps) {
   const [isLiked, setIsLiked] = useState(false);
@@ -101,17 +104,6 @@ export function PostCard({
     });
   };
 
-  const handleLikeComment = (commentId: string) => {
-    setComments(prev => prev.map(c => 
-      c.id === commentId ? { ...c, likes: c.likes + 1 } : c
-    ));
-  };
-
-  const handleDeleteComment = (commentId: string) => {
-    setComments(prev => prev.filter(c => c.id !== commentId));
-    toast({ title: "Comment Purged", description: "Node data removed from discussion." });
-  };
-
   const togglePlay = () => {
     if (videoRef.current) {
       if (isPlaying) {
@@ -128,13 +120,21 @@ export function PostCard({
       <div className="flex items-center justify-between p-6">
         <div className="flex items-center gap-4">
           <div className="relative">
-            <Avatar className={cn("w-14 h-14 transition-transform duration-500 group-hover/card:scale-110", isFounder ? "ring-2 ring-accent" : "ring-1 ring-white/10")}>
+            <Avatar className={cn(
+              "w-14 h-14 transition-transform duration-500 group-hover/card:scale-110", 
+              isFounder ? "ring-2 ring-amber-500" : isBusiness ? "ring-2 ring-zinc-400" : "ring-1 ring-white/10"
+            )}>
               <AvatarImage src={userAvatar} alt={username} />
               <AvatarFallback>{username[0]}</AvatarFallback>
             </Avatar>
             {isFounder && (
-              <div className="absolute -top-1 -right-1 bg-accent rounded-full p-1 founder-glow shadow-xl">
+              <div className="absolute -top-1 -right-1 bg-amber-500 rounded-full p-1 founder-glow shadow-xl">
                 <Star className="w-3.5 h-3.5 text-black fill-black" />
+              </div>
+            )}
+            {isBusiness && (
+              <div className="absolute -top-1 -right-1 bg-zinc-400 rounded-full p-1 business-glow shadow-xl">
+                <ShieldCheck className="w-3.5 h-3.5 text-black" />
               </div>
             )}
           </div>
@@ -143,7 +143,9 @@ export function PostCard({
               <p className="font-black text-[13px] tracking-tight text-white hover:underline cursor-pointer uppercase">
                 {username}
               </p>
-              {isVerified && <CheckCircle2 className="w-4 h-4 text-primary fill-primary" />}
+              {isVerified && !isFounder && !isBusiness && <CheckCircle2 className="w-4 h-4 text-primary fill-primary" />}
+              {isFounder && <Star className="w-4 h-4 text-amber-500 fill-amber-500" />}
+              {isBusiness && <ShieldCheck className="w-4 h-4 text-zinc-400" />}
               {isPinned && <PinIcon className="w-3 h-3 text-primary rotate-45" />}
             </div>
             <p className="text-[10px] text-zinc-500 uppercase tracking-[0.3em] font-black">{timestamp}</p>
@@ -162,12 +164,6 @@ export function PostCard({
             </DropdownMenuItem>
             <DropdownMenuItem className="gap-3 text-[10px] font-black uppercase tracking-widest text-zinc-400 hover:text-primary focus:text-primary cursor-pointer h-12 rounded-xl">
               <Bookmark className="w-4 h-4" /> Save Node
-            </DropdownMenuItem>
-            <DropdownMenuItem className="gap-3 text-[10px] font-black uppercase tracking-widest text-red-500 hover:bg-red-500/10 focus:bg-red-500/10 cursor-pointer h-12 rounded-xl">
-              <ShieldOff className="w-4 h-4" /> Restrict Node
-            </DropdownMenuItem>
-            <DropdownMenuItem className="gap-3 text-[10px] font-black uppercase tracking-widest text-red-600 hover:bg-red-600/10 focus:bg-red-600/10 cursor-pointer h-12 rounded-xl">
-              <Flag className="w-4 h-4" /> Report Stream
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -220,7 +216,6 @@ export function PostCard({
             <button onClick={handleLike} className="btn-haptic transition-transform group/btn">
               <Heart className={cn("w-9 h-9 transition-all duration-300", isLiked ? "fill-destructive text-destructive scale-110 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]" : "text-white hover:text-destructive")} />
             </button>
-            
             <Dialog>
               <DialogTrigger asChild>
                 <button className="text-white hover:text-primary transition-all duration-300 transform hover:scale-110 btn-haptic">
@@ -243,52 +238,16 @@ export function PostCard({
                             <div className="flex items-center gap-3">
                               <p className="text-xs font-black uppercase tracking-tight text-white">{comment.user}</p>
                               <span className="text-[9px] text-zinc-600 font-bold uppercase">{comment.time}</span>
-                              {comment.isPinned && <PinIcon className="w-2.5 h-2.5 text-primary rotate-45" />}
-                            </div>
-                            <div className="flex items-center gap-2 opacity-0 group-hover/comm:opacity-100 transition-opacity">
-                              <button onClick={() => handleLikeComment(comment.id)} className="p-2 hover:bg-white/5 rounded-lg transition-all">
-                                <Heart className="w-3.5 h-3.5 text-zinc-600 hover:text-red-500 transition-colors" />
-                              </button>
-                              <button onClick={() => handleDeleteComment(comment.id)} className="p-2 hover:bg-red-500/10 rounded-lg transition-all">
-                                <Trash2 className="w-3.5 h-3.5 text-zinc-800 hover:text-red-500 transition-colors" />
-                              </button>
                             </div>
                           </div>
                           <p className="text-sm text-zinc-300 leading-relaxed">{comment.text}</p>
-                          <div className="flex items-center gap-4 pt-1">
-                            <button 
-                              onClick={() => setReplyTo(comment.user)}
-                              className="text-[9px] font-black text-primary uppercase tracking-widest hover:underline"
-                            >
-                              Reply Protocol
-                            </button>
-                            <span className="text-[9px] text-zinc-700 font-black uppercase tracking-widest">{comment.likes} Syncs</span>
-                          </div>
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
-                <form onSubmit={handleAddComment} className="p-8 border-t border-white/5 bg-zinc-950/50">
-                  {replyTo && (
-                    <div className="flex items-center justify-between mb-4 px-4 bg-primary/10 py-2 rounded-xl">
-                      <span className="text-[9px] font-black text-primary uppercase">Replying to {replyTo}</span>
-                      <button type="button" onClick={() => setReplyTo(null)} className="text-[9px] text-zinc-600 uppercase font-black hover:text-white transition-colors">Cancel</button>
-                    </div>
-                  )}
-                  <div className="flex gap-4">
-                    <Input 
-                      placeholder={replyTo ? "Append reply..." : "Append to discussion..."} 
-                      className="bg-white/5 border-white/10 h-14 rounded-2xl placeholder:text-zinc-700 px-6 font-medium text-sm focus:border-primary/50 transition-all"
-                      value={newComment}
-                      onChange={(e) => setNewComment(e.target.value)}
-                    />
-                    <Button type="submit" variant="ghost" className="text-primary font-black uppercase text-[10px] tracking-widest h-14 px-6 hover:bg-primary/10 rounded-2xl">Broadcast</Button>
-                  </div>
-                </form>
               </DialogContent>
             </Dialog>
-
             <button className="text-white hover:text-primary transition-all duration-300 transform hover:scale-110 btn-haptic">
               <Share2 className="w-9 h-9" />
             </button>
@@ -302,15 +261,10 @@ export function PostCard({
           <p className="font-black text-[13px] tracking-tight text-zinc-100 animate-in zoom-in-95">
             {likeCount.toLocaleString()} <span className="text-zinc-500 uppercase font-bold text-[9px] ml-1 tracking-[0.2em]">Visions Verified</span>
           </p>
-          
           <div className="text-[13px] leading-[1.8] font-medium">
             <span className="font-black mr-3 uppercase tracking-tighter text-primary">{username}</span>
             <span className="text-zinc-300 text-sm leading-relaxed">{caption}</span>
           </div>
-          
-          <button className="text-zinc-600 text-[10px] font-black uppercase tracking-[0.3em] cursor-pointer hover:text-white transition-colors flex items-center gap-2">
-            View Protocol Discussion ({comments.length})
-          </button>
         </div>
       </div>
     </article>

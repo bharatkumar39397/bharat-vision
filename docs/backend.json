@@ -7,60 +7,49 @@
       "type": "object",
       "description": "Represents a user's profile information, including their unique identity and public details on the Bharat Vision platform.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
-        },
-        "username": {
-          "type": "string",
-          "description": "A unique, public username chosen by the user."
-        },
-        "email": {
-          "type": "string",
-          "description": "The user's email address.",
-          "format": "email"
-        },
-        "phoneNumber": {
-          "type": "string",
-          "description": "The user's mobile phone number."
-        },
-        "profilePictureUrl": {
-          "type": "string",
-          "description": "URL to the user's profile picture.",
-          "format": "uri"
-        },
-        "bio": {
-          "type": "string",
-          "description": "A short biographical description."
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "followerCount": {
-          "type": "number"
-        },
-        "followingCount": {
-          "type": "number"
-        },
-        "pinnedPostIds": {
-          "type": "array",
-          "items": { "type": "string" },
-          "description": "IDs of up to 3 pinned posts."
-        }
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phoneNumber": { "type": "string" },
+        "profilePictureUrl": { "type": "string", "format": "uri" },
+        "bio": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "followerCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "pinnedPostIds": { "type": "array", "items": { "type": "string" } },
+        "userType": { "type": "string", "enum": ["founder", "verified", "business", "standard"] }
       },
-      "required": [
-        "id",
-        "username",
-        "createdAt",
-        "updatedAt",
-        "followerCount",
-        "followingCount"
-      ]
+      "required": ["id", "username", "createdAt", "updatedAt", "followerCount", "followingCount", "userType"]
+    },
+    "Product": {
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product listed in the creator marketplace.",
+      "properties": {
+        "id": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "currency": { "type": "string", "default": "INR" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "sellerId", "name", "price", "imageUrl"]
+    },
+    "Group": {
+      "title": "Group",
+      "type": "object",
+      "description": "Represents a professional community group.",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "adminId": { "type": "string" },
+        "memberCount": { "type": "number" },
+        "avatarUrl": { "type": "string", "format": "uri" }
+      },
+      "required": ["id", "name", "adminId", "memberCount"]
     },
     "Post": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -71,63 +60,15 @@
         "id": { "type": "string" },
         "userId": { "type": "string" },
         "caption": { "type": "string" },
-        "altText": { "type": "string", "description": "Alternative text for accessibility." },
-        "mediaUrls": {
-          "type": "array",
-          "items": { "type": "string" }
-        },
+        "altText": { "type": "string" },
+        "mediaUrls": { "type": "array", "items": { "type": "string" } },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" },
         "likeCount": { "type": "number" },
         "commentCount": { "type": "number" },
         "isPinned": { "type": "boolean" }
       },
-      "required": [
-        "id",
-        "userId",
-        "caption",
-        "mediaUrls",
-        "createdAt",
-        "updatedAt",
-        "likeCount",
-        "commentCount"
-      ]
-    },
-    "Like": {
-      "title": "Like",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "postId": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["id", "userId", "postId", "createdAt"]
-    },
-    "Comment": {
-      "title": "Comment",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "postId": { "type": "string" },
-        "parentCommentId": { "type": "string", "description": "ID of the parent comment for threading." },
-        "content": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["id", "userId", "postId", "content", "createdAt", "updatedAt"]
-    },
-    "Follow": {
-      "title": "Follow",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "followerId": { "type": "string" },
-        "followingId": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["id", "followerId", "followingId", "createdAt"]
+      "required": ["id", "userId", "caption", "mediaUrls", "createdAt", "updatedAt", "likeCount", "commentCount"]
     }
   },
   "auth": {
@@ -152,27 +93,19 @@
         }
       },
       {
-        "path": "/userProfiles/{postOwnerId}/posts/{postId}/likes/{likeId}",
+        "path": "/products/{productId}",
         "definition": {
-          "entityName": "Like",
-          "schema": { "$ref": "#/backend/entities/Like" },
-          "description": "Records a user's 'like' on a specific post."
+          "entityName": "Product",
+          "schema": { "$ref": "#/backend/entities/Product" },
+          "description": "Global marketplace for creator products."
         }
       },
       {
-        "path": "/userProfiles/{postOwnerId}/posts/{postId}/comments/{commentId}",
+        "path": "/groups/{groupId}",
         "definition": {
-          "entityName": "Comment",
-          "schema": { "$ref": "#/backend/entities/Comment" },
-          "description": "Stores comments made by users on specific posts."
-        }
-      },
-      {
-        "path": "/follows/{followId}",
-        "definition": {
-          "entityName": "Follow",
-          "schema": { "$ref": "#/backend/entities/Follow" },
-          "description": "Manages follower-following relationships between users."
+          "entityName": "Group",
+          "schema": { "$ref": "#/backend/entities/Group" },
+          "description": "Community groups registry."
         }
       }
     ]

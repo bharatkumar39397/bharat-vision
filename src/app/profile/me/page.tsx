@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
@@ -7,7 +8,8 @@ import {
   BarChart3, TrendingUp, Users, Zap, ShieldAlert, UserMinus, ShieldCheck, 
   Pin, Menu, Lock, Eye, EyeOff, Palette, LogOut, Plus, ChevronRight,
   Shield, Bell, Smartphone, Globe, Info, DollarSign, Wallet, ArrowUpRight,
-  FileText, Download, Database, Cloud, FolderLock, Fingerprint, Unlock
+  FileText, Download, Database, Cloud, FolderLock, Fingerprint, Unlock,
+  ShoppingBag, Tag, CreditCard, Box
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -32,18 +34,21 @@ const INSIGHTS_DATA = [
   { name: 'Sun', reach: 3490, engage: 4300, earnings: 290 },
 ];
 
+const MARKETPLACE_PRODUCTS = [
+  { id: 'p1', name: 'Elite Vision Hood', price: '4,999', image: 'https://picsum.photos/seed/hood/400/400', tag: 'Limited' },
+  { id: 'p2', name: 'Node Arch Desk', price: '12,450', image: 'https://picsum.photos/seed/desk/400/400', tag: 'Elite' },
+  { id: 'p3', name: 'Golden Pulse NFT', price: '99,000', image: 'https://picsum.photos/seed/nft/400/400', tag: 'Rare' },
+];
+
 const MOCK_ACCOUNTS = [
-  { id: '1', name: 'Bharat Kumar Sah', handle: 'bharat_ceo', avatar: 'https://picsum.photos/seed/founder/100/100', active: true },
-  { id: '2', name: 'Visionary Lab', handle: 'vision_lab', avatar: 'https://picsum.photos/seed/lab/100/100', active: false },
-  { id: '3', name: 'Tech Architect', handle: 'arch_tech', avatar: 'https://picsum.photos/seed/tech/100/100', active: false },
+  { id: '1', name: 'Bharat Kumar Sah', handle: 'bharat_ceo', avatar: 'https://picsum.photos/seed/founder/100/100', active: true, type: 'founder' },
+  { id: '2', name: 'Visionary Lab', handle: 'vision_lab', avatar: 'https://picsum.photos/seed/lab/100/100', active: false, type: 'business' },
+  { id: '3', name: 'Tech Architect', handle: 'arch_tech', avatar: 'https://picsum.photos/seed/tech/100/100', active: false, type: 'verified' },
 ];
 
 export default function ProfilePage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isVerificationOpen, setIsVerificationOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isPrivate, setIsPrivate] = useState(false);
-  const [activeTheme, setActiveTheme] = useState('neon-blue');
   const [vaultUnlocked, setVaultUnlocked] = useState(false);
   const [vaultPIN, setVaultPIN] = useState('');
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
@@ -56,7 +61,8 @@ export default function ProfilePage() {
     avatar: 'https://picsum.photos/seed/founder/400/400',
     followers: 42500000,
     following: 10,
-    posts: 1200
+    posts: 1200,
+    type: 'founder'
   });
 
   const handleSaveProfile = () => {
@@ -78,11 +84,8 @@ export default function ProfilePage() {
     }
   };
 
-  const handleLogout = () => {
-    toast({ title: "Session Terminated", description: "Securely clearing visionary nodes..." });
-    setTimeout(() => {
-      window.location.href = '/login';
-    }, 1000);
+  const handleBuyProduct = (name: string) => {
+    toast({ title: "Acquisition Initiated", description: `Synchronizing order for ${name}...` });
   };
 
   const formatCount = (count: number) => {
@@ -97,7 +100,6 @@ export default function ProfilePage() {
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
         <header className="w-full max-w-5xl px-6 md:px-12 py-16 space-y-12">
-          {/* Top Bar with 3-Line Menu */}
           <div className="flex justify-between items-center mb-4">
              <div className="flex items-center gap-4 bg-white/5 border border-white/5 px-6 py-2 rounded-2xl">
                 <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -117,7 +119,6 @@ export default function ProfilePage() {
                 </SheetHeader>
                 
                 <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-8">
-                  {/* Account Switcher Section */}
                   <section className="space-y-4">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Active Protocols</h4>
                     <div className="space-y-2">
@@ -127,9 +128,13 @@ export default function ProfilePage() {
                           acc.active ? "bg-primary/10 border-primary/30" : "bg-white/5 border-white/5 hover:bg-white/10"
                         )}>
                           <div className="flex items-center gap-4">
-                            <Avatar className="w-10 h-10 ring-1 ring-white/10">
-                              <AvatarImage src={acc.avatar} />
-                            </Avatar>
+                            <div className="relative">
+                              <Avatar className="w-10 h-10 ring-1 ring-white/10">
+                                <AvatarImage src={acc.avatar} />
+                              </Avatar>
+                              {acc.type === 'founder' && <Star className="absolute -top-1 -right-1 w-3 h-3 text-amber-500 fill-amber-500 founder-glow" />}
+                              {acc.type === 'business' && <ShieldCheck className="absolute -top-1 -right-1 w-3 h-3 text-zinc-400 fill-zinc-400 business-glow" />}
+                            </div>
                             <div>
                               <p className="text-xs font-black uppercase tracking-tight">{acc.name}</p>
                               <p className="text-[9px] text-zinc-500 font-bold uppercase">@{acc.handle}</p>
@@ -144,68 +149,6 @@ export default function ProfilePage() {
                       ))}
                     </div>
                   </section>
-
-                  {/* Vault & Privacy */}
-                  <section className="space-y-4">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Sovereign Privacy</h4>
-                    <div className="glass-card rounded-[2.5rem] p-4 space-y-2 border-white/5">
-                      <div 
-                        onClick={() => setIsVaultModalOpen(true)}
-                        className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer group"
-                      >
-                        <div className="flex items-center gap-4">
-                          <FolderLock className="w-5 h-5 text-zinc-500 group-hover:text-primary" />
-                          <span className="text-xs font-bold uppercase tracking-widest">Secret Vault</span>
-                        </div>
-                        {vaultUnlocked ? <Unlock className="w-4 h-4 text-emerald-500" /> : <Lock className="w-4 h-4 text-zinc-800" />}
-                      </div>
-                      <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer">
-                        <div className="flex items-center gap-4">
-                          <Fingerprint className="w-5 h-5 text-zinc-500" />
-                          <span className="text-xs font-bold uppercase tracking-widest">Biometric Protocol</span>
-                        </div>
-                        <Switch />
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Data & Portability */}
-                  <section className="space-y-4">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Data & Portability</h4>
-                    <div className="glass-card rounded-[2.5rem] p-4 space-y-2 border-white/5">
-                      <div 
-                        onClick={() => toast({ title: "Data Export Initiated", description: "Encrypted archive is being prepared." })}
-                        className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer group"
-                      >
-                        <div className="flex items-center gap-4">
-                          <Download className="w-5 h-5 text-zinc-500 group-hover:text-primary" />
-                          <span className="text-xs font-bold uppercase tracking-widest">Download Archive</span>
-                        </div>
-                        <ArrowUpRight className="w-4 h-4 text-zinc-800" />
-                      </div>
-                      <div 
-                        onClick={() => toast({ title: "Cloud Backup", description: "All chat streams synchronized to vault." })}
-                        className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer group"
-                      >
-                        <div className="flex items-center gap-4">
-                          <Cloud className="w-5 h-5 text-zinc-500 group-hover:text-primary" />
-                          <span className="text-xs font-bold uppercase tracking-widest">Vault Backup</span>
-                        </div>
-                        <ArrowUpRight className="w-4 h-4 text-zinc-800" />
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Global Actions */}
-                  <section className="pt-6 space-y-4">
-                    <Button 
-                      variant="ghost" 
-                      onClick={handleLogout}
-                      className="w-full h-16 rounded-[2.5rem] bg-red-500/5 hover:bg-red-500/10 text-red-500 border border-red-500/10 gap-3 uppercase text-[11px] font-black tracking-[0.3em]"
-                    >
-                      <LogOut className="w-5 h-5" /> Terminate Session
-                    </Button>
-                  </section>
                 </div>
               </SheetContent>
             </Sheet>
@@ -214,11 +157,17 @@ export default function ProfilePage() {
           <div className="flex flex-col md:flex-row items-center gap-12">
             <div className="relative group">
               <div className="absolute inset-0 bg-primary/20 rounded-[3.5rem] blur-2xl animate-pulse" />
-              <Avatar className="w-48 h-48 ring-[6px] ring-amber-500 ring-offset-[10px] ring-offset-black transition-all group-hover:scale-105">
+              <Avatar className={cn(
+                "w-48 h-48 ring-[6px] ring-offset-[10px] ring-offset-black transition-all group-hover:scale-105",
+                profile.type === 'founder' ? "ring-amber-500" : profile.type === 'business' ? "ring-zinc-400" : "ring-primary"
+              )}>
                 <AvatarImage src={profile.avatar} alt={profile.name} />
               </Avatar>
-              <div className="absolute -top-4 -right-4 bg-amber-500 rounded-full p-3 founder-glow animate-float shadow-2xl">
-                <Star className="w-8 h-8 text-black fill-black" />
+              <div className={cn(
+                "absolute -top-4 -right-4 rounded-full p-3 animate-float shadow-2xl",
+                profile.type === 'founder' ? "bg-amber-500 founder-glow" : "bg-zinc-400 business-glow"
+              )}>
+                {profile.type === 'founder' ? <Star className="w-8 h-8 text-black fill-black" /> : <ShieldCheck className="w-8 h-8 text-black" />}
               </div>
               <button className="absolute bottom-2 right-2 bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/20 hover:bg-white/20 transition-all"><Camera className="w-6 h-6" /></button>
             </div>
@@ -227,25 +176,10 @@ export default function ProfilePage() {
               <div className="flex flex-col md:flex-row md:items-center gap-6">
                 <div className="flex items-center justify-center md:justify-start gap-3">
                   <h1 className="text-3xl font-black tracking-tighter uppercase">{profile.name}</h1>
-                  <CheckCircle2 className="w-6 h-6 text-primary fill-primary" />
+                  {profile.type === 'founder' ? <Star className="w-6 h-6 text-amber-500 fill-amber-500" /> : <CheckCircle2 className="w-6 h-6 text-primary fill-primary" />}
                 </div>
                 <div className="flex items-center justify-center gap-4">
-                  <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-                    <DialogTrigger asChild><Button variant="outline" className="h-12 rounded-2xl bg-white/5 border-white/5 uppercase font-black text-[10px] tracking-widest px-8 hover:bg-white/10">Edit Protocol</Button></DialogTrigger>
-                    <DialogContent className="max-w-md bg-black border-white/10 p-0 rounded-[3rem] overflow-hidden shadow-2xl">
-                      <DialogHeader className="p-8 border-b border-white/5 bg-secondary/20 flex flex-row items-center justify-between">
-                        <DialogTitle className="text-xl font-black uppercase tracking-tighter">Edit Identity</DialogTitle>
-                        <Button variant="ghost" size="icon" onClick={() => setIsEditModalOpen(false)}><X className="w-5 h-5" /></Button>
-                      </DialogHeader>
-                      <div className="p-8 space-y-6">
-                        <Input value={profile.name} onChange={(e) => setProfile({...profile, name: e.target.value})} className="bg-white/5 border-white/5 h-14 rounded-2xl font-bold px-6" />
-                        <Textarea value={profile.bio} onChange={(e) => setProfile({...profile, bio: e.target.value})} className="bg-white/5 border-white/5 rounded-2xl min-h-[120px] p-6 font-medium" />
-                        <Button onClick={handleSaveProfile} disabled={isSaving} className="w-full btn-primary-gradient h-16 rounded-2xl font-black uppercase tracking-widest text-[11px]">
-                          {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5 mr-3" />} Commit Changes
-                        </Button>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+                  <Button variant="outline" onClick={() => setIsEditModalOpen(true)} className="h-12 rounded-2xl bg-white/5 border-white/5 uppercase font-black text-[10px] tracking-widest px-8 hover:bg-white/10">Edit Protocol</Button>
                 </div>
               </div>
 
@@ -256,23 +190,31 @@ export default function ProfilePage() {
               </div>
 
               <div className="space-y-4">
-                <div className="flex items-center gap-3"><Hexagon className="w-5 h-5 text-amber-500 fill-amber-500" /><p className="text-sm font-black text-amber-500 uppercase tracking-tight">Golden Founder System Architect</p></div>
+                <div className="flex items-center gap-3">
+                  <Hexagon className={cn("w-5 h-5", profile.type === 'founder' ? "text-amber-500 fill-amber-500" : "text-primary fill-primary")} />
+                  <p className={cn("text-sm font-black uppercase tracking-tight", profile.type === 'founder' ? "text-amber-500" : "text-primary")}>
+                    {profile.type === 'founder' ? 'Golden Founder System Architect' : 'Verified Visionary Node'}
+                  </p>
+                </div>
                 <p className="text-sm text-zinc-400 font-medium leading-relaxed max-w-xl">{profile.bio}</p>
               </div>
             </div>
           </div>
 
           <Tabs defaultValue="grid" className="w-full">
-            <div className="flex items-center justify-between border-t border-white/5 h-16 px-4">
-              <TabsList className="bg-transparent h-full flex gap-10 overflow-x-auto no-scrollbar">
-                <TabsTrigger value="grid" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
-                  <Grid className="w-4 h-4 mr-2" /> Stream
+            <div className="flex items-center justify-between border-t border-white/5 h-16 px-4 overflow-x-auto no-scrollbar">
+              <TabsList className="bg-transparent h-full flex gap-10 min-w-max">
+                <TabsTrigger value="grid" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px] gap-2">
+                  <Grid className="w-4 h-4" /> Stream
                 </TabsTrigger>
-                <TabsTrigger value="vault" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
-                  <FolderLock className="w-4 h-4 mr-2" /> Vault
+                <TabsTrigger value="marketplace" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px] gap-2">
+                  <ShoppingBag className="w-4 h-4" /> Market
                 </TabsTrigger>
-                <TabsTrigger value="insights" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px]">
-                  <BarChart3 className="w-4 h-4 mr-2" /> Insights
+                <TabsTrigger value="vault" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px] gap-2">
+                  <FolderLock className="w-4 h-4" /> Vault
+                </TabsTrigger>
+                <TabsTrigger value="insights" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px] gap-2">
+                  <BarChart3 className="w-4 h-4" /> Insights
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -288,6 +230,30 @@ export default function ProfilePage() {
                   </div>
                 ))}
               </div>
+            </TabsContent>
+
+            <TabsContent value="marketplace" className="py-12 px-6">
+               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {MARKETPLACE_PRODUCTS.map(product => (
+                    <div key={product.id} className="glass-card rounded-[3rem] overflow-hidden border-white/5 group hover:bg-white/5 transition-all">
+                       <div className="aspect-square relative overflow-hidden">
+                          <img src={product.image} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
+                          <div className="absolute top-6 left-6 bg-primary/20 backdrop-blur-md px-4 py-1.5 rounded-full border border-primary/30">
+                             <span className="text-[10px] font-black text-primary uppercase tracking-widest">{product.tag}</span>
+                          </div>
+                       </div>
+                       <div className="p-8 space-y-6">
+                          <div className="flex justify-between items-center">
+                             <h3 className="text-sm font-black uppercase tracking-tight">{product.name}</h3>
+                             <p className="text-xs font-black text-primary">₹{product.price}</p>
+                          </div>
+                          <Button onClick={() => handleBuyProduct(product.name)} className="w-full btn-primary-gradient rounded-2xl h-14 uppercase font-black tracking-widest text-[10px] btn-haptic gap-2">
+                             <CreditCard className="w-4 h-4" /> Acquisition Node
+                          </Button>
+                       </div>
+                    </div>
+                  ))}
+               </div>
             </TabsContent>
 
             <TabsContent value="vault" className="py-12 px-6">
@@ -312,28 +278,12 @@ export default function ProfilePage() {
                       </div>
                     </div>
                   ))}
-                  <div className="aspect-square rounded-[3rem] border-2 border-dashed border-white/5 flex flex-col items-center justify-center gap-4 hover:bg-white/5 transition-all cursor-pointer group">
-                     <Plus className="w-10 h-10 text-zinc-800 group-hover:text-primary group-hover:scale-110 transition-all" />
-                     <span className="text-[10px] font-black uppercase tracking-widest text-zinc-700">Hide Asset</span>
-                  </div>
                 </div>
               )}
-            </TabsContent>
-
-            <TabsContent value="insights" className="py-12 space-y-12 px-6">
-               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className="glass-card p-10 rounded-[2.5rem] flex flex-col gap-4 hover:bg-white/5 transition-all">
-                     <TrendingUp className="w-8 h-8 text-primary" />
-                     <p className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Global Reach</p>
-                     <p className="text-4xl font-black">1.4M</p>
-                     <p className="text-[10px] text-emerald-500 font-bold">+12% Pulse Growth</p>
-                  </div>
-               </div>
             </TabsContent>
           </Tabs>
         </header>
 
-        {/* Vault Unlock Modal */}
         <Dialog open={isVaultModalOpen} onOpenChange={setIsVaultModalOpen}>
           <DialogContent className="max-w-sm bg-black border-white/10 p-0 rounded-[3rem] overflow-hidden shadow-2xl">
             <DialogHeader className="p-8 border-b border-white/5 bg-secondary/20 flex flex-row items-center justify-between">
@@ -354,7 +304,7 @@ export default function ProfilePage() {
                  />
                  <p className="text-[9px] text-zinc-600 font-black uppercase tracking-widest mt-4">Hint: Default Protocol 1234</p>
               </div>
-              <Button onClick={handleVaultUnlock} className="w-full btn-primary-gradient h-16 rounded-2xl font-black uppercase tracking-widest text-xs">Authorize Unlock</Button>
+              <Button onClick={handleVaultUnlock} className="w-full btn-primary-gradient h-16 rounded-2xl font-black uppercase tracking-widest text-xs btn-haptic">Authorize Unlock</Button>
             </div>
           </DialogContent>
         </Dialog>
