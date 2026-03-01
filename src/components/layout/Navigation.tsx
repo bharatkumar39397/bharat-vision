@@ -102,7 +102,7 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
                     <AvatarImage src="https://picsum.photos/seed/founder/200/200" alt="Founder" />
                     <AvatarFallback>BK</AvatarFallback>
                   </Avatar>
-                  <div className="absolute -top-1 -right-1 bg-amber-500 rounded-full p-1 shadow-lg founder-glow animate-pulse">
+                  <div className="absolute -top-1 -right-1 bg-amber-500 rounded-full p-1 shadow-lg founder-glow founder-star-glow animate-pulse">
                     <Star className="w-3 h-3 text-black fill-black" />
                   </div>
                 </div>
@@ -110,7 +110,7 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1">
                       <p className="text-sm font-black truncate text-white uppercase tracking-tighter">Bharat Kumar Sah</p>
-                      <Star className="w-3 h-3 text-amber-500 fill-amber-500 founder-glow" />
+                      <Star className="w-3 h-3 text-amber-500 fill-amber-500 founder-glow founder-star-glow" />
                     </div>
                     <p className="text-[10px] text-amber-500 font-bold uppercase tracking-widest">Golden Founder</p>
                   </div>
@@ -127,7 +127,7 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
                       <Avatar className="w-8 h-8 ring-1 ring-white/10">
                         <AvatarImage src={acc.avatar} />
                       </Avatar>
-                      {acc.type === 'founder' && <Star className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 text-amber-500 fill-amber-500" />}
+                      {acc.type === 'founder' && <Star className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 text-amber-500 fill-amber-500 founder-star-glow" />}
                     </div>
                     <div>
                       <p className="text-[11px] font-black uppercase tracking-tight">{acc.name}</p>

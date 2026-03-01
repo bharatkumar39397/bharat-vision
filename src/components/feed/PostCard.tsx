@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { 
   Heart, MessageCircle, Send, Bookmark, MoreHorizontal, CheckCircle2, 
   Star, Play, Pause, Volume2, VolumeX, Share2, Copy, Link as LinkIcon, 
-  UserPlus, Pin, ShieldOff, Flag, Reply, Trash2, PinIcon, ShieldCheck, Zap
+  UserPlus, Pin, ShieldOff, Flag, Reply, Trash2, PinIcon, ShieldCheck, Zap, TrendingUp, Loader2
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -70,39 +70,16 @@ export function PostCard({
   const [showHeartOverlay, setShowHeartOverlay] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
-  const [watchTime, setWatchTime] = useState(0);
+  const [isBuffering, setIsBuffering] = useState(false);
   
   const lastTap = useRef<number>(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const startTime = useRef<number | null>(null);
   const { toast } = useToast();
-
-  // Vision Smart Algorithm: Watch Time Tracking
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            startTime.current = Date.now();
-          } else if (startTime.current) {
-            const duration = Date.now() - startTime.current;
-            setWatchTime(prev => prev + duration);
-            startTime.current = null;
-          }
-        });
-      },
-      { threshold: 0.5 }
-    );
-
-    if (cardRef.current) observer.observe(cardRef.current);
-    return () => observer.disconnect();
-  }, []);
 
   const handleLike = () => {
     setIsLiked(!isLiked);
     setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
-    // Algorithm signal sent
   };
 
   const handleSave = () => {
@@ -134,7 +111,6 @@ export function PostCard({
     }
   };
 
-  // Viral Score Calculation (Hidden Metric)
   const viralScore = Math.floor(((likeCount * 1) + (comments.length * 2) + (shareCount * 5) + (saveCount * 5)) * (isSparkBoosted ? 1.2 : 1));
 
   return (
@@ -152,7 +128,7 @@ export function PostCard({
               <AvatarImage src={userAvatar} alt={username} />
               <AvatarFallback>{username[0]}</AvatarFallback>
             </Avatar>
-            {isFounder && <Star className="absolute -top-1 -right-1 w-3.5 h-3.5 text-amber-500 fill-amber-500 founder-glow" />}
+            {isFounder && <Star className="absolute -top-1 -right-1 w-3.5 h-3.5 text-amber-500 fill-amber-500 founder-glow founder-star-glow" />}
             {isSparkBoosted && (
               <div className="absolute -bottom-1 -right-1 bg-primary rounded-full p-1.5 shadow-xl vision-pulse">
                 <Zap className="w-3 h-3 text-black fill-black" />
@@ -199,8 +175,15 @@ export function PostCard({
               loop
               muted={isMuted}
               playsInline
+              onWaiting={() => setIsBuffering(true)}
+              onPlaying={() => setIsBuffering(false)}
             />
-            {!isPlaying && (
+            {isBuffering && (
+              <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-10">
+                <Loader2 className="w-12 h-12 text-primary animate-spin" />
+              </div>
+            )}
+            {!isPlaying && !isBuffering && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/20">
                 <Play className="w-16 h-16 text-white/50" />
               </div>
@@ -217,6 +200,8 @@ export function PostCard({
             src={mediaUrl} 
             alt={altText} 
             fill
+            priority={id === '1'}
+            loading={id === '1' ? 'eager' : 'lazy'}
             className="object-cover transition-transform duration-[2s] group-hover/card:scale-105"
             sizes="(max-width: 768px) 100vw, 800px"
           />
@@ -227,7 +212,6 @@ export function PostCard({
           </div>
         )}
 
-        {/* Vision Smart Algorithm: Spark Label */}
         {isSparkBoosted && (
           <div className="absolute top-6 left-6 bg-primary/20 backdrop-blur-md px-4 py-2 rounded-2xl border border-primary/30 flex items-center gap-2">
             <Zap className="w-3.5 h-3.5 text-primary fill-primary" />
@@ -286,7 +270,6 @@ export function PostCard({
             <p className="font-black text-[13px] tracking-tight text-zinc-100">
               {likeCount.toLocaleString()} <span className="text-zinc-500 uppercase font-bold text-[9px] ml-1 tracking-[0.2em]">Visions Verified</span>
             </p>
-            {/* Hidden Viral Metric UI (Small indicator) */}
             <div className="flex items-center gap-2 opacity-30">
               <TrendingUp className="w-3 h-3 text-emerald-500" />
               <span className="text-[8px] font-black text-emerald-500 uppercase">Viral Score: {viralScore}</span>
@@ -299,14 +282,5 @@ export function PostCard({
         </div>
       </div>
     </article>
-  );
-}
-
-function TrendingUp({ className }: { className?: string }) {
-  return (
-    <svg className={className} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
-      <polyline points="16 7 22 7 22 13" />
-    </svg>
   );
 }

@@ -9,7 +9,7 @@ import {
   Pin, Menu, Lock, Eye, EyeOff, Palette, LogOut, Plus, ChevronRight,
   Shield, Bell, Smartphone, Globe, Info, DollarSign, Wallet, ArrowUpRight,
   FileText, Download, Database, Cloud, FolderLock, Fingerprint, Unlock,
-  ShoppingBag, Tag, CreditCard, Box
+  ShoppingBag, Tag, CreditCard, Box, EyeNoneIcon, EyeClosed, Accessibility, ScanFace
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -23,16 +23,6 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip, CartesianGrid, BarChart, Bar } from 'recharts';
 import Link from 'next/link';
-
-const INSIGHTS_DATA = [
-  { name: 'Mon', reach: 4200, engage: 2400, earnings: 120 },
-  { name: 'Tue', reach: 3800, engage: 1398, earnings: 110 },
-  { name: 'Wed', reach: 2000, engage: 9800, earnings: 450 },
-  { name: 'Thu', reach: 2780, engage: 3908, earnings: 180 },
-  { name: 'Fri', reach: 1890, engage: 4800, earnings: 220 },
-  { name: 'Sat', reach: 2390, engage: 3800, earnings: 310 },
-  { name: 'Sun', reach: 3490, engage: 4300, earnings: 290 },
-];
 
 const MARKETPLACE_PRODUCTS = [
   { id: 'p1', name: 'Elite Vision Hood', price: '4,999', image: 'https://picsum.photos/seed/hood/400/400', tag: 'Limited' },
@@ -53,6 +43,11 @@ export default function ProfilePage() {
   const [vaultPIN, setVaultPIN] = useState('');
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const { toast } = useToast();
+
+  // Part 16 - Sovereign Privacy States
+  const [hideOnlineStatus, setHideOnlineStatus] = useState(false);
+  const [hideLastSeen, setHideLastSeen] = useState(false);
+  const [blockScreenshots, setBlockScreenshots] = useState(true);
 
   const [profile, setProfile] = useState({
     name: 'Bharat Kumar Sah',
@@ -82,10 +77,6 @@ export default function ProfilePage() {
     } else {
       toast({ variant: 'destructive', title: "Security Violation", description: "Invalid node access code." });
     }
-  };
-
-  const handleBuyProduct = (name: string) => {
-    toast({ title: "Acquisition Initiated", description: `Synchronizing order for ${name}...` });
   };
 
   const formatCount = (count: number) => {
@@ -118,7 +109,7 @@ export default function ProfilePage() {
                   </SheetTitle>
                 </SheetHeader>
                 
-                <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-8">
+                <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-10">
                   <section className="space-y-4">
                     <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Active Protocols</h4>
                     <div className="space-y-2">
@@ -132,8 +123,7 @@ export default function ProfilePage() {
                               <Avatar className="w-10 h-10 ring-1 ring-white/10">
                                 <AvatarImage src={acc.avatar} />
                               </Avatar>
-                              {acc.type === 'founder' && <Star className="absolute -top-1 -right-1 w-3 h-3 text-amber-500 fill-amber-500 founder-glow" />}
-                              {acc.type === 'business' && <ShieldCheck className="absolute -top-1 -right-1 w-3 h-3 text-zinc-400 fill-zinc-400 business-glow" />}
+                              {acc.type === 'founder' && <Star className="absolute -top-1 -right-1 w-3 h-3 text-amber-500 fill-amber-500 founder-glow founder-star-glow" />}
                             </div>
                             <div>
                               <p className="text-xs font-black uppercase tracking-tight">{acc.name}</p>
@@ -148,6 +138,48 @@ export default function ProfilePage() {
                         </div>
                       ))}
                     </div>
+                  </section>
+
+                  {/* Sovereign Privacy Firewall - Part 16 */}
+                  <section className="space-y-6">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4" /> Sovereign Firewall
+                    </h4>
+                    <div className="space-y-4 bg-white/5 p-6 rounded-[2.5rem] border border-white/10">
+                       <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                             <p className="text-xs font-black uppercase tracking-tight">Hide Online Status</p>
+                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Cloak your active presence</p>
+                          </div>
+                          <Switch checked={hideOnlineStatus} onCheckedChange={setHideOnlineStatus} />
+                       </div>
+                       <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                             <p className="text-xs font-black uppercase tracking-tight">Disable Last Seen</p>
+                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Remove temporal tracking</p>
+                          </div>
+                          <Switch checked={hideLastSeen} onCheckedChange={setHideLastSeen} />
+                       </div>
+                       <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                             <p className="text-xs font-black uppercase tracking-tight">Block Screenshots</p>
+                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Protocol-level capture denial</p>
+                          </div>
+                          <Switch checked={blockScreenshots} onCheckedChange={setBlockScreenshots} />
+                       </div>
+                    </div>
+                    <div className="bg-primary/5 p-4 rounded-2xl border border-primary/20 flex items-start gap-3">
+                       <ScanFace className="w-5 h-5 text-primary shrink-0" />
+                       <p className="text-[9px] font-black uppercase text-zinc-400 leading-relaxed">
+                          Incognito Mode active: Reels and Stories watched will not be indexed by the global discovery registry.
+                       </p>
+                    </div>
+                  </section>
+
+                  <section className="space-y-4 pt-4">
+                    <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 text-xs font-black uppercase tracking-widest text-red-500 hover:bg-red-500/10">
+                       Terminate Protocol <LogOut className="w-4 h-4" />
+                    </Button>
                   </section>
                 </div>
               </SheetContent>
@@ -165,7 +197,7 @@ export default function ProfilePage() {
               </Avatar>
               <div className={cn(
                 "absolute -top-4 -right-4 rounded-full p-3 animate-float shadow-2xl",
-                profile.type === 'founder' ? "bg-amber-500 founder-glow" : "bg-zinc-400 business-glow"
+                profile.type === 'founder' ? "bg-amber-500 founder-glow founder-star-glow" : "bg-zinc-400 business-glow"
               )}>
                 {profile.type === 'founder' ? <Star className="w-8 h-8 text-black fill-black" /> : <ShieldCheck className="w-8 h-8 text-black" />}
               </div>
@@ -176,7 +208,7 @@ export default function ProfilePage() {
               <div className="flex flex-col md:flex-row md:items-center gap-6">
                 <div className="flex items-center justify-center md:justify-start gap-3">
                   <h1 className="text-3xl font-black tracking-tighter uppercase">{profile.name}</h1>
-                  {profile.type === 'founder' ? <Star className="w-6 h-6 text-amber-500 fill-amber-500" /> : <CheckCircle2 className="w-6 h-6 text-primary fill-primary" />}
+                  {profile.type === 'founder' ? <Star className="w-6 h-6 text-amber-500 fill-amber-500 founder-star-glow" /> : <CheckCircle2 className="w-6 h-6 text-primary fill-primary" />}
                 </div>
                 <div className="flex items-center justify-center gap-4">
                   <Button variant="outline" onClick={() => setIsEditModalOpen(true)} className="h-12 rounded-2xl bg-white/5 border-white/5 uppercase font-black text-[10px] tracking-widest px-8 hover:bg-white/10">Edit Protocol</Button>
@@ -213,9 +245,6 @@ export default function ProfilePage() {
                 <TabsTrigger value="vault" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px] gap-2">
                   <FolderLock className="w-4 h-4" /> Vault
                 </TabsTrigger>
-                <TabsTrigger value="insights" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary uppercase text-[10px] font-black tracking-widest transition-all min-w-[100px] gap-2">
-                  <BarChart3 className="w-4 h-4" /> Insights
-                </TabsTrigger>
               </TabsList>
             </div>
 
@@ -247,7 +276,7 @@ export default function ProfilePage() {
                              <h3 className="text-sm font-black uppercase tracking-tight">{product.name}</h3>
                              <p className="text-xs font-black text-primary">₹{product.price}</p>
                           </div>
-                          <Button onClick={() => handleBuyProduct(product.name)} className="w-full btn-primary-gradient rounded-2xl h-14 uppercase font-black tracking-widest text-[10px] btn-haptic gap-2">
+                          <Button className="w-full btn-primary-gradient rounded-2xl h-14 uppercase font-black tracking-widest text-[10px] btn-haptic gap-2">
                              <CreditCard className="w-4 h-4" /> Acquisition Node
                           </Button>
                        </div>
