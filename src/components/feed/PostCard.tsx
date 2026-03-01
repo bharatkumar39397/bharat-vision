@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef } from 'react';
@@ -57,7 +56,7 @@ export function PostCard({
     if (now - lastTap.current < 300) {
       if (!isLiked) handleLike();
       setShowHeartOverlay(true);
-      setTimeout(() => setShowHeartOverlay(false), 1000);
+      setTimeout(() => setShowHeartOverlay(false), 800);
     }
     lastTap.current = now;
   };
@@ -94,12 +93,12 @@ export function PostCard({
   const displayFounderBadge = isFounder || username === 'bharat_ceo';
 
   return (
-    <article className="glass-card rounded-[2.5rem] overflow-hidden mb-16 animate-fade-in group/card w-full max-w-2xl mx-auto smooth-transition bg-black border-white/5 shadow-2xl">
+    <article className="glass-card rounded-[2.5rem] overflow-hidden mb-16 animate-fade-in group/card w-full max-w-2xl mx-auto smooth-transition bg-black border-white/5 shadow-2xl hardware-accelerated">
       <div className="flex items-center justify-between p-6">
         <div className="flex items-center gap-4">
           <div className="relative">
             <Avatar className={cn("w-14 h-14 transition-transform duration-500 group-hover/card:scale-110", displayFounderBadge ? "ring-2 ring-accent" : "ring-1 ring-white/10")}>
-              <AvatarImage src={userAvatar} />
+              <AvatarImage src={userAvatar} alt={username} />
               <AvatarFallback>{username[0]}</AvatarFallback>
             </Avatar>
             {displayFounderBadge && (
@@ -119,7 +118,7 @@ export function PostCard({
             <p className="text-[10px] text-zinc-500 uppercase tracking-[0.3em] font-black">{timestamp}</p>
           </div>
         </div>
-        <Button variant="ghost" size="icon" className="hover:bg-white/5 rounded-full w-12 h-12">
+        <Button variant="ghost" size="icon" className="hover:bg-white/5 rounded-full w-12 h-12 btn-haptic">
           <MoreHorizontal className="w-6 h-6 text-zinc-600" />
         </Button>
       </div>
@@ -137,13 +136,14 @@ export function PostCard({
               loop
               muted={isMuted}
               playsInline
+              preload="metadata"
             />
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover/video:opacity-100 transition-opacity">
+            <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover/video:opacity-100 transition-opacity duration-300">
               {isPlaying ? <Pause className="w-16 h-16 text-white/50" /> : <Play className="w-16 h-16 text-white/50" />}
             </div>
             <button 
               onClick={(e) => { e.stopPropagation(); setIsMuted(!isMuted); }}
-              className="absolute bottom-6 right-6 p-3 rounded-full bg-black/40 backdrop-blur-md border border-white/10 hover:bg-black/60 transition-all z-10"
+              className="absolute bottom-6 right-6 p-3 rounded-full bg-black/40 backdrop-blur-md border border-white/10 hover:bg-black/60 transition-all z-10 btn-haptic"
             >
               {isMuted ? <VolumeX className="w-5 h-5 text-white" /> : <Volume2 className="w-5 h-5 text-white" />}
             </button>
@@ -155,6 +155,7 @@ export function PostCard({
             fill
             className="object-cover transition-transform duration-[2s] group-hover/card:scale-105"
             sizes="(max-width: 768px) 100vw, 800px"
+            loading="lazy"
           />
         )}
         {showHeartOverlay && (
@@ -211,7 +212,7 @@ export function PostCard({
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
                     />
-                    <Button type="submit" variant="ghost" className="text-primary font-black uppercase text-[10px] tracking-widest">Send</Button>
+                    <Button type="submit" variant="ghost" className="text-primary font-black uppercase text-[10px] tracking-widest btn-haptic">Send</Button>
                   </div>
                 </form>
               </DialogContent>
@@ -228,19 +229,19 @@ export function PostCard({
                   <DialogTitle className="text-xl font-black uppercase tracking-tighter text-center">Distribute Vision</DialogTitle>
                 </DialogHeader>
                 <div className="grid grid-cols-2 gap-4">
-                  <Button variant="outline" onClick={() => handleShare('Registry')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2">
+                  <Button variant="outline" onClick={() => handleShare('Registry')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2 btn-haptic">
                     <UserPlus className="w-5 h-5 text-primary" />
                     <span className="text-[9px] font-black uppercase tracking-widest">Registry</span>
                   </Button>
-                  <Button variant="outline" onClick={() => handleShare('Direct')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2">
+                  <Button variant="outline" onClick={() => handleShare('Direct')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2 btn-haptic">
                     <Send className="w-5 h-5 text-accent" />
                     <span className="text-[9px] font-black uppercase tracking-widest">Direct</span>
                   </Button>
-                  <Button variant="outline" onClick={() => handleShare('Link')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2">
+                  <Button variant="outline" onClick={() => handleShare('Link')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2 btn-haptic">
                     <LinkIcon className="w-5 h-5 text-emerald-500" />
                     <span className="text-[9px] font-black uppercase tracking-widest">Copy Link</span>
                   </Button>
-                  <Button variant="outline" onClick={() => handleShare('External')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2">
+                  <Button variant="outline" onClick={() => handleShare('External')} className="h-16 rounded-2xl border-white/5 bg-white/5 flex flex-col gap-2 btn-haptic">
                     <Copy className="w-5 h-5 text-zinc-500" />
                     <span className="text-[9px] font-black uppercase tracking-widest">More</span>
                   </Button>

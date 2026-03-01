@@ -21,7 +21,7 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
   return (
     <>
       {/* Desktop Sidebar */}
-      <nav className="fixed left-0 top-0 h-screen w-20 xl:w-72 border-r border-white/5 bg-black flex flex-col p-6 transition-all duration-300 z-50 hidden md:flex smooth-transition">
+      <nav className="fixed left-0 top-0 h-screen w-20 xl:w-72 border-r border-white/5 bg-black flex flex-col p-6 transition-all duration-500 z-50 hidden md:flex smooth-transition hardware-accelerated">
         <div className="flex items-center gap-3 px-2 mb-12">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20 vision-pulse">
             <Hexagon className="text-black fill-black w-7 h-7" />
@@ -69,10 +69,10 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
           <Link href="/profile/me" className="flex items-center gap-4 p-3 rounded-2xl hover:bg-white/5 transition-all group btn-haptic">
             <div className="relative">
               <Avatar className="w-12 h-12 ring-2 ring-amber-500/20">
-                <AvatarImage src="https://picsum.photos/seed/founder/200/200" />
+                <AvatarImage src="https://picsum.photos/seed/founder/200/200" alt="Founder" />
                 <AvatarFallback>BK</AvatarFallback>
               </Avatar>
-              <div className="absolute -top-1 -right-1 bg-amber-500 rounded-full p-1 shadow-lg founder-glow">
+              <div className="absolute -top-1 -right-1 bg-amber-500 rounded-full p-1 shadow-lg founder-glow animate-pulse">
                 <Star className="w-3 h-3 text-black fill-black" />
               </div>
             </div>
@@ -94,22 +94,22 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
       </nav>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 h-16 bg-black border-t border-white/5 flex items-center justify-around md:hidden z-50 px-4 backdrop-blur-md bg-black/80">
+      <nav className="fixed bottom-0 left-0 right-0 h-20 bg-black/80 border-t border-white/5 flex items-center justify-around md:hidden z-50 px-4 backdrop-blur-xl hardware-accelerated">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.href;
           
           if (item.isAction) {
             return (
-              <button key={item.label} onClick={onCreatePost} className="p-2 btn-haptic">
+              <button key={item.label} onClick={onCreatePost} className="p-3 btn-haptic bg-white/5 rounded-2xl border border-white/5">
                 <Icon className="w-7 h-7 text-white" />
               </button>
             );
           }
           
           return (
-            <Link key={item.label} href={item.href} className="p-2 btn-haptic">
-              <Icon className={cn("w-7 h-7", isActive ? "text-white" : "text-zinc-500")} />
+            <Link key={item.label} href={item.href} className="p-3 btn-haptic group">
+              <Icon className={cn("w-7 h-7 transition-all duration-300", isActive ? "text-primary scale-110" : "text-zinc-500 group-hover:text-white")} />
             </Link>
           );
         })}
