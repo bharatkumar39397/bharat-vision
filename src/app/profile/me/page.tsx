@@ -10,7 +10,8 @@ import {
   Shield, Bell, Smartphone, Globe, Info, DollarSign, Wallet, ArrowUpRight,
   FileText, Download, Database, Cloud, FolderLock, Fingerprint, Unlock,
   ShoppingBag, Tag, CreditCard, Box, EyeClosed, Accessibility, ScanFace, 
-  History, Laptop, Smartphone as MobileIcon, MapPin, KeyRound, AlertCircle
+  History, Laptop, Smartphone as MobileIcon, MapPin, KeyRound, AlertCircle,
+  Share2, MessageSquare, Headphones, Languages, UserCheck, ShieldQuestion
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -49,8 +50,11 @@ export default function ProfilePage() {
   const [isVaultModalOpen, setIsVaultModalOpen] = useState(false);
   const { toast } = useToast();
 
+  // Stealth & Privacy States
+  const [stealthVision, setStealthVision] = useState(false);
   const [hideOnlineStatus, setHideOnlineStatus] = useState(false);
   const [hideLastSeen, setHideLastSeen] = useState(false);
+  const [disableReadReceipts, setDisableReadReceipts] = useState(false);
   const [blockScreenshots, setBlockScreenshots] = useState(true);
   const [mfaEnabled, setMfaEnabled] = useState(false);
 
@@ -102,8 +106,10 @@ export default function ProfilePage() {
         <header className="w-full max-w-5xl px-6 md:px-12 py-16 space-y-12">
           <div className="flex justify-between items-center mb-4">
              <div className="flex items-center gap-4 bg-white/5 border border-white/5 px-6 py-2 rounded-2xl">
-                <ShieldCheck className="w-4 h-4 text-primary vision-shield-glow" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">Vision Shield Active</span>
+                <ShieldCheck className={cn("w-4 h-4 vision-shield-glow", stealthVision ? "text-primary" : "text-zinc-600")} />
+                <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
+                  {stealthVision ? "Stealth Protocol Active" : "Vision Shield Active"}
+                </span>
              </div>
             <Sheet>
               <SheetTrigger asChild>
@@ -114,38 +120,82 @@ export default function ProfilePage() {
               <SheetContent side="right" className="bg-black border-l border-white/10 w-full md:max-w-md p-0 overflow-hidden hardware-accelerated">
                 <SheetHeader className="p-8 border-b border-white/5 bg-secondary/20">
                   <SheetTitle className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
-                    <ShieldCheck className="w-5 h-5 text-primary" /> Security Registry
+                    <Settings className="w-5 h-5 text-primary" /> Advanced Registry
                   </SheetTitle>
                 </SheetHeader>
                 
                 <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-10 pb-24">
-                  <section className="space-y-4">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Active Protocol Nodes</h4>
-                    <div className="space-y-2">
-                      {MOCK_ACCOUNTS.map(acc => (
-                        <div key={acc.id} className={cn(
-                          "p-4 rounded-[2rem] flex items-center justify-between border transition-all cursor-pointer group",
-                          acc.active ? "bg-primary/10 border-primary/30" : "bg-white/5 border-white/5 hover:bg-white/10"
-                        )}>
-                          <div className="flex items-center gap-4">
-                            <div className="relative">
-                              <Avatar className="w-10 h-10 ring-1 ring-white/10">
-                                <AvatarImage src={acc.avatar} />
-                              </Avatar>
-                              {acc.type === 'founder' && <Star className="absolute -top-1 -right-1 w-3 h-3 text-amber-500 fill-amber-500 founder-glow founder-star-glow" />}
-                            </div>
-                            <div>
-                              <p className="text-xs font-black uppercase tracking-tight">{acc.name}</p>
-                              <p className="text-[9px] text-zinc-500 font-bold uppercase">@{acc.handle}</p>
-                            </div>
+                  {/* Part 18: Stealth & Firewall */}
+                  <section className="space-y-6">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4" /> Sovereign Firewall
+                    </h4>
+                    <div className="space-y-4 bg-white/5 p-6 rounded-[2.5rem] border border-white/10">
+                       <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                             <p className="text-xs font-black uppercase tracking-tight text-primary">Stealth Vision</p>
+                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Anonymous views & offline status</p>
                           </div>
-                          {acc.active ? (
-                            <div className="w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_10px_rgba(102,172,255,1)]" />
-                          ) : (
-                            <Button variant="ghost" size="sm" className="text-[9px] font-black uppercase tracking-widest text-primary opacity-0 group-hover:opacity-100">Switch</Button>
-                          )}
-                        </div>
-                      ))}
+                          <Switch checked={stealthVision} onCheckedChange={setStealthVision} />
+                       </div>
+                       <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                             <p className="text-xs font-black uppercase tracking-tight">Hide Online Status</p>
+                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Cloak your active presence</p>
+                          </div>
+                          <Switch checked={hideOnlineStatus} onCheckedChange={setHideOnlineStatus} />
+                       </div>
+                       <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                             <p className="text-xs font-black uppercase tracking-tight">Disable Read Receipts</p>
+                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Suppress acknowledge signal</p>
+                          </div>
+                          <Switch checked={disableReadReceipts} onCheckedChange={setDisableReadReceipts} />
+                       </div>
+                       <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                             <p className="text-xs font-black uppercase tracking-tight">Block Screenshots</p>
+                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Protocol-level capture denial</p>
+                          </div>
+                          <Switch checked={blockScreenshots} onCheckedChange={setBlockScreenshots} />
+                       </div>
+                    </div>
+                  </section>
+
+                  {/* Part 18: Content Preferences */}
+                  <section className="space-y-6">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Ultimate Settings Vault</h4>
+                    <div className="space-y-3">
+                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                          <div className="flex items-center gap-4">
+                             <Eye className="w-4 h-4 text-zinc-500" /> Content Preferences
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-zinc-800" />
+                       </Button>
+                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                          <div className="flex items-center gap-4">
+                             <Share2 className="w-4 h-4 text-zinc-500" /> Sharing & Remixing
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-zinc-800" />
+                       </Button>
+                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                          <div className="flex items-center gap-4">
+                             <UserCheck className="w-4 h-4 text-zinc-500" /> Supervision
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-zinc-800" />
+                       </Button>
+                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                          <div className="flex items-center gap-4">
+                             <Accessibility className="w-4 h-4 text-zinc-500" /> Accessibility
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-zinc-800" />
+                       </Button>
+                       <Button variant="ghost" className="w-full h-14 rounded-2xl justify-between px-6 bg-white/5 hover:bg-white/10 text-[10px] font-black uppercase tracking-widest border border-white/5">
+                          <div className="flex items-center gap-4">
+                             <Languages className="w-4 h-4 text-zinc-500" /> Language Registry
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-zinc-800" />
+                       </Button>
                     </div>
                   </section>
 
@@ -175,58 +225,6 @@ export default function ProfilePage() {
                       <Button onClick={handleRemoteLogout} variant="outline" className="w-full h-14 rounded-2xl border-primary/20 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10">
                         Remote Purge All Nodes
                       </Button>
-                    </div>
-                  </section>
-
-                  <section className="space-y-6">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-amber-500 ml-2 flex items-center gap-2">
-                      <KeyRound className="w-4 h-4" /> Multi-Factor Protocol
-                    </h4>
-                    <div className="bg-amber-500/5 p-6 rounded-[2.5rem] border border-amber-500/20 space-y-4">
-                       <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                             <p className="text-xs font-black uppercase tracking-tight">Authenticator App</p>
-                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Use Vision Auth for MFA</p>
-                          </div>
-                          <Switch checked={mfaEnabled} onCheckedChange={setMfaEnabled} />
-                       </div>
-                       {mfaEnabled && (
-                         <div className="p-4 bg-black/40 rounded-2xl border border-white/5 animate-in fade-in slide-in-from-top-4">
-                            <div className="aspect-square w-32 mx-auto bg-white p-2 rounded-xl mb-4">
-                               <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=BharatVisionMFA" className="w-full h-full" alt="MFA QR" />
-                            </div>
-                            <p className="text-[8px] text-center font-black uppercase text-zinc-500">Scan to link authenticator node</p>
-                         </div>
-                       )}
-                    </div>
-                  </section>
-
-                  <section className="space-y-6">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-primary ml-2 flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4" /> Sovereign Firewall
-                    </h4>
-                    <div className="space-y-4 bg-white/5 p-6 rounded-[2.5rem] border border-white/10">
-                       <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                             <p className="text-xs font-black uppercase tracking-tight">Hide Online Status</p>
-                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Cloak your active presence</p>
-                          </div>
-                          <Switch checked={hideOnlineStatus} onCheckedChange={setHideOnlineStatus} />
-                       </div>
-                       <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                             <p className="text-xs font-black uppercase tracking-tight">Disable Last Seen</p>
-                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Remove temporal tracking</p>
-                          </div>
-                          <Switch checked={hideLastSeen} onCheckedChange={setHideLastSeen} />
-                       </div>
-                       <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                             <p className="text-xs font-black uppercase tracking-tight">Block Screenshots</p>
-                             <p className="text-[9px] text-zinc-500 uppercase font-bold">Protocol-level capture denial</p>
-                          </div>
-                          <Switch checked={blockScreenshots} onCheckedChange={setBlockScreenshots} />
-                       </div>
                     </div>
                   </section>
 

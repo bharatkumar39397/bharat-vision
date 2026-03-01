@@ -9,7 +9,7 @@ import {
   Paperclip, Loader2, ShieldCheck, Users, Camera, 
   MicOff, VideoOff, PhoneOff, UserMinus, UserPlus, Trash2, X,
   Reply, Forward, Monitor, History, UserPlus2, Volume2, Share2,
-  Sparkles, FileText, Download, Trash, Shield
+  Sparkles, FileText, Download, Trash, Shield, Eye, EyeOff
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -52,6 +52,7 @@ export default function MessagesPage() {
   const [isCameraOff, setIsCameraOff] = useState(false);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [replyTo, setReplyTo] = useState<any>(null);
+  const [stealthActive, setStealthActive] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -80,11 +81,17 @@ export default function MessagesPage() {
     setNewMessage('');
     setReplyTo(null);
 
+    // Part 18: Double-Tick Protocol Simulation
     setTimeout(() => {
+      // Step 2: Delivered (Double Gray)
       setMessages(prev => prev.map(m => m.id === msg.id ? { ...m, status: 'delivered' } : m));
+      
       setIsTyping(true);
       setTimeout(() => {
         setIsTyping(false);
+        // Step 3: Read (Blue Glow) - Only if recipient doesn't have stealth vision
+        setMessages(prev => prev.map(m => m.id === msg.id ? { ...m, status: stealthActive ? 'delivered' : 'read' } : m));
+        
         const response = {
           id: Date.now() + 1,
           sender: 'other',
@@ -93,14 +100,22 @@ export default function MessagesPage() {
           status: 'read',
           reactions: []
         };
-        setMessages(prev => {
-          const updated = [...prev];
-          const lastMe = updated.findLast(m => m.sender === 'me');
-          if (lastMe) lastMe.status = 'read';
-          return [...updated, response];
-        });
+        setMessages(prev => [...prev, response]);
       }, 2500);
     }, 800);
+  };
+
+  const toggleReaction = (msgId: number) => {
+    setMessages(prev => prev.map(m => {
+      if (m.id === msgId) {
+        const hasReaction = m.reactions.includes('❤️');
+        return {
+          ...m,
+          reactions: hasReaction ? m.reactions.filter(r => r !== '❤️') : [...m.reactions, '❤️']
+        };
+      }
+      return m;
+    }));
   };
 
   const initiateCall = (type: 'voice' | 'video') => {
@@ -141,6 +156,17 @@ export default function MessagesPage() {
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-black tracking-tighter uppercase">Messenger</h1>
               <div className="flex gap-2">
+                <Button 
+                  onClick={() => {
+                    setStealthActive(!stealthActive);
+                    toast({ title: !stealthActive ? "Stealth Protocol ON" : "Stealth Protocol OFF", description: !stealthActive ? "Read receipts & status cloaked." : "Standard tracking enabled." });
+                  }}
+                  variant="ghost" 
+                  size="icon" 
+                  className={cn("rounded-2xl w-12 h-12 transition-all", stealthActive ? "bg-primary/20 text-primary border border-primary/30" : "bg-white/5")}
+                >
+                  {stealthActive ? <EyeOff className="w-6 h-6" /> : <Eye className="w-6 h-6 text-zinc-600" />}
+                </Button>
                 <Dialog>
                   <DialogTrigger asChild>
                     <Button variant="ghost" size="icon" className="rounded-2xl bg-white/5 w-12 h-12 hover:bg-white/10">
@@ -167,22 +193,6 @@ export default function MessagesPage() {
                     </div>
                   </DialogContent>
                 </Dialog>
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button variant="ghost" size="icon" className="rounded-2xl bg-white/5 w-12 h-12 hover:bg-white/10">
-                      <Plus className="w-6 h-6 text-zinc-500" />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="bg-black border-white/10 rounded-[3rem] p-8 max-w-sm">
-                    <DialogHeader>
-                      <DialogTitle className="text-xl font-black uppercase tracking-tighter text-center">Elite Group Initializer</DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-6 mt-8">
-                      <Input placeholder="Registry Group Name..." className="h-14 bg-white/5 border-white/5 rounded-2xl font-bold px-6" />
-                      <Button className="w-full btn-primary-gradient h-14 rounded-2xl uppercase font-black tracking-widest text-xs">Authorize Group</Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
               </div>
             </div>
             <div className="relative bg-white/5 rounded-2xl p-4 flex items-center gap-3 border border-white/5 group focus-within:border-primary/50 transition-all">
@@ -205,7 +215,7 @@ export default function MessagesPage() {
                   <Avatar className="w-14 h-14 ring-1 ring-white/10">
                     <AvatarImage src={`https://picsum.photos/seed/chat${chat.id}/100/100`} />
                   </Avatar>
-                  {chat.active && <div className="absolute bottom-0 right-0 w-4 h-4 bg-emerald-500 rounded-full border-4 border-black" />}
+                  {(chat.active && !stealthActive) && <div className="absolute bottom-0 right-0 w-4 h-4 bg-emerald-500 rounded-full border-4 border-black" />}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-center mb-1">
@@ -286,11 +296,21 @@ export default function MessagesPage() {
                 </div>
 
                 {messages.map((msg) => (
-                  <div key={msg.id} className={cn("flex flex-col max-w-[75%] animate-in fade-in slide-in-from-bottom-2", msg.sender === 'me' ? "self-end items-end" : "self-start items-start")}>
+                  <div 
+                    key={msg.id} 
+                    onDoubleClick={() => toggleReaction(msg.id)}
+                    className={cn("flex flex-col max-w-[75%] animate-in fade-in slide-in-from-bottom-2", msg.sender === 'me' ? "self-end items-end" : "self-start items-start")}
+                  >
                     <div className={cn(
                       "p-6 rounded-[2.5rem] text-sm leading-relaxed shadow-xl relative group transition-all",
                       msg.sender === 'me' ? "bg-primary text-black rounded-tr-none font-bold" : "bg-white/5 text-white rounded-tl-none border border-white/5"
                     )}>
+                      {msg.replyTo && (
+                        <div className="bg-black/10 p-3 rounded-2xl mb-3 border-l-4 border-black/20 opacity-60">
+                           <p className="text-[9px] font-black uppercase mb-1">{msg.replyTo.sender === 'me' ? 'You' : 'Node'}</p>
+                           <p className="text-[10px] truncate">{msg.replyTo.text}</p>
+                        </div>
+                      )}
                       {msg.isVoice ? (
                         <div className="flex items-center gap-4">
                            <div className="flex items-end gap-1 h-8">
@@ -305,6 +325,13 @@ export default function MessagesPage() {
                         <p>{msg.text}</p>
                       )}
                       
+                      {/* Reactions */}
+                      {msg.reactions.length > 0 && (
+                        <div className="absolute -bottom-2 -left-2 bg-black/80 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/10 flex gap-1 shadow-lg">
+                           {msg.reactions.map((r, i) => <span key={i} className="text-[10px]">{r}</span>)}
+                        </div>
+                      )}
+
                       <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                          <button onClick={() => handleForwardMessage(msg)} className="p-1.5 bg-black/20 rounded-lg hover:bg-black/40"><Forward className="w-3 h-3" /></button>
                          <button onClick={() => setReplyTo(msg)} className="p-1.5 bg-black/20 rounded-lg hover:bg-black/40"><Reply className="w-3 h-3" /></button>
@@ -312,7 +339,13 @@ export default function MessagesPage() {
                     </div>
                     <div className="flex items-center gap-2 mt-3 px-3">
                       <span className="text-[9px] text-zinc-600 font-black">{msg.time}</span>
-                      {msg.sender === 'me' && <CheckCheck className={cn("w-3 h-3", msg.status === 'read' ? "text-primary" : "text-zinc-600")} />}
+                      {msg.sender === 'me' && (
+                        <div className="flex items-center">
+                           {msg.status === 'sent' && <Check className="w-3 h-3 text-zinc-600" />}
+                           {msg.status === 'delivered' && <CheckCheck className="w-3 h-3 text-zinc-600" />}
+                           {msg.status === 'read' && <CheckCheck className="w-3 h-3 text-primary vision-shield-glow" />}
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -330,6 +363,21 @@ export default function MessagesPage() {
               </div>
 
               <footer className="p-8 bg-black/80 backdrop-blur-xl border-t border-white/5 space-y-4">
+                {replyTo && (
+                  <div className="bg-white/5 p-4 rounded-2xl flex items-center justify-between border border-white/5 animate-in slide-in-from-bottom-2">
+                     <div className="flex items-center gap-4">
+                        <Reply className="w-4 h-4 text-primary" />
+                        <div className="min-w-0">
+                           <p className="text-[10px] font-black uppercase text-zinc-500">Replying to {replyTo.sender === 'me' ? 'Yourself' : 'Node'}</p>
+                           <p className="text-xs text-zinc-300 truncate max-w-sm">{replyTo.text}</p>
+                        </div>
+                     </div>
+                     <Button variant="ghost" size="icon" onClick={() => setReplyTo(null)} className="h-8 w-8 rounded-full">
+                        <X className="w-4 h-4" />
+                     </Button>
+                  </div>
+                )}
+
                 <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
                    {AI_SUGGESTIONS.map((suggestion, i) => (
                       <Button 
