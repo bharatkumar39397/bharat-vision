@@ -1,8 +1,7 @@
-
 "use client";
 
 import { useState } from 'react';
-import { X, ShieldCheck, Mail, Phone, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react';
+import { X, ShieldCheck, ArrowRight, CheckCircle2, Loader2, KeyRound } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,17 +21,16 @@ export function ForgotPasswordModal({ isOpen, onClose }: { isOpen: boolean; onCl
     e.preventDefault();
     if (!identity) return;
     setIsLoading(true);
-    // Simulate API call
     setTimeout(() => {
       setIsLoading(false);
       setStep('otp');
-      toast({ title: "OTP Sent", description: "Verification code sent to your registered contact." });
+      toast({ title: "Secure Code Sent", description: "Identity verification initiated via private channel." });
     }, 1200);
   };
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (otp.length < 4) return;
+    if (otp.length < 6) return;
     setIsLoading(true);
     setTimeout(() => {
       setIsLoading(false);
@@ -58,99 +56,103 @@ export function ForgotPasswordModal({ isOpen, onClose }: { isOpen: boolean; onCl
 
   return (
     <Dialog open={isOpen} onOpenChange={resetAll}>
-      <DialogContent className="max-w-md bg-[#0D0F14] border-white/5 p-0 overflow-hidden shadow-2xl">
-        <DialogHeader className="p-6 border-b border-white/5">
+      <DialogContent className="max-w-md bg-black border-white/10 p-0 overflow-hidden shadow-[0_0_100px_rgba(0,0,0,1)] rounded-[3rem]">
+        <DialogHeader className="p-8 border-b border-white/5 bg-secondary/20">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10">
-                <ShieldCheck className="w-5 h-5 text-primary" />
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-2xl bg-primary/10 shadow-[0_0_30px_rgba(102,172,255,0.1)]">
+                <ShieldCheck className="w-6 h-6 text-primary" />
               </div>
-              <DialogTitle className="text-xl font-bold tracking-tight">Account Recovery</DialogTitle>
+              <DialogTitle className="text-2xl font-black tracking-tighter uppercase">Protocol Recovery</DialogTitle>
             </div>
-            <Button variant="ghost" size="icon" onClick={resetAll} className="rounded-full hover:bg-white/5">
-              <X className="w-4 h-4" />
+            <Button variant="ghost" size="icon" onClick={resetAll} className="rounded-full hover:bg-white/5 transition-all">
+              <X className="w-5 h-5" />
             </Button>
           </div>
         </DialogHeader>
 
-        <div className="p-6">
+        <div className="p-10">
           {step === 'identity' && (
-            <form onSubmit={handleSendOtp} className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
-              <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-widest text-muted-foreground ml-1">Email or Mobile</Label>
+            <form onSubmit={handleSendOtp} className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
+              <div className="space-y-3">
+                <Label className="text-[10px] uppercase tracking-[0.4em] font-black text-zinc-500 ml-1">Identity Vector (Email/Mobile/ID)</Label>
                 <Input 
-                  placeholder="Enter registered ID" 
+                  placeholder="ID-000000" 
                   value={identity}
                   onChange={(e) => setIdentity(e.target.value)}
-                  className="bg-white/5 border-white/10 h-12 rounded-xl focus:border-primary transition-all"
+                  className="bg-white/5 border-white/5 h-16 rounded-2xl focus:border-primary/50 text-center font-bold tracking-widest transition-all text-xl"
                   required
                 />
-                <p className="text-[10px] text-muted-foreground ml-1 italic">
-                  * System will auto-detect method for secure delivery
+                <p className="text-[9px] text-zinc-600 uppercase tracking-widest ml-1 font-black">
+                  * Biometric or secondary verification may be required
                 </p>
               </div>
-              <Button type="submit" disabled={isLoading} className="w-full btn-primary-gradient rounded-xl h-12 shadow-lg shadow-primary/20">
-                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Send Secure OTP"}
+              <Button type="submit" disabled={isLoading} className="w-full btn-primary-gradient rounded-2xl h-16 shadow-2xl shadow-primary/20 uppercase font-black tracking-[0.3em] text-[12px]">
+                {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Initiate Verification"}
               </Button>
             </form>
           )}
 
           {step === 'otp' && (
-            <form onSubmit={handleVerifyOtp} className="space-y-6 animate-in fade-in slide-in-from-bottom-2 text-center">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-xs uppercase tracking-widest text-muted-foreground">Verification Code</Label>
-                  <div className="flex justify-center gap-2">
-                    <Input 
-                      placeholder="000000" 
-                      value={otp}
-                      maxLength={6}
-                      onChange={(e) => setOtp(e.target.value)}
-                      className="bg-white/5 border-white/10 h-16 text-center text-3xl font-bold tracking-[0.5em] rounded-xl focus:border-primary transition-all"
-                      required
-                    />
-                  </div>
+            <form onSubmit={handleVerifyOtp} className="space-y-8 animate-in fade-in slide-in-from-bottom-4 text-center">
+              <div className="space-y-6">
+                <div className="space-y-4">
+                  <Label className="text-[10px] uppercase tracking-[0.4em] font-black text-zinc-500">Encrypted Pulse Code</Label>
+                  <Input 
+                    placeholder="0 0 0 0 0 0" 
+                    value={otp}
+                    maxLength={6}
+                    onChange={(e) => setOtp(e.target.value)}
+                    className="bg-white/5 border-white/5 h-20 text-center text-4xl font-black tracking-[1em] rounded-2xl focus:border-primary/50 transition-all placeholder:text-zinc-800"
+                    required
+                  />
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Code expires in <span className="text-primary font-bold">02:59</span>
+                <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest">
+                  Vector remains active for <span className="text-primary animate-pulse">01:59</span>
                 </p>
               </div>
-              <Button type="submit" disabled={isLoading || otp.length < 4} className="w-full btn-primary-gradient rounded-xl h-12 shadow-lg shadow-primary/20">
-                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Verify Identity"}
+              <Button type="submit" disabled={isLoading || otp.length < 6} className="w-full btn-primary-gradient rounded-2xl h-16 shadow-2xl shadow-primary/20 uppercase font-black tracking-[0.3em] text-[12px]">
+                {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Authorize Access"}
               </Button>
-              <button type="button" className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground hover:text-primary transition-colors">
-                Didn't receive code? Resend
+              <button type="button" className="text-[9px] uppercase tracking-[0.4em] font-black text-zinc-600 hover:text-white transition-colors">
+                Redeliver Pulse Code?
               </button>
             </form>
           )}
 
           {step === 'reset' && (
-            <form onSubmit={handleReset} className="space-y-4 animate-in fade-in slide-in-from-bottom-2">
-              <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-widest text-muted-foreground ml-1">New Password</Label>
-                <Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 h-12 rounded-xl" required />
+            <form onSubmit={handleReset} className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
+              <div className="space-y-3 group">
+                <Label className="text-[10px] uppercase tracking-[0.4em] font-black text-zinc-500 ml-1">New Master Pass</Label>
+                <div className="relative">
+                  <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-600 group-focus-within:text-primary" />
+                  <Input type="password" placeholder="••••••••" className="h-16 pl-12 bg-white/5 border-white/5 rounded-2xl focus:border-primary/50" required />
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-widest text-muted-foreground ml-1">Confirm New Password</Label>
-                <Input type="password" placeholder="••••••••" className="bg-white/5 border-white/10 h-12 rounded-xl" required />
+              <div className="space-y-3 group">
+                <Label className="text-[10px] uppercase tracking-[0.4em] font-black text-zinc-500 ml-1">Confirm Protocol Pass</Label>
+                <div className="relative">
+                  <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-600 group-focus-within:text-primary" />
+                  <Input type="password" placeholder="••••••••" className="h-16 pl-12 bg-white/5 border-white/5 rounded-2xl focus:border-primary/50" required />
+                </div>
               </div>
-              <Button type="submit" disabled={isLoading} className="w-full btn-primary-gradient rounded-xl h-12 shadow-lg shadow-primary/20 mt-4">
-                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Secure My Account"}
+              <Button type="submit" disabled={isLoading} className="w-full btn-primary-gradient rounded-2xl h-16 shadow-2xl shadow-primary/20 uppercase font-black tracking-[0.3em] text-[12px] mt-6">
+                {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Seal Protocol"}
               </Button>
             </form>
           )}
 
           {step === 'success' && (
-            <div className="text-center space-y-6 py-4 animate-in zoom-in-95 duration-300">
-              <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto ring-4 ring-emerald-500/20">
-                <CheckCircle2 className="w-10 h-10 text-emerald-500" />
+            <div className="text-center space-y-10 py-6 animate-in zoom-in-95 duration-700">
+              <div className="w-28 h-28 bg-emerald-500/10 rounded-[2.5rem] flex items-center justify-center mx-auto ring-4 ring-emerald-500/20 shadow-[0_0_50px_rgba(16,185,129,0.2)]">
+                <CheckCircle2 className="w-14 h-14 text-emerald-500" />
               </div>
-              <div className="space-y-2">
-                <h3 className="text-2xl font-bold text-white tracking-tight">Access Restored</h3>
-                <p className="text-sm text-muted-foreground">Your elite credentials have been successfully updated.</p>
+              <div className="space-y-4">
+                <h3 className="text-3xl font-black text-white tracking-tighter uppercase">Protocol Restored</h3>
+                <p className="text-xs text-zinc-500 uppercase tracking-widest font-black leading-relaxed">Your elite vision credentials have been successfully updated and encrypted.</p>
               </div>
-              <Button onClick={resetAll} className="w-full bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl h-12">
-                Back to Sign In
+              <Button onClick={resetAll} className="w-full bg-emerald-500 hover:bg-emerald-600 text-black font-black uppercase tracking-[0.3em] rounded-2xl h-16 shadow-2xl shadow-emerald-500/20 text-[12px]">
+                Return to Entry
               </Button>
             </div>
           )}

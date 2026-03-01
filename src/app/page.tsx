@@ -6,16 +6,15 @@ import { PostCard } from '@/components/feed/PostCard';
 import { CreatePostModal } from '@/components/post/CreatePostModal';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { MessageSquareText, Search, Plus, Bell, Star, CheckCircle2 } from 'lucide-react';
+import { MessageSquareText, Plus, Bell, Star, CheckCircle2, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
 
 const MOCK_POSTS = [
   {
     id: '1',
     username: 'bharat_ceo',
     userAvatar: 'https://picsum.photos/seed/user1/200/200',
-    mediaUrl: 'https://picsum.photos/seed/post1/800/1000',
+    mediaUrl: 'https://picsum.photos/seed/post1/1200/1500',
     caption: 'Building the future of social media with Bharat Vision. Join the elite community. 🚀 #BharatVision #EliteIdentity',
     likes: 12540,
     comments: 48,
@@ -26,7 +25,7 @@ const MOCK_POSTS = [
     id: '2',
     username: 'architecture_elite',
     userAvatar: 'https://picsum.photos/seed/user2/200/200',
-    mediaUrl: 'https://picsum.photos/seed/post2/800/800',
+    mediaUrl: 'https://picsum.photos/seed/post2/1200/1200',
     caption: 'Redefining horizons. Minimalism is the ultimate sophistication. 🏛️ #ModernArchitecture #Design',
     likes: 850,
     comments: 12,
@@ -36,7 +35,7 @@ const MOCK_POSTS = [
     id: '3',
     username: 'tech_visionary',
     userAvatar: 'https://picsum.photos/seed/user3/200/200',
-    mediaUrl: 'https://picsum.photos/seed/post3/800/600',
+    mediaUrl: 'https://picsum.photos/seed/post3/1200/900',
     caption: 'AI neural networks are the new frontier. We are just getting started. 🤖 #FutureTech #Vision',
     likes: 2100,
     comments: 156,
@@ -54,56 +53,56 @@ export default function Home() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-black text-white flex">
+    <div className="min-h-screen bg-black text-white flex overflow-x-hidden">
       <Navigation onCreatePost={() => setIsCreateModalOpen(true)} />
       
-      <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center">
+      <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
         {/* Elite Top Header */}
-        <header className="sticky top-0 w-full glass-card border-x-0 border-t-0 border-white/5 h-20 px-6 flex items-center justify-between z-40">
-          <div className="flex items-center gap-2 md:hidden">
-            <span className="text-2xl font-black tracking-tighter bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+        <header className="sticky top-0 w-full glass-card border-x-0 border-t-0 border-white/5 h-24 px-6 md:px-12 flex items-center justify-between z-40">
+          <div className="flex items-center gap-4">
+            <span className="text-3xl font-black tracking-tighter bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent md:hidden">
               VISION
             </span>
-          </div>
-          
-          <div className="hidden md:block">
-            <h2 className="text-xl font-black tracking-tighter text-white uppercase">Vision Feed</h2>
+            <div className="hidden md:flex items-center gap-2 bg-white/5 border border-white/5 px-6 py-3 rounded-2xl w-96 group focus-within:border-primary/50 transition-all">
+              <Search className="w-5 h-5 text-zinc-600 group-focus-within:text-primary transition-colors" />
+              <input type="text" placeholder="Search the elite registry..." className="bg-transparent text-sm focus:outline-none w-full font-bold uppercase tracking-widest text-[10px]" />
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5">
-              <Bell className="w-6 h-6" />
+          <div className="flex items-center gap-6">
+            <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 w-12 h-12 rounded-2xl">
+              <Bell className="w-7 h-7" />
             </Button>
-            <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 relative group">
-              <MessageSquareText className="w-6 h-6 group-hover:scale-110 transition-transform" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full animate-pulse" />
+            <Button variant="ghost" size="icon" className="text-zinc-400 hover:text-white hover:bg-white/5 relative group w-12 h-12 rounded-2xl">
+              <MessageSquareText className="w-7 h-7 group-hover:scale-110 transition-transform" />
+              <span className="absolute top-3 right-3 w-2.5 h-2.5 bg-primary rounded-full animate-pulse shadow-[0_0_10px_rgba(102,172,255,0.8)]" />
             </Button>
           </div>
         </header>
 
-        <div className="w-full max-w-xl px-4 py-8">
+        <div className="w-full max-w-2xl px-4 md:px-8 py-10">
           {/* Stories Bar */}
-          <div className="flex gap-5 mb-12 overflow-x-auto pb-6 no-scrollbar">
-            <div className="flex flex-col items-center gap-2 shrink-0 cursor-pointer group">
-              <div className="w-20 h-20 rounded-[1.5rem] p-[3px] bg-gradient-to-tr from-primary to-accent group-hover:scale-105 transition-all duration-500 shadow-xl shadow-primary/10">
-                <div className="w-full h-full rounded-[1.4rem] border-4 border-black overflow-hidden relative">
+          <div className="flex gap-6 mb-16 overflow-x-auto pb-8 no-scrollbar scroll-smooth">
+            <div className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group">
+              <div className="w-24 h-24 rounded-[2rem] p-[4px] bg-gradient-to-tr from-primary to-accent group-hover:scale-105 transition-all duration-500 shadow-2xl shadow-primary/20">
+                <div className="w-full h-full rounded-[1.8rem] border-4 border-black overflow-hidden relative">
                   <img src="https://picsum.photos/seed/founder/200/200" className="w-full h-full object-cover" />
-                  <div className="absolute bottom-1 right-1 bg-primary rounded-full p-1 border-2 border-black">
-                    <Plus className="w-3 h-3 text-black" />
+                  <div className="absolute bottom-1 right-1 bg-primary rounded-full p-1.5 border-4 border-black">
+                    <Plus className="w-4 h-4 text-black" />
                   </div>
                 </div>
               </div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-primary">Your Vision</span>
+              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">Capture</span>
             </div>
             
             {[1,2,3,4,5,6].map(i => (
-              <div key={i} className="flex flex-col items-center gap-2 shrink-0 cursor-pointer group">
-                <div className="w-20 h-20 rounded-[1.5rem] p-[2px] bg-zinc-800 group-hover:bg-primary transition-colors duration-500">
-                  <div className="w-full h-full rounded-[1.4rem] border-4 border-black overflow-hidden">
-                    <img src={`https://picsum.photos/seed/story${i}/200/200`} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+              <div key={i} className="flex flex-col items-center gap-4 shrink-0 cursor-pointer group">
+                <div className="w-24 h-24 rounded-[2rem] p-[2px] bg-zinc-800 group-hover:bg-primary transition-all duration-500 transform hover:scale-105">
+                  <div className="w-full h-full rounded-[1.8rem] border-4 border-black overflow-hidden">
+                    <img src={`https://picsum.photos/seed/story${i}/200/200`} className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" />
                   </div>
                 </div>
-                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">User_{i}</span>
+                <span className="text-[10px] font-black text-zinc-600 uppercase tracking-[0.3em] group-hover:text-white transition-colors">Vision_{i}</span>
               </div>
             ))}
           </div>
@@ -115,51 +114,51 @@ export default function Home() {
           </section>
         </div>
 
-        <aside className="hidden 2xl:block w-96 ml-12 space-y-10 sticky top-24 h-fit p-6">
-          <div className="glass-card p-8 rounded-[2rem]">
-            <h3 className="text-xs font-black mb-6 flex items-center gap-3 text-zinc-500 uppercase tracking-[0.3em]">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-              Visionaries for you
+        <aside className="hidden 2xl:block w-[400px] ml-16 space-y-12 sticky top-28 h-fit p-8">
+          <div className="glass-card p-10 rounded-[3rem] border-white/5">
+            <h3 className="text-xs font-black mb-10 flex items-center gap-4 text-zinc-500 uppercase tracking-[0.5em]">
+              <span className="w-2 h-2 rounded-full bg-primary shadow-[0_0_10px_rgba(102,172,255,0.8)]" />
+              Elite Council
             </h3>
-            <div className="space-y-6">
+            <div className="space-y-8">
               {SUGGESTED_USERS.map(user => (
                 <div key={user.handle} className="flex items-center justify-between group">
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-5">
                     <div className="relative">
-                      <Avatar className={cn("w-12 h-12", user.isFounder ? "ring-2 ring-amber-500" : "ring-1 ring-white/10")}>
+                      <Avatar className={cn("w-14 h-14 transition-all duration-500 group-hover:scale-110", user.isFounder ? "ring-2 ring-amber-500" : "ring-1 ring-white/10")}>
                         <AvatarImage src={user.avatar} />
                         <AvatarFallback>{user.name[0]}</AvatarFallback>
                       </Avatar>
                       {user.isFounder && (
-                        <div className="absolute -top-1 -right-1 bg-amber-500 rounded-full p-1 founder-glow shadow-lg">
+                        <div className="absolute -top-1 -right-1 bg-amber-500 rounded-full p-1 founder-glow shadow-xl">
                           <Star className="w-3 h-3 text-black fill-black" />
                         </div>
                       )}
                     </div>
                     <div>
-                      <div className="flex items-center gap-1">
-                        <p className="text-sm font-black uppercase tracking-tighter text-white">{user.name}</p>
-                        {user.isVerified && <CheckCircle2 className="w-3.5 h-3.5 text-[#0095F6] fill-[#0095F6]" />}
-                        {user.isFounder && <Star className="w-3 h-3 text-amber-500 fill-amber-500" />}
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-black uppercase tracking-tight text-white group-hover:text-primary transition-colors">{user.name}</p>
+                        {user.isVerified && <CheckCircle2 className="w-4 h-4 text-[#0095F6] fill-[#0095F6]" />}
+                        {user.isFounder && <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 founder-glow" />}
                       </div>
-                      <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">@{user.handle}</p>
+                      <p className="text-[10px] text-zinc-600 font-black uppercase tracking-[0.3em] mt-1">@{user.handle}</p>
                     </div>
                   </div>
-                  <Button variant="link" size="sm" className="text-primary text-[10px] font-black uppercase tracking-widest no-underline hover:text-white p-0 h-auto">Connect</Button>
+                  <Button variant="ghost" size="sm" className="text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10 rounded-xl px-4 h-10">Sync</Button>
                 </div>
               ))}
             </div>
-            <Button variant="ghost" className="w-full mt-8 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-600 hover:text-white hover:bg-white/5 rounded-xl">View Elite Registry</Button>
+            <Button variant="ghost" className="w-full mt-10 text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 hover:text-white hover:bg-white/5 rounded-2xl h-14 border border-white/5">The Registry</Button>
           </div>
 
-          <div className="px-8 text-[9px] text-zinc-700 flex flex-wrap gap-x-4 gap-y-2 font-bold uppercase tracking-widest">
-            <span className="hover:text-zinc-400 cursor-pointer">Protocol</span>
-            <span className="hover:text-zinc-400 cursor-pointer">Encryption</span>
-            <span className="hover:text-zinc-400 cursor-pointer">Authority</span>
-            <span className="hover:text-zinc-400 cursor-pointer">Intelligence</span>
+          <div className="px-10 text-[9px] text-zinc-700 flex flex-wrap gap-x-6 gap-y-3 font-black uppercase tracking-[0.4em]">
+            <span className="hover:text-white cursor-pointer transition-colors">Protocol</span>
+            <span className="hover:text-white cursor-pointer transition-colors">Nodes</span>
+            <span className="hover:text-white cursor-pointer transition-colors">Consensus</span>
+            <span className="hover:text-white cursor-pointer transition-colors">Vision AI</span>
           </div>
-          <p className="px-8 text-[9px] text-zinc-800 font-black uppercase tracking-[0.4em]">
-            © 2024 BHARAT VISION SYSTEM v1.0
+          <p className="px-10 text-[10px] text-zinc-800 font-black uppercase tracking-[0.6em]">
+            © 2024 BHARAT VISION SYSTEM v2.0
           </p>
         </aside>
       </main>

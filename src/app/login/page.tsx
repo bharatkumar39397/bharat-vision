@@ -1,12 +1,11 @@
-
 "use client";
 
 import { useState } from 'react';
-import { Hexagon, Mail, Phone, Lock, ArrowRight, Github, Chrome } from 'lucide-react';
+import { Hexagon, Mail, Phone, Lock, ArrowRight, Github, Chrome, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { ForgotPasswordModal } from '@/components/auth/ForgotPasswordModal';
 import Link from 'next/link';
@@ -18,140 +17,142 @@ export default function LoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate login delay
     setTimeout(() => setIsLoading(false), 1500);
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0C10] flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      {/* Background Decorative Elements */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px]" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-accent/10 rounded-full blur-[120px]" />
-
+    <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4 relative overflow-hidden vision-grid">
+      {/* Animated Vision Orbs */}
+      <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-primary/20 rounded-full blur-[150px] animate-float" />
+      <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-accent/10 rounded-full blur-[150px] animate-float [animation-delay:2s]" />
+      
       <div className="w-full max-w-md z-10 space-y-8">
-        <div className="text-center space-y-2 animate-fade-in">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent mb-4 shadow-2xl shadow-primary/20">
-            <Hexagon className="text-background fill-background w-8 h-8" />
+        <div className="text-center space-y-3 animate-fade-in">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-gradient-to-br from-primary to-accent mb-4 shadow-[0_0_50px_rgba(102,172,255,0.3)] group cursor-pointer transition-transform duration-700 hover:rotate-[360deg]">
+            <Hexagon className="text-background fill-background w-10 h-10" />
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tighter bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
-            Welcome to Bharat Vision
+          <h1 className="text-5xl font-black tracking-tighter bg-gradient-to-b from-white to-white/40 bg-clip-text text-transparent">
+            BHARAT VISION
           </h1>
-          <p className="text-muted-foreground font-medium uppercase tracking-widest text-[10px]">
-            Elite Professional Network
+          <p className="text-muted-foreground font-bold uppercase tracking-[0.5em] text-[10px]">
+            The Elite Professional Protocol
           </p>
         </div>
 
-        <Card className="glass-card border-white/5 shadow-2xl animate-fade-in [animation-delay:200ms]">
-          <CardHeader>
-            <Tabs defaultValue="email" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 bg-secondary/50 rounded-xl p-1">
-                <TabsTrigger value="email" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                  Email ID
+        <Card className="glass-card border-white/10 shadow-2xl animate-fade-in [animation-delay:200ms] overflow-hidden">
+          <CardHeader className="p-1">
+            <Tabs defaultValue="username" className="w-full">
+              <TabsList className="grid w-full grid-cols-3 bg-secondary/30 rounded-none h-14 p-1">
+                <TabsTrigger value="username" className="data-[state=active]:bg-white/10 data-[state=active]:text-white uppercase text-[10px] font-black tracking-widest rounded-xl transition-all">
+                  Username
                 </TabsTrigger>
-                <TabsTrigger value="mobile" className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                  Mobile No.
+                <TabsTrigger value="email" className="data-[state=active]:bg-white/10 data-[state=active]:text-white uppercase text-[10px] font-black tracking-widest rounded-xl transition-all">
+                  Email
+                </TabsTrigger>
+                <TabsTrigger value="mobile" className="data-[state=active]:bg-white/10 data-[state=active]:text-white uppercase text-[10px] font-black tracking-widest rounded-xl transition-all">
+                  Mobile
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="email" className="mt-6">
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-xs uppercase tracking-wider text-muted-foreground ml-1">Email Address</Label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                      <Input id="email" type="email" placeholder="ceo@bharatvision.com" className="pl-10 bg-white/5 border-white/10 focus:border-primary transition-all rounded-xl h-11" required />
+              <div className="p-6 pt-8">
+                <TabsContent value="username" className="mt-0 space-y-4 animate-in fade-in slide-in-from-left-4">
+                  <form onSubmit={handleLogin} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="username" className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-500 ml-1">Vision ID</Label>
+                      <div className="relative group">
+                        <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 group-focus-within:text-primary transition-colors" />
+                        <Input id="username" placeholder="bharat_founder" className="h-14 pl-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all rounded-2xl placeholder:text-zinc-700" required />
+                      </div>
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between ml-1">
-                      <Label htmlFor="pass-email" className="text-xs uppercase tracking-wider text-muted-foreground">Password</Label>
-                      <button 
-                        type="button" 
-                        onClick={() => setIsForgotPasswordOpen(true)}
-                        className="text-[10px] text-primary hover:text-accent font-bold uppercase transition-colors"
-                      >
-                        Forgot Password?
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                      <Input id="pass-email" type="password" placeholder="••••••••" className="pl-10 bg-white/5 border-white/10 focus:border-primary transition-all rounded-xl h-11" required />
-                    </div>
-                  </div>
-                  <Button type="submit" disabled={isLoading} className="w-full btn-primary-gradient rounded-xl h-12 shadow-xl shadow-primary/20 group">
-                    {isLoading ? "Authenticating..." : "Sign In to Vision"}
-                    {!isLoading && <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />}
-                  </Button>
-                </form>
-              </TabsContent>
+                    <LoginFormFields isLoading={isLoading} onForgot={() => setIsForgotPasswordOpen(true)} />
+                  </form>
+                </TabsContent>
 
-              <TabsContent value="mobile" className="mt-6">
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="mobile" className="text-xs uppercase tracking-wider text-muted-foreground ml-1">Mobile Number</Label>
-                    <div className="relative">
-                      <Phone className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                      <Input id="mobile" type="tel" placeholder="+91 98765 43210" className="pl-10 bg-white/5 border-white/10 focus:border-primary transition-all rounded-xl h-11" required />
+                <TabsContent value="email" className="mt-0 space-y-4 animate-in fade-in slide-in-from-left-4">
+                  <form onSubmit={handleLogin} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="email" className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-500 ml-1">Secure Email</Label>
+                      <div className="relative group">
+                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 group-focus-within:text-primary transition-colors" />
+                        <Input id="email" type="email" placeholder="visionary@bharat.com" className="h-14 pl-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all rounded-2xl placeholder:text-zinc-700" required />
+                      </div>
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between ml-1">
-                      <Label htmlFor="pass-mobile" className="text-xs uppercase tracking-wider text-muted-foreground">Password</Label>
-                      <button 
-                        type="button" 
-                        onClick={() => setIsForgotPasswordOpen(true)}
-                        className="text-[10px] text-primary hover:text-accent font-bold uppercase transition-colors"
-                      >
-                        Forgot?
-                      </button>
+                    <LoginFormFields isLoading={isLoading} onForgot={() => setIsForgotPasswordOpen(true)} />
+                  </form>
+                </TabsContent>
+
+                <TabsContent value="mobile" className="mt-0 space-y-4 animate-in fade-in slide-in-from-left-4">
+                  <form onSubmit={handleLogin} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="mobile" className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-500 ml-1">Encrypted Mobile</Label>
+                      <div className="relative group">
+                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 group-focus-within:text-primary transition-colors" />
+                        <Input id="mobile" type="tel" placeholder="+91 00000 00000" className="h-14 pl-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all rounded-2xl placeholder:text-zinc-700" required />
+                      </div>
                     </div>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
-                      <Input id="pass-mobile" type="password" placeholder="••••••••" className="pl-10 bg-white/5 border-white/10 focus:border-primary transition-all rounded-xl h-11" required />
-                    </div>
-                  </div>
-                  <Button type="submit" disabled={isLoading} className="w-full btn-primary-gradient rounded-xl h-12 shadow-xl shadow-primary/20 group">
-                    {isLoading ? "Connecting..." : "Continue with Mobile"}
-                    {!isLoading && <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />}
-                  </Button>
-                </form>
-              </TabsContent>
+                    <LoginFormFields isLoading={isLoading} onForgot={() => setIsForgotPasswordOpen(true)} />
+                  </form>
+                </TabsContent>
+              </div>
             </Tabs>
           </CardHeader>
 
-          <CardContent className="pt-2">
-            <div className="relative flex items-center gap-4 my-4">
+          <CardContent className="pt-0 pb-8">
+            <div className="relative flex items-center gap-4 my-6">
               <div className="h-px bg-white/5 flex-1" />
-              <span className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-bold">Or Connect With</span>
+              <span className="text-[9px] text-zinc-600 uppercase tracking-[0.4em] font-black">Elite Pass</span>
               <div className="h-px bg-white/5 flex-1" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <Button variant="outline" className="bg-white/5 border-white/10 hover:bg-white/10 rounded-xl h-11 transition-all">
-                <Chrome className="w-4 h-4 mr-2" />
-                Google
+            <div className="grid grid-cols-2 gap-4">
+              <Button variant="outline" className="bg-white/5 border-white/5 hover:bg-white/10 rounded-2xl h-14 transition-all uppercase text-[10px] font-black tracking-widest gap-3">
+                <Chrome className="w-4 h-4" /> Google
               </Button>
-              <Button variant="outline" className="bg-white/5 border-white/10 hover:bg-white/10 rounded-xl h-11 transition-all">
-                <Github className="w-4 h-4 mr-2" />
-                GitHub
+              <Button variant="outline" className="bg-white/5 border-white/5 hover:bg-white/10 rounded-2xl h-14 transition-all uppercase text-[10px] font-black tracking-widest gap-3">
+                <Github className="w-4 h-4" /> GitHub
               </Button>
             </div>
-          </CardContent>
 
-          <CardFooter className="flex flex-col gap-4 border-t border-white/5 mt-4 pt-6">
-            <p className="text-sm text-center text-muted-foreground">
-              New to the vision? {" "}
-              <Link href="/signup" className="text-primary font-bold hover:underline">Create an Elite Account</Link>
+            <p className="text-center text-[11px] text-zinc-500 mt-8">
+              New to the protocol? {" "}
+              <Link href="/signup" className="text-primary font-black hover:underline hover:text-white transition-colors">INITIATE ACCOUNT</Link>
             </p>
-          </CardFooter>
+          </CardContent>
         </Card>
 
-        <p className="text-center text-[10px] text-muted-foreground uppercase tracking-widest opacity-50">
-          Secure biometric encryption enabled by Bharat Auth
+        <p className="text-center text-[9px] text-zinc-700 uppercase tracking-[0.6em] font-black opacity-50">
+          RSA-4096 BIT END-TO-END ENCRYPTION ACTIVE
         </p>
       </div>
 
       <ForgotPasswordModal isOpen={isForgotPasswordOpen} onClose={() => setIsForgotPasswordOpen(false)} />
     </div>
+  );
+}
+
+function LoginFormFields({ isLoading, onForgot }: { isLoading: boolean, onForgot: () => void }) {
+  return (
+    <>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between ml-1">
+          <Label htmlFor="pass" className="text-[10px] uppercase tracking-[0.2em] font-black text-zinc-500">Master Password</Label>
+          <button 
+            type="button" 
+            onClick={onForgot}
+            className="text-[9px] text-primary hover:text-accent font-black uppercase tracking-widest transition-colors"
+          >
+            Recover Access
+          </button>
+        </div>
+        <div className="relative group">
+          <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 group-focus-within:text-primary transition-colors" />
+          <Input id="pass" type="password" placeholder="••••••••" className="h-14 pl-12 bg-white/5 border-white/5 focus:border-primary/50 transition-all rounded-2xl" required />
+        </div>
+      </div>
+      <Button type="submit" disabled={isLoading} className="w-full btn-primary-gradient rounded-2xl h-14 shadow-2xl shadow-primary/20 group uppercase text-[12px] font-black tracking-[0.2em] mt-4">
+        {isLoading ? "Synchronizing..." : "Access Protocol"}
+        {!isLoading && <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-2 transition-transform" />}
+      </Button>
+    </>
   );
 }
