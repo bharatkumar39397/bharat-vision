@@ -1,4 +1,3 @@
-
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
@@ -12,7 +11,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'picsum.photos' },
-      { protocol: 'https', hostname: 'placehold.co' }
+      { protocol: 'https', hostname: 'placehold.co' },
+      { protocol: 'https', hostname: 'www.w3schools.com' }
     ],
   },
   // Optimize for fast deployments and free tiers
