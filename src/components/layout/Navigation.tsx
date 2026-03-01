@@ -1,14 +1,15 @@
-
 "use client";
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
   Home, Search, PlusSquare, Film, User, LogOut, Hexagon, Star, 
-  ChevronDown, Settings, UserPlus, ShieldCheck, Users 
+  ChevronDown, Settings, UserPlus, ShieldCheck, Users, Activity, 
+  CheckCircle2, Zap, Shield, Sparkles, Database, Terminal
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -18,7 +19,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
 
 const navItems = [
   { icon: Home, label: 'Home', href: '/' },
@@ -30,13 +39,36 @@ const navItems = [
 ];
 
 const MOCK_ACCOUNTS = [
-  { id: '1', name: 'Bharat Kumar Sah', handle: 'bharat_ceo', avatar: 'https://picsum.photos/seed/founder/100/100', active: true, type: 'founder' },
+  { id: '1', name: 'Bharat Kumar Sah', handle: 'bharat_ceo', avatar: 'https://picsum.photos/seed/founder/200/200', active: true, type: 'founder' },
   { id: '2', name: 'Visionary Lab', handle: 'vision_lab', avatar: 'https://picsum.photos/seed/lab/100/100', active: false, type: 'business' },
+];
+
+const AUDIT_METRICS = [
+  { label: 'AI Intelligence Node', status: 'SYNCHRONIZED', icon: Sparkles },
+  { label: 'Sovereign Firewall', status: 'ACTIVE', icon: Shield },
+  { label: '60FPS Interaction Matrix', status: 'CALIBRATED', icon: Activity },
+  { label: 'Universal Registry 5.0', status: 'LIVE', icon: Database },
+  { label: 'Elite Verification Tiers', status: 'STABLE', icon: CheckCircle2 },
 ];
 
 export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
   const pathname = usePathname();
   const { toast } = useToast();
+  const [clickCount, setClickCount] = useState(0);
+  const [showAuditNode, setShowAuditNode] = useState(false);
+
+  const handleLogoClick = () => {
+    const newCount = clickCount + 1;
+    if (newCount === 5) {
+      setShowAuditNode(true);
+      setClickCount(0);
+      toast({ title: "Sovereign Audit Initialized", description: "Accessing hidden feature validation node..." });
+    } else {
+      setClickCount(newCount);
+      // Reset count after 2 seconds of inactivity
+      setTimeout(() => setClickCount(0), 2000);
+    }
+  };
 
   const handleLogout = () => {
     toast({ title: "Session Terminated", description: "Securely clearing visionary nodes..." });
@@ -49,8 +81,11 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
     <>
       {/* Desktop Sidebar */}
       <nav className="fixed left-0 top-0 h-screen w-20 xl:w-72 border-r border-white/5 bg-black flex flex-col p-6 transition-all duration-500 z-50 hidden md:flex smooth-transition hardware-accelerated">
-        <div className="flex items-center gap-3 px-2 mb-12">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20 vision-pulse">
+        <div 
+          onClick={handleLogoClick}
+          className="flex items-center gap-3 px-2 mb-12 cursor-pointer group"
+        >
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20 vision-pulse group-hover:scale-110 transition-transform">
             <Hexagon className="text-black fill-black w-7 h-7" />
           </div>
           <span className="hidden xl:block text-2xl font-black tracking-tighter bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
@@ -146,6 +181,44 @@ export function Navigation({ onCreatePost }: { onCreatePost: () => void }) {
           </DropdownMenu>
         </div>
       </nav>
+
+      {/* Hidden Audit Node Dialog */}
+      <Dialog open={showAuditNode} onOpenChange={setShowAuditNode}>
+        <DialogContent className="bg-black border-white/10 rounded-[3rem] p-10 max-w-xl shadow-[0_0_100px_rgba(102,172,255,0.2)] hardware-accelerated">
+          <DialogHeader className="text-center space-y-6">
+            <div className="w-20 h-20 rounded-[2rem] bg-primary/20 flex items-center justify-center mx-auto audit-node-pulse">
+              <Terminal className="w-10 h-10 text-primary" />
+            </div>
+            <DialogTitle className="text-3xl font-black uppercase tracking-tighter">Sovereign Audit v1.0</DialogTitle>
+            <DialogDescription className="text-zinc-500 font-medium uppercase tracking-widest text-[10px]">
+              Verifying global professional feature synchronization...
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-8">
+            {AUDIT_METRICS.map((m, i) => (
+              <div key={i} className="flex items-center justify-between p-5 bg-white/5 rounded-2xl border border-white/5 animate-in fade-in slide-in-from-bottom-2" style={{ animationDelay: `${i * 100}ms` }}>
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center">
+                    <m.icon className="w-5 h-5 text-zinc-500" />
+                  </div>
+                  <span className="text-xs font-black uppercase tracking-tight">{m.label}</span>
+                </div>
+                <Badge className="bg-emerald-500/10 text-emerald-500 border-none text-[8px] font-black uppercase px-3 h-6">
+                  {m.status}
+                </Badge>
+              </div>
+            ))}
+          </div>
+
+          <Button 
+            onClick={() => setShowAuditNode(false)}
+            className="w-full btn-primary-gradient h-16 rounded-[2rem] mt-10 uppercase font-black tracking-widest text-[11px] shadow-2xl"
+          >
+            End Stability Scan
+          </Button>
+        </DialogContent>
+      </Dialog>
 
       {/* Mobile Bottom Navigation */}
       <nav className="fixed bottom-0 left-0 right-0 h-20 bg-black/80 border-t border-white/5 flex items-center justify-around md:hidden z-50 px-4 backdrop-blur-xl hardware-accelerated">
