@@ -2,11 +2,12 @@
 
 import { Navigation } from '@/components/layout/Navigation';
 import { useState, useRef, useEffect } from 'react';
-import { Search, Edit3, Send, MoreVertical, Image as ImageIcon, Smile, ArrowLeft, Check, CheckCheck } from 'lucide-react';
+import { Search, Edit3, Send, MoreVertical, Image as ImageIcon, Smile, ArrowLeft, Check, CheckCheck, Phone, Video, Mic, Plus, Paperclip, Loader2 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 const CHATS = [
   { id: '1', name: 'Elite Council', lastMsg: 'Protocol verification successful.', time: '2m', active: true, unread: 2 },
@@ -21,12 +22,13 @@ const INITIAL_MESSAGES = [
 ];
 
 export default function MessagesPage() {
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [selectedChat, setSelectedChat] = useState(CHATS[0]);
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [newMessage, setNewMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -34,8 +36,8 @@ export default function MessagesPage() {
     }
   }, [messages, isTyping]);
 
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSendMessage = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!newMessage.trim()) return;
 
     const msg = {
@@ -49,7 +51,7 @@ export default function MessagesPage() {
     setMessages([...messages, msg]);
     setNewMessage('');
 
-    // Simulate elite response with typing state
+    // Simulate elite response
     setTimeout(() => {
       setIsTyping(true);
       setTimeout(() => {
@@ -67,15 +69,31 @@ export default function MessagesPage() {
           if (lastMe) lastMe.status = 'read';
           return [...updated, response];
         });
-      }, 2000);
-    }, 1000);
+      }, 2500);
+    }, 1200);
+  };
+
+  const handleCall = (type: 'voice' | 'video') => {
+    toast({
+      title: `${type === 'voice' ? 'Voice' : 'Video'} Call Initiating`,
+      description: "Encrypted gateway point-to-point synchronization active.",
+    });
+  };
+
+  const handleHoldToRecord = () => {
+    setIsRecording(true);
+    toast({ title: "Recording Audio Stream", description: "Biometric voice capture active." });
+    setTimeout(() => {
+      setIsRecording(false);
+      toast({ title: "Audio Sync Sent", description: "Voice data appended to stream." });
+    }, 2000);
   };
 
   return (
     <div className="min-h-screen bg-black text-white flex h-screen overflow-hidden">
-      <Navigation onCreatePost={() => setIsCreateModalOpen(true)} />
+      <Navigation onCreatePost={() => {}} />
       
-      <main className="flex-1 md:ml-20 xl:ml-72 flex bg-black relative">
+      <main className="flex-1 md:ml-20 xl:ml-72 flex bg-black relative h-full">
         {/* Chat List */}
         <div className={cn(
           "w-full md:w-96 border-r border-white/5 flex flex-col bg-black transition-all duration-300",
@@ -84,12 +102,12 @@ export default function MessagesPage() {
           <header className="p-8 space-y-6">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-black tracking-tighter uppercase">Messages</h1>
-              <Button variant="ghost" size="icon" className="rounded-2xl bg-white/5 w-12 h-12">
+              <Button variant="ghost" size="icon" className="rounded-2xl bg-white/5 w-12 h-12 hover:bg-white/10">
                 <Edit3 className="w-6 h-6" />
               </Button>
             </div>
-            <div className="relative bg-white/5 rounded-2xl p-4 flex items-center gap-3 border border-white/5">
-              <Search className="w-5 h-5 text-zinc-600" />
+            <div className="relative bg-white/5 rounded-2xl p-4 flex items-center gap-3 border border-white/5 group focus-within:border-primary/50 transition-all">
+              <Search className="w-5 h-5 text-zinc-600 group-focus-within:text-primary transition-colors" />
               <input type="text" placeholder="Search Channels..." className="bg-transparent text-[10px] w-full focus:outline-none uppercase font-black tracking-widest" />
             </div>
           </header>
@@ -118,7 +136,12 @@ export default function MessagesPage() {
                     <p className="text-sm font-black uppercase tracking-tight truncate">{chat.name}</p>
                     <span className="text-[9px] text-zinc-600 font-black uppercase">{chat.time}</span>
                   </div>
-                  <p className="text-[11px] text-zinc-500 truncate font-bold">{chat.lastMsg}</p>
+                  <div className="flex justify-between items-center">
+                    <p className="text-[11px] text-zinc-500 truncate font-bold">{chat.lastMsg}</p>
+                    {chat.unread && (
+                      <span className="bg-primary text-black text-[9px] font-black px-1.5 py-0.5 rounded-full">{chat.unread}</span>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -127,86 +150,150 @@ export default function MessagesPage() {
 
         {/* Chat Area */}
         <div className={cn(
-          "flex flex-1 flex-col bg-black transition-all duration-300",
+          "flex flex-1 flex-col bg-black transition-all duration-300 relative",
           !selectedChat && "hidden md:flex"
         )}>
           {selectedChat ? (
             <>
-              <header className="p-6 border-b border-white/5 flex items-center justify-between bg-black/50 backdrop-blur-3xl">
+              <header className="p-6 border-b border-white/5 flex items-center justify-between bg-black/50 backdrop-blur-3xl sticky top-0 z-20">
                 <div className="flex items-center gap-4">
                   <Button variant="ghost" size="icon" className="md:hidden" onClick={() => (setSelectedChat as any)(null)}>
                     <ArrowLeft className="w-6 h-6" />
                   </Button>
-                  <Avatar className="w-12 h-12 ring-2 ring-white/5">
-                    <AvatarImage src={`https://picsum.photos/seed/chat${selectedChat.id}/100/100`} />
-                  </Avatar>
+                  <div className="relative">
+                    <Avatar className="w-12 h-12 ring-2 ring-white/5">
+                      <AvatarImage src={`https://picsum.photos/seed/chat${selectedChat.id}/100/100`} />
+                    </Avatar>
+                    {selectedChat.active && (
+                      <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-black" />
+                    )}
+                  </div>
                   <div>
                     <p className="text-sm font-black uppercase tracking-tight">{selectedChat.name}</p>
-                    <p className="text-[9px] text-emerald-500 font-black uppercase tracking-widest">Node Online</p>
+                    <p className="text-[9px] text-emerald-500 font-black uppercase tracking-widest">Active Node</p>
                   </div>
                 </div>
-                <MoreVertical className="w-6 h-6 text-zinc-600 cursor-pointer" />
+                <div className="flex items-center gap-4">
+                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10" onClick={() => handleCall('voice')}>
+                    <Phone className="w-5 h-5 text-zinc-400" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10" onClick={() => handleCall('video')}>
+                    <Video className="w-5 h-5 text-zinc-400" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl">
+                    <MoreVertical className="w-6 h-6 text-zinc-600" />
+                  </Button>
+                </div>
               </header>
 
               <div 
                 ref={scrollRef}
-                className="flex-1 p-8 overflow-y-auto space-y-6 no-scrollbar"
+                className="flex-1 p-8 overflow-y-auto space-y-8 no-scrollbar scroll-smooth"
               >
+                <div className="flex justify-center mb-8">
+                  <span className="text-[9px] font-black uppercase tracking-[0.5em] text-zinc-700 bg-white/5 px-4 py-2 rounded-full border border-white/5">
+                    End-to-End Encrypted Channel
+                  </span>
+                </div>
+
                 {messages.map((msg) => (
                   <div 
                     key={msg.id} 
                     className={cn(
-                      "flex flex-col max-w-[80%] animate-in fade-in slide-in-from-bottom-2",
+                      "flex flex-col max-w-[75%] animate-in fade-in slide-in-from-bottom-2",
                       msg.sender === 'me' ? "self-end items-end" : "self-start items-start"
                     )}
                   >
                     <div className={cn(
-                      "p-5 rounded-[2.5rem] text-sm leading-relaxed",
+                      "p-6 rounded-[2.5rem] text-sm leading-relaxed shadow-xl",
                       msg.sender === 'me' 
                         ? "bg-primary text-black rounded-tr-none font-bold" 
                         : "bg-white/5 text-white rounded-tl-none border border-white/5"
                     )}>
                       <p>{msg.text}</p>
                     </div>
-                    <div className="flex items-center gap-2 mt-2 px-2">
+                    <div className="flex items-center gap-2 mt-3 px-3">
                       <span className="text-[9px] text-zinc-600 font-black">{msg.time}</span>
                       {msg.sender === 'me' && (
-                        msg.status === 'read' ? <CheckCheck className="w-3 h-3 text-primary" /> : <Check className="w-3 h-3 text-zinc-600" />
+                        msg.status === 'read' ? (
+                          <div className="flex items-center gap-1">
+                            <CheckCheck className="w-3 h-3 text-primary" />
+                            <span className="text-[8px] font-black uppercase text-primary">Seen</span>
+                          </div>
+                        ) : <Check className="w-3 h-3 text-zinc-600" />
                       )}
                     </div>
                   </div>
                 ))}
+
                 {isTyping && (
-                  <div className="self-start items-start animate-pulse">
-                    <div className="bg-white/5 p-4 rounded-full flex gap-1">
-                      <div className="w-1 h-1 bg-zinc-500 rounded-full animate-bounce" />
-                      <div className="w-1 h-1 bg-zinc-500 rounded-full animate-bounce [animation-delay:0.2s]" />
-                      <div className="w-1 h-1 bg-zinc-500 rounded-full animate-bounce [animation-delay:0.4s]" />
+                  <div className="self-start items-start animate-in fade-in slide-in-from-left-4">
+                    <div className="bg-white/5 p-4 rounded-full flex gap-1 items-center border border-white/5">
+                      <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" />
+                      <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce [animation-delay:0.2s]" />
+                      <div className="w-1.5 h-1.5 bg-primary rounded-full animate-bounce [animation-delay:0.4s]" />
                     </div>
                   </div>
                 )}
               </div>
 
-              <footer className="p-8 border-t border-white/5">
-                <form onSubmit={handleSendMessage} className="bg-white/5 rounded-[2.5rem] p-3 flex items-center gap-4 border border-white/5 group focus-within:border-primary/50 transition-all">
-                  <ImageIcon className="w-6 h-6 text-zinc-500 ml-3" />
+              <footer className="p-8 bg-black/80 backdrop-blur-xl border-t border-white/5">
+                <div className="flex items-center gap-4 mb-4 overflow-x-auto no-scrollbar py-2">
+                  <Button variant="ghost" size="icon" className="w-12 h-12 shrink-0 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all">
+                    <Plus className="w-6 h-6 text-primary" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="w-12 h-12 shrink-0 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all">
+                    <ImageIcon className="w-6 h-6 text-zinc-500" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="w-12 h-12 shrink-0 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/30 transition-all">
+                    <Paperclip className="w-6 h-6 text-zinc-500" />
+                  </Button>
+                  <div className="h-10 w-px bg-white/5 mx-2" />
+                  <div className="flex gap-2">
+                    {['👍', '❤️', '🔥', '👏'].map(emoji => (
+                      <button key={emoji} className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 transition-all flex items-center justify-center text-lg">{emoji}</button>
+                    ))}
+                  </div>
+                </div>
+
+                <form onSubmit={handleSendMessage} className="bg-white/5 rounded-[3rem] p-3 flex items-center gap-4 border border-white/5 group focus-within:border-primary/50 transition-all relative">
                   <Input 
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     placeholder="Append to stream..." 
-                    className="bg-transparent border-none h-14 text-sm font-bold tracking-widest focus-visible:ring-0" 
+                    className="bg-transparent border-none h-14 text-sm font-bold tracking-widest focus-visible:ring-0 placeholder:text-zinc-700" 
                   />
-                  <Button type="submit" disabled={!newMessage.trim()} className="btn-primary-gradient rounded-full w-14 h-14">
-                    <Send className="w-6 h-6" />
-                  </Button>
+                  <div className="flex items-center gap-3 pr-2">
+                    {newMessage.trim() ? (
+                      <Button type="submit" className="btn-primary-gradient rounded-full w-14 h-14 btn-haptic shadow-xl shadow-primary/20">
+                        <Send className="w-6 h-6" />
+                      </Button>
+                    ) : (
+                      <Button 
+                        type="button" 
+                        onMouseDown={handleHoldToRecord}
+                        className={cn(
+                          "rounded-full w-14 h-14 transition-all duration-300 flex items-center justify-center",
+                          isRecording ? "bg-red-500 scale-125 shadow-[0_0_30px_rgba(239,68,68,0.5)]" : "bg-white/10 hover:bg-white/20"
+                        )}
+                      >
+                        {isRecording ? <Loader2 className="w-6 h-6 animate-spin" /> : <Mic className="w-6 h-6 text-white" />}
+                      </Button>
+                    )}
+                  </div>
                 </form>
               </footer>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-8">
-              <Send className="w-14 h-14 text-zinc-800" />
-              <h3 className="text-2xl font-black uppercase tracking-tighter">Gateway Idle</h3>
-              <p className="text-sm text-zinc-600 font-medium">Select a node from the registry to initiate a secure stream.</p>
+            <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-8 animate-in fade-in zoom-in duration-700">
+              <div className="w-32 h-32 rounded-[3rem] bg-white/5 flex items-center justify-center border border-white/5 shadow-2xl">
+                <Send className="w-12 h-12 text-zinc-800" />
+              </div>
+              <div className="space-y-4">
+                <h3 className="text-3xl font-black uppercase tracking-tighter">Secure Registry</h3>
+                <p className="text-sm text-zinc-600 font-medium max-w-sm">Select a verified node from the registry to initiate a point-to-point encrypted stream.</p>
+              </div>
+              <Button className="btn-primary-gradient rounded-2xl h-14 px-10 font-black uppercase tracking-widest text-[10px]">Registry Directory</Button>
             </div>
           )}
         </div>

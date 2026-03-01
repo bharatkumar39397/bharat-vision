@@ -97,18 +97,15 @@
   50% { opacity: 0.8; filter: brightness(1.2); }
 }
 
-.glowing-capture {
-  @apply relative;
-}
-.glowing-capture::after {
-  content: '';
-  @apply absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-full blur-md opacity-50 animate-pulse;
+/* Studio Filter Presets */
+.filter-vivid { filter: saturate(1.8) contrast(1.1); }
+.filter-noir { filter: grayscale(1) contrast(1.2) brightness(0.9); }
+.filter-golden { filter: sepia(0.4) saturate(1.4) brightness(1.1) hue-rotate(-10deg); }
+
+.studio-preview-container {
+  @apply relative overflow-hidden rounded-[2.5rem] bg-black shadow-2xl transition-all duration-500;
 }
 
-.reel-container {
-  @apply snap-y snap-mandatory h-screen overflow-y-scroll no-scrollbar;
-}
-
-.reel-item {
-  @apply snap-start h-screen w-full relative;
+.studio-text-layer {
+  @apply absolute inset-0 pointer-events-none flex items-center justify-center p-8 text-center;
 }
