@@ -1,18 +1,25 @@
-
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
 import { useState } from 'react';
-import { Settings, Grid, Star, CheckCircle2, Hexagon, Camera, X, Save, Loader2, List, BarChart3, TrendingUp, Users, Zap, ShieldAlert, UserMinus, ShieldCheck, Pin } from 'lucide-react';
+import { 
+  Settings, Grid, Star, CheckCircle2, Hexagon, Camera, X, Save, Loader2, 
+  BarChart3, TrendingUp, Users, Zap, ShieldAlert, UserMinus, ShieldCheck, 
+  Pin, Menu, Lock, Eye, EyeOff, Palette, LogOut, Plus, ChevronRight,
+  Shield, Bell, Smartphone, Globe, Info
+} from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip, CartesianGrid } from 'recharts';
+import Link from 'next/link';
 
 const INSIGHTS_DATA = [
   { name: 'Mon', reach: 4200, engage: 2400 },
@@ -24,9 +31,17 @@ const INSIGHTS_DATA = [
   { name: 'Sun', reach: 3490, engage: 4300 },
 ];
 
+const MOCK_ACCOUNTS = [
+  { id: '1', name: 'Bharat Kumar Sah', handle: 'bharat_ceo', avatar: 'https://picsum.photos/seed/founder/100/100', active: true },
+  { id: '2', name: 'Visionary Lab', handle: 'vision_lab', avatar: 'https://picsum.photos/seed/lab/100/100', active: false },
+  { id: '3', name: 'Tech Architect', handle: 'arch_tech', avatar: 'https://picsum.photos/seed/tech/100/100', active: false },
+];
+
 export default function ProfilePage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [activeTheme, setActiveTheme] = useState('neon-blue');
   const { toast } = useToast();
 
   const [profile, setProfile] = useState({
@@ -48,6 +63,13 @@ export default function ProfilePage() {
     }, 1500);
   };
 
+  const handleLogout = () => {
+    toast({ title: "Session Terminated", description: "Securely clearing visionary nodes..." });
+    setTimeout(() => {
+      window.location.href = '/login';
+    }, 1000);
+  };
+
   const formatCount = (count: number) => {
     if (count >= 1000000) return (count / 1000000).toFixed(1) + 'M';
     if (count >= 1000) return (count / 1000).toFixed(1) + 'K';
@@ -60,6 +82,130 @@ export default function ProfilePage() {
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
         <header className="w-full max-w-5xl px-6 md:px-12 py-16 space-y-12">
+          {/* Top Bar with 3-Line Menu */}
+          <div className="flex justify-end mb-4">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 btn-haptic">
+                  <Menu className="w-6 h-6" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="bg-black border-l border-white/10 w-full md:max-w-md p-0 overflow-hidden hardware-accelerated">
+                <SheetHeader className="p-8 border-b border-white/5 bg-secondary/20">
+                  <SheetTitle className="text-xl font-black uppercase tracking-tighter flex items-center gap-3">
+                    <Settings className="w-5 h-5 text-primary" /> Settings & Privacy
+                  </SheetTitle>
+                </SheetHeader>
+                
+                <div className="flex-1 overflow-y-auto no-scrollbar h-[calc(100vh-100px)] p-6 space-y-8">
+                  {/* Account Switcher Section */}
+                  <section className="space-y-4">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Active Protocols</h4>
+                    <div className="space-y-2">
+                      {MOCK_ACCOUNTS.map(acc => (
+                        <div key={acc.id} className={cn(
+                          "p-4 rounded-[2rem] flex items-center justify-between border transition-all cursor-pointer group",
+                          acc.active ? "bg-primary/10 border-primary/30" : "bg-white/5 border-white/5 hover:bg-white/10"
+                        )}>
+                          <div className="flex items-center gap-4">
+                            <Avatar className="w-10 h-10 ring-1 ring-white/10">
+                              <AvatarImage src={acc.avatar} />
+                            </Avatar>
+                            <div>
+                              <p className="text-xs font-black uppercase tracking-tight">{acc.name}</p>
+                              <p className="text-[9px] text-zinc-500 font-bold uppercase">@{acc.handle}</p>
+                            </div>
+                          </div>
+                          {acc.active ? (
+                            <div className="w-2 h-2 bg-primary rounded-full animate-pulse shadow-[0_0_10px_rgba(102,172,255,1)]" />
+                          ) : (
+                            <Button variant="ghost" size="sm" className="text-[9px] font-black uppercase tracking-widest text-primary opacity-0 group-hover:opacity-100">Switch</Button>
+                          )}
+                        </div>
+                      ))}
+                      <Button variant="outline" className="w-full h-14 rounded-[2rem] border-dashed border-white/10 hover:border-primary/50 text-zinc-500 hover:text-primary transition-all gap-3 uppercase text-[10px] font-black tracking-widest">
+                        <Plus className="w-4 h-4" /> Add Registry Node
+                      </Button>
+                    </div>
+                  </section>
+
+                  {/* Privacy & Security */}
+                  <section className="space-y-4">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Security Hub</h4>
+                    <div className="glass-card rounded-[2.5rem] p-4 space-y-2 border-white/5">
+                      <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer">
+                        <div className="flex items-center gap-4">
+                          <Lock className="w-5 h-5 text-zinc-500" />
+                          <span className="text-xs font-bold uppercase tracking-widest">Account Privacy</span>
+                        </div>
+                        <Switch checked={isPrivate} onCheckedChange={setIsPrivate} />
+                      </div>
+                      <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer">
+                        <div className="flex items-center gap-4">
+                          <Shield className="w-5 h-5 text-zinc-500" />
+                          <span className="text-xs font-bold uppercase tracking-widest">Two-Factor Auth</span>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-zinc-800" />
+                      </div>
+                      <div className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer">
+                        <div className="flex items-center gap-4">
+                          <Bell className="w-5 h-5 text-zinc-500" />
+                          <span className="text-xs font-bold uppercase tracking-widest">Notification Nodes</span>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-zinc-800" />
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Personalization (Theme Store Placeholder) */}
+                  <section className="space-y-4">
+                    <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-600 ml-2">Personalization</h4>
+                    <div className="glass-card rounded-[2.5rem] p-6 space-y-6 border-white/5">
+                      <div className="flex items-center gap-4">
+                        <Palette className="w-5 h-5 text-accent" />
+                        <span className="text-xs font-bold uppercase tracking-widest">Pro Dark Accents</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-4">
+                        {[
+                          { id: 'neon-blue', color: 'bg-primary', label: 'Neon Blue' },
+                          { id: 'gold', color: 'bg-accent', label: 'Vision Gold' },
+                          { id: 'emerald', color: 'bg-emerald-500', label: 'Emerald' }
+                        ].map(t => (
+                          <button 
+                            key={t.id} 
+                            onClick={() => setActiveTheme(t.id)}
+                            className={cn(
+                              "flex flex-col items-center gap-3 p-4 rounded-2xl border transition-all",
+                              activeTheme === t.id ? "bg-white/10 border-white/20" : "bg-white/5 border-transparent hover:bg-white/10"
+                            )}
+                          >
+                            <div className={cn("w-8 h-8 rounded-full shadow-lg", t.color)} />
+                            <span className="text-[7px] font-black uppercase tracking-widest">{t.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </section>
+
+                  {/* Global Actions */}
+                  <section className="pt-6 space-y-4">
+                    <Button 
+                      variant="ghost" 
+                      onClick={handleLogout}
+                      className="w-full h-16 rounded-[2.5rem] bg-red-500/5 hover:bg-red-500/10 text-red-500 border border-red-500/10 gap-3 uppercase text-[11px] font-black tracking-[0.3em]"
+                    >
+                      <LogOut className="w-5 h-5" /> Terminate Session
+                    </Button>
+                    <div className="flex flex-col items-center gap-2 opacity-30 mt-8">
+                       <Hexagon className="w-6 h-6 text-zinc-500" />
+                       <p className="text-[8px] font-black uppercase tracking-[0.6em]">Bharat Vision System v3.5.2</p>
+                    </div>
+                  </section>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+
           <div className="flex flex-col md:flex-row items-center gap-12">
             <div className="relative group">
               <div className="absolute inset-0 bg-primary/20 rounded-[3.5rem] blur-2xl animate-pulse" />
@@ -93,23 +239,6 @@ export default function ProfilePage() {
                           {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5 mr-3" />} Commit Changes
                         </Button>
                       </div>
-                    </DialogContent>
-                  </Dialog>
-                  <Dialog>
-                    <DialogTrigger asChild><Button variant="ghost" size="icon" className="h-12 w-12 rounded-2xl bg-white/5 hover:bg-red-500/10 hover:text-red-500 transition-all"><ShieldAlert className="w-6 h-6" /></Button></DialogTrigger>
-                    <DialogContent className="max-w-md bg-black border-white/10 p-8 rounded-[3rem] shadow-2xl">
-                       <DialogHeader><DialogTitle className="text-xl font-black uppercase text-center tracking-tighter">Safety Registry</DialogTitle></DialogHeader>
-                       <div className="mt-8 space-y-4">
-                          {[1, 2].map(i => (
-                            <div key={i} className="p-4 bg-white/5 rounded-2xl flex items-center justify-between border border-white/5 hover:bg-white/10 transition-all">
-                               <div>
-                                  <p className="text-sm font-black uppercase tracking-tight">Rogue Node {i+102}</p>
-                                  <p className="text-[9px] text-zinc-600 uppercase font-black">Blocked on registry</p>
-                               </div>
-                               <Button variant="ghost" size="sm" className="text-primary text-[10px] font-black uppercase tracking-widest">Unblock</Button>
-                            </div>
-                          ))}
-                       </div>
                     </DialogContent>
                   </Dialog>
                 </div>
