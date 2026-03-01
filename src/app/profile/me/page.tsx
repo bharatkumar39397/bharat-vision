@@ -13,7 +13,7 @@ import {
   History, Laptop, Smartphone as MobileIcon, MapPin, KeyRound, AlertCircle,
   Share2, MessageSquare, Headphones, Languages, UserCheck, ShieldQuestion,
   MessageCircle, ShieldEllipsis, LifeBuoy, QrCode, Music, Gift, Trophy,
-  Clock, BarChart, Calendar
+  Clock, BarChart, Calendar, Cake
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,7 @@ export default function ProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [coins, setCoins] = useState(1250);
   const [rank, setRank] = useState('Platinum Elite');
+  const [isBirthday, setIsBirthday] = useState(true); // Simulated birthday
   const { toast } = useToast();
 
   const profile = {
@@ -55,6 +56,11 @@ export default function ProfilePage() {
 
   const handleClaimReward = () => {
     toast({ title: "Synchronization Acknowledged", description: "Referral Coins added to your vault." });
+  };
+
+  const copyInviteLink = () => {
+    navigator.clipboard.writeText("https://bharatvision.app/join/BHARAT-GOLD-2024");
+    toast({ title: "Signal Exported", description: "Invite link copied to your local clipboard." });
   };
 
   return (
@@ -90,8 +96,10 @@ export default function ProfilePage() {
           {/* Profile Identity */}
           <div className="flex flex-col md:flex-row items-center gap-12">
             <div className="relative group">
-              <div className="absolute inset-0 bg-primary/20 rounded-[3.5rem] blur-2xl animate-pulse" />
-              <div className="profile-border-elite w-52 h-52 flex items-center justify-center">
+              {isBirthday && (
+                <div className="absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-primary rounded-[3.5rem] blur-3xl animate-pulse opacity-40" />
+              )}
+              <div className={cn("profile-border-elite w-52 h-52 flex items-center justify-center", isBirthday && "scale-105")}>
                 <div className="profile-border-inner flex items-center justify-center">
                   <Avatar className="w-48 h-48 ring-offset-8 ring-offset-black">
                     <AvatarImage src={profile.avatar} alt={profile.name} />
@@ -101,14 +109,39 @@ export default function ProfilePage() {
               <div className="absolute -top-4 -right-4 bg-amber-500 rounded-full p-3 founder-glow founder-star-glow shadow-2xl">
                 <Star className="w-8 h-8 text-black fill-black" />
               </div>
+              {isBirthday && (
+                <div className="absolute -bottom-2 -left-2 bg-pink-500 rounded-full p-2.5 shadow-2xl animate-bounce">
+                  <Cake className="w-5 h-5 text-white" />
+                </div>
+              )}
             </div>
 
             <div className="flex-1 text-center md:text-left space-y-8">
               <div className="flex flex-col md:flex-row md:items-center gap-6">
-                <h1 className="text-3xl font-black tracking-tighter uppercase">{profile.name}</h1>
+                <div className="space-y-1">
+                  <h1 className="text-3xl font-black tracking-tighter uppercase flex items-center justify-center md:justify-start gap-3">
+                    {profile.name}
+                    <Badge variant="outline" className="border-amber-500/50 text-amber-500 text-[8px] font-black uppercase tracking-widest px-3 h-6">
+                      1 Year Member
+                    </Badge>
+                  </h1>
+                  {isBirthday && <p className="text-[10px] font-black text-pink-500 uppercase tracking-[0.3em]">Visionary Birthday Active 🎂</p>}
+                </div>
                 <div className="flex items-center justify-center gap-4">
                   <Button variant="outline" className="h-12 rounded-2xl bg-white/5 border-white/5 uppercase font-black text-[10px] tracking-widest px-8 hover:bg-white/10">Edit Protocol</Button>
-                  <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10"><QrCode className="w-5 h-5" /></Button>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="ghost" size="icon" className="w-12 h-12 rounded-2xl bg-white/5 border border-white/5 hover:bg-white/10"><QrCode className="w-5 h-5" /></Button>
+                    </DialogTrigger>
+                    <DialogContent className="bg-black border-white/10 rounded-[3rem] p-10 max-w-sm flex flex-col items-center gap-8">
+                       <DialogHeader><DialogTitle className="text-xl font-black uppercase text-center">Vision Identity Card</DialogTitle></DialogHeader>
+                       <div className="bg-white p-6 rounded-[2rem] shadow-[0_0_50px_rgba(255,255,255,0.1)]">
+                          <QrCode className="w-48 h-48 text-black" />
+                       </div>
+                       <p className="text-[10px] text-zinc-500 font-black uppercase tracking-widest text-center">Scan to synchronize with {profile.username}</p>
+                       <Button onClick={() => toast({ title: "Identity Exported", description: "QR Node saved to gallery." })} className="w-full btn-primary-gradient h-14 rounded-2xl font-black uppercase tracking-widest text-[10px]">Save Identity Card</Button>
+                    </DialogContent>
+                  </Dialog>
                 </div>
               </div>
 
@@ -132,14 +165,17 @@ export default function ProfilePage() {
           </div>
 
           <Tabs defaultValue="grid" className="w-full">
-            <TabsList className="bg-transparent h-16 border-t border-white/5 w-full flex justify-around p-0 mb-12">
-              <TabsTrigger value="grid" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary uppercase text-[10px] font-black tracking-widest gap-2">
+            <TabsList className="bg-transparent h-16 border-t border-white/5 w-full flex justify-around p-0 mb-12 overflow-x-auto no-scrollbar">
+              <TabsTrigger value="grid" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary uppercase text-[10px] font-black tracking-widest gap-2 min-w-[120px]">
                 <Grid className="w-4 h-4" /> Stream
               </TabsTrigger>
-              <TabsTrigger value="dashboard" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary uppercase text-[10px] font-black tracking-widest gap-2">
+              <TabsTrigger value="dashboard" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary uppercase text-[10px] font-black tracking-widest gap-2 min-w-[120px]">
                 <BarChart3 className="w-4 h-4" /> Elite Hub
               </TabsTrigger>
-              <TabsTrigger value="referral" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary uppercase text-[10px] font-black tracking-widest gap-2">
+              <TabsTrigger value="wallet" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary uppercase text-[10px] font-black tracking-widest gap-2 min-w-[120px]">
+                <Wallet className="w-4 h-4" /> Vision Wallet
+              </TabsTrigger>
+              <TabsTrigger value="referral" className="h-full rounded-none border-t-2 border-transparent data-[state=active]:border-primary uppercase text-[10px] font-black tracking-widest gap-2 min-w-[120px]">
                 <Users className="w-4 h-4" /> Referrals
               </TabsTrigger>
             </TabsList>
@@ -210,9 +246,51 @@ export default function ProfilePage() {
                </div>
             </TabsContent>
 
+            <TabsContent value="wallet" className="py-12 space-y-8">
+               <div className="glass-card p-12 rounded-[3.5rem] bg-gradient-to-br from-primary/10 to-accent/10 border-white/10 flex flex-col md:flex-row items-center justify-between gap-10">
+                  <div className="space-y-4 text-center md:text-left">
+                     <p className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-500">Consolidated Balance</p>
+                     <h3 className="text-6xl font-black tracking-tighter flex items-center justify-center md:justify-start gap-4">
+                        {coins.toLocaleString()}
+                        <Gift className="w-10 h-10 text-primary animate-bounce" />
+                     </h3>
+                     <p className="text-[11px] text-zinc-500 font-bold uppercase tracking-widest">≈ $ {(coins * 0.05).toFixed(2)} Valuation</p>
+                  </div>
+                  <div className="flex flex-col gap-4 w-full md:w-64">
+                     <Button className="btn-primary-gradient h-16 rounded-[2rem] font-black uppercase tracking-widest text-xs">Convert to Pulse</Button>
+                     <Button variant="ghost" className="h-16 rounded-[2rem] border border-white/10 bg-white/5 uppercase font-black tracking-widest text-[9px] hover:bg-white/10">Withdraw History</Button>
+                  </div>
+               </div>
+
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="glass-card p-8 rounded-[2.5rem] border-white/5 space-y-4">
+                     <History className="w-6 h-6 text-zinc-500" />
+                     <h4 className="text-[10px] font-black uppercase tracking-widest">Recent Conversions</h4>
+                     <div className="space-y-3 mt-4">
+                        {[1, 2].map(i => (
+                          <div key={i} className="flex justify-between items-center p-3 bg-white/5 rounded-xl">
+                            <span className="text-[10px] font-black uppercase">Daily Sync Reward</span>
+                            <span className="text-[10px] font-black text-emerald-500">+50</span>
+                          </div>
+                        ))}
+                     </div>
+                  </div>
+                  <div className="glass-card p-8 rounded-[2.5rem] border-white/5 space-y-4">
+                     <CreditCard className="w-6 h-6 text-zinc-500" />
+                     <h4 className="text-[10px] font-black uppercase tracking-widest">Elite Tiers</h4>
+                     <div className="space-y-3 mt-4">
+                        <div className="flex justify-between items-center p-3 bg-primary/10 rounded-xl border border-primary/20">
+                           <span className="text-[10px] font-black uppercase text-primary">Platinum Status</span>
+                           <CheckCircle2 className="w-4 h-4 text-primary" />
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </TabsContent>
+
             <TabsContent value="referral" className="py-12 flex flex-col items-center gap-10">
                <div className="w-24 h-24 rounded-[2.5rem] bg-primary/10 flex items-center justify-center border border-primary/20 shadow-2xl">
-                  <Gift className="w-12 h-12 text-primary" />
+                  <Users className="w-12 h-12 text-primary" />
                </div>
                <div className="text-center space-y-4">
                   <h3 className="text-3xl font-black uppercase tracking-tighter">Expand the Registry</h3>
@@ -221,7 +299,12 @@ export default function ProfilePage() {
                <div className="bg-white/5 border border-white/10 p-8 rounded-[3rem] w-full max-w-md flex flex-col items-center gap-6">
                   <p className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-600">Your Invite Signal</p>
                   <p className="text-2xl font-black tracking-[0.2em] text-primary">BHARAT-GOLD-2024</p>
-                  <Button className="w-full btn-primary-gradient h-16 rounded-2xl uppercase font-black tracking-widest text-xs shadow-xl shadow-primary/20">Share Protocol Signal</Button>
+                  <div className="grid grid-cols-2 gap-4 w-full">
+                    <Button onClick={copyInviteLink} className="btn-primary-gradient h-16 rounded-2xl uppercase font-black tracking-widest text-[9px] shadow-xl shadow-primary/20">Copy Signal</Button>
+                    <Button variant="ghost" className="h-16 rounded-2xl bg-white/5 border border-white/5 uppercase font-black tracking-widest text-[9px] hover:bg-white/10 gap-2">
+                       <Share2 className="w-4 h-4" /> Export
+                    </Button>
+                  </div>
                </div>
             </TabsContent>
           </Tabs>

@@ -4,9 +4,9 @@
 import { Navigation } from '@/components/layout/Navigation';
 import { useState } from 'react';
 import { 
-  Users, UserPlus, Shield, MessageSquare, Mic, Image as ImageIcon, 
+  Users, Shield, MessageSquare, Mic, Image as ImageIcon, 
   MoreVertical, Search, Zap, Star, ShieldCheck, Folder, Plus,
-  ArrowRight, Globe, Lock, Settings, BarChart
+  ArrowRight, Globe, Lock, Settings, BarChart, CheckCircle2, Share2
 } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';

@@ -64,6 +64,7 @@ export function PostCard({
   const [likeCount, setLikeCount] = useState(likes);
   const [showHeartOverlay, setShowHeartOverlay] = useState(false);
   const [pollVoted, setPollVoted] = useState(false);
+  const [votePercentages, setVotePercentages] = useState({ a: 0, b: 0 });
   const { toast } = useToast();
 
   const handleLike = () => {
@@ -75,9 +76,12 @@ export function PostCard({
     toast({ title: "Protocol Reposted", description: "This vision has been synced to your profile registry." });
   };
 
-  const handlePollVote = () => {
+  const handlePollVote = (option: 'a' | 'b') => {
     setPollVoted(true);
-    toast({ title: "Vote Synchronized", description: "Participated in the community consensus." });
+    // Simulated smooth consensus transition
+    const baseA = Math.floor(Math.random() * 20) + 40;
+    setVotePercentages({ a: baseA, b: 100 - baseA });
+    toast({ title: "Vote Synchronized", description: `Participated in the community consensus. Option ${option.toUpperCase()} selected.` });
   };
 
   const handleNotInterested = () => {
@@ -158,25 +162,30 @@ export function PostCard({
           <div className="absolute inset-0 flex flex-col items-center justify-center p-8 bg-black/40 backdrop-blur-sm z-30">
              <h3 className="text-xl font-black uppercase tracking-tighter mb-8">Community Consensus</h3>
              <div className="w-full space-y-4 max-w-xs">
-                <Button onClick={handlePollVote} className="w-full h-14 rounded-2xl bg-white/10 border border-white/20 uppercase font-black tracking-widest text-[10px] hover:bg-primary hover:text-black transition-all btn-haptic">Protocol A</Button>
-                <Button onClick={handlePollVote} className="w-full h-14 rounded-2xl bg-white/10 border border-white/20 uppercase font-black tracking-widest text-[10px] hover:bg-primary hover:text-black transition-all btn-haptic">Protocol B</Button>
+                <Button onClick={() => handlePollVote('a')} className="w-full h-14 rounded-2xl bg-white/10 border border-white/20 uppercase font-black tracking-widest text-[10px] hover:bg-primary hover:text-black transition-all btn-haptic">Protocol A</Button>
+                <Button onClick={() => handlePollVote('b')} className="w-full h-14 rounded-2xl bg-white/10 border border-white/20 uppercase font-black tracking-widest text-[10px] hover:bg-primary hover:text-black transition-all btn-haptic">Protocol B</Button>
              </div>
           </div>
         )}
 
         {isPoll && pollVoted && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-8 bg-black/60 backdrop-blur-md z-30 animate-in fade-in">
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-8 bg-black/60 backdrop-blur-md z-30 animate-in fade-in zoom-in duration-500">
              <BarChart className="w-12 h-12 text-primary mb-6" />
              <div className="w-full space-y-6">
                 <div className="space-y-2">
-                   <div className="flex justify-between text-[10px] font-black uppercase"><span className="text-zinc-400">Protocol A</span><span>65%</span></div>
-                   <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden"><div className="h-full bg-primary w-[65%] transition-all duration-1000" /></div>
+                   <div className="flex justify-between text-[10px] font-black uppercase"><span className="text-zinc-400">Protocol A</span><span>{votePercentages.a}%</span></div>
+                   <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                      <div className="h-full bg-primary transition-all duration-1000 ease-out" style={{ width: `${votePercentages.a}%` }} />
+                   </div>
                 </div>
                 <div className="space-y-2">
-                   <div className="flex justify-between text-[10px] font-black uppercase"><span className="text-zinc-400">Protocol B</span><span>35%</span></div>
-                   <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden"><div className="h-full bg-white/20 w-[35%] transition-all duration-1000" /></div>
+                   <div className="flex justify-between text-[10px] font-black uppercase"><span className="text-zinc-400">Protocol B</span><span>{votePercentages.b}%</span></div>
+                   <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                      <div className="h-full bg-white/20 transition-all duration-1000 ease-out" style={{ width: `${votePercentages.b}%` }} />
+                   </div>
                 </div>
              </div>
+             <Button variant="ghost" onClick={() => setPollVoted(false)} className="mt-8 text-[9px] font-black uppercase tracking-widest text-zinc-500 hover:text-white">Vote Again</Button>
           </div>
         )}
 

@@ -150,8 +150,8 @@ export default function Home() {
           </Tabs>
 
           <div className="flex items-center gap-4">
-            <div className="hidden lg:flex items-center gap-2 bg-white/5 border border-white/10 px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest text-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.1)]">
-              <Gift className="w-4 h-4" />
+            <div className="hidden lg:flex items-center gap-2 bg-white/5 border border-white/10 px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest text-amber-500 shadow-[0_0_20px_rgba(245,158,11,0.1)] transition-all hover:bg-white/10 cursor-pointer">
+              <Gift className="w-4 h-4 animate-bounce" />
               Claim Daily Coins
             </div>
             <Link href="/messages">
