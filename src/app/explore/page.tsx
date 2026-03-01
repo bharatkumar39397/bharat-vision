@@ -1,11 +1,11 @@
 "use client";
 
 import { Navigation } from '@/components/layout/Navigation';
-import { Search, TrendingUp, Hash, CheckCircle2, Star, MapPin, User, Globe, Music, Play, ExternalLink } from 'lucide-react';
+import { Search, TrendingUp, Hash, CheckCircle2, Star, MapPin, User, Globe, Music, Play, ExternalLink, ArrowUpRight, Zap } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
@@ -23,6 +23,13 @@ const ELITE_CREATORS = [
   { id: '3', name: 'Visionary Node 04', handle: 'node_04', isVerified: true, avatar: 'https://picsum.photos/seed/node/100/100' },
 ];
 
+const SEARCH_SUGGESTIONS = [
+  { type: 'profile', label: 'Bharat Kumar Sah', sub: '@bharat_ceo', verified: true },
+  { type: 'hashtag', label: '#FutureTech', sub: '2.1M Pulse' },
+  { type: 'location', label: 'New Delhi, India', sub: 'Elite Hub' },
+  { type: 'profile', label: 'Tech Node 01', sub: '@tech_node_01', verified: true },
+];
+
 const TRENDING_MUSIC = [
   { id: '1', title: 'Elite Pulse', artist: 'Visionary Beats', uses: '425K' },
   { id: '2', title: 'Cyber Sync', artist: 'Node Wave', uses: '120K' },
@@ -32,22 +39,62 @@ const TRENDING_MUSIC = [
 export default function ExplorePage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   return (
     <div className="min-h-screen bg-black text-white flex">
       <Navigation onCreatePost={() => setIsCreateModalOpen(true)} />
       
       <main className="flex-1 md:ml-20 xl:ml-72 flex flex-col items-center pb-20 md:pb-0">
-        <header className="sticky top-0 w-full glass-card border-x-0 border-t-0 border-white/5 h-32 px-6 md:px-12 flex flex-col justify-center gap-4 z-40">
-          <div className="flex items-center gap-2 bg-white/5 border border-white/5 px-6 py-3 rounded-2xl w-full max-w-4xl group focus-within:border-primary/50 transition-all mx-auto">
-            <Search className="w-5 h-5 text-zinc-600 group-focus-within:text-primary" />
-            <input 
-              type="text" 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Query the global visionary protocol..." 
-              className="bg-transparent text-xs focus:outline-none w-full font-black uppercase tracking-widest text-zinc-300 placeholder:text-zinc-700" 
-            />
+        <header className="sticky top-0 w-full glass-card border-x-0 border-t-0 border-white/5 h-32 px-6 md:px-12 flex flex-col justify-center gap-4 z-40 bg-black/60 backdrop-blur-3xl">
+          <div className="relative w-full max-w-4xl mx-auto">
+            <div className="flex items-center gap-4 bg-white/5 border border-white/5 px-6 py-4 rounded-3xl group focus-within:border-primary/50 transition-all shadow-2xl">
+              <Search className="w-5 h-5 text-zinc-600 group-focus-within:text-primary transition-colors" />
+              <input 
+                type="text" 
+                value={searchQuery}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Query the global visionary protocol..." 
+                className="bg-transparent text-[11px] focus:outline-none w-full font-black uppercase tracking-[0.2em] text-zinc-300 placeholder:text-zinc-700" 
+              />
+              {searchQuery && (
+                <Button variant="ghost" size="icon" onClick={() => setSearchQuery('')} className="h-8 w-8 rounded-full hover:bg-white/10">
+                  <Play className="w-3 h-3 rotate-45" />
+                </Button>
+              )}
+            </div>
+
+            {/* Live Search Suggestions */}
+            {showSuggestions && (
+              <div className="absolute top-20 left-0 right-0 bg-black/90 backdrop-blur-3xl border border-white/10 rounded-[2.5rem] p-6 shadow-[0_40px_100px_rgba(0,0,0,0.8)] animate-in fade-in zoom-in-95 duration-300 overflow-hidden">
+                <div className="space-y-6">
+                  <h3 className="text-[10px] font-black uppercase tracking-[0.5em] text-zinc-600 px-2 flex items-center gap-3">
+                    <Zap className="w-3 h-3 text-primary fill-primary" /> Registry Recommendations
+                  </h3>
+                  <div className="space-y-2">
+                    {SEARCH_SUGGESTIONS.filter(s => s.label.toLowerCase().includes(searchQuery.toLowerCase())).map((s, i) => (
+                      <div key={i} className="flex items-center justify-between p-4 hover:bg-white/5 rounded-2xl transition-all cursor-pointer group">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center">
+                            {s.type === 'profile' ? <User className="w-4 h-4 text-zinc-500" /> : s.type === 'hashtag' ? <Hash className="w-4 h-4 text-zinc-500" /> : <MapPin className="w-4 h-4 text-zinc-500" />}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <p className="text-xs font-black uppercase tracking-tight group-hover:text-primary transition-colors">{s.label}</p>
+                              {s.verified && <CheckCircle2 className="w-3 h-3 text-primary fill-primary" />}
+                            </div>
+                            <p className="text-[9px] text-zinc-600 font-bold uppercase tracking-widest">{s.sub}</p>
+                          </div>
+                        </div>
+                        <ArrowUpRight className="w-4 h-4 text-zinc-800 group-hover:text-primary transition-all group-hover:translate-x-1 group-hover:-translate-y-1" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </header>
 

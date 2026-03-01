@@ -1,8 +1,8 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { SplashScreen } from '@/components/layout/SplashScreen';
 
 export const metadata: Metadata = {
   title: 'Bharat Vision | Elite Social Networking',
@@ -23,6 +23,7 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased selection:bg-primary/30">
         <FirebaseClientProvider>
+          <SplashScreen />
           {children}
           <Toaster />
         </FirebaseClientProvider>
